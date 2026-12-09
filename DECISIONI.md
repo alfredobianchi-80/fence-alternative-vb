@@ -56,6 +56,26 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
 
 ---
 
+## 2026-12-09 — Documento di presentazione del programma
+
+### Cosa è stato fatto
+- Nuovo documento Word `Documentazione/Fence Alternative VB - Presentazione.docx` (10 pagine, solo italiano, per l'utente finale): presentazione e funzionamento, funzionalità, come impostare i parametri (tabelle con descrizione e valore predefinito per le quattro schede delle Impostazioni e per "Configura contenitore"), dove sono i dati.
+- Schermate fatte dall'utente con la versione aggiornata, in `Documentazione/schermate/` (stessi nomi usati nel documento).
+
+### Perché
+- Richiesta dell'utente. Scelte: schermate vere (non disegni), destinatario utente finale, solo italiano, documento nel repository.
+- Schermate fatte dall'utente e non da Claude: il controllo del computer non poteva ottenere il permesso sul programma (non è un'applicazione installata) e sul desktop permette solo il clic sinistro, quindi niente menu del clic destro.
+
+### File coinvolti
+- `Documentazione/Fence Alternative VB - Presentazione.docx`, `Documentazione/schermate/*.png`
+
+### Questioni aperte
+- Il documento va aggiornato quando cambiano funzioni o finestre (in particolare quando si realizzano le richieste in attesa).
+- `README.md` descrive ancora le voci di menu precedenti a "Configura contenitore…" (Colori, Opacità dello sfondo nel menu del contenitore): da allineare.
+- Visto nelle schermate: la copia automatica prima del ripristino ("Automatica – prima del ripristino") compare come tipo "Manuale" in "Gestisci istantanee" e quindi non rientra nel filtro "Solo automatiche"; l'anteprima di quella schermata è in gran parte nera. Da verificare.
+
+---
+
 ## 2026-12-09 — Configurazione: etichette dei colori, opacità rapida, ripristino; "Gestisci istantanee" rivista; git
 
 ### Cosa è stato fatto

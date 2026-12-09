@@ -1,12 +1,4 @@
 # Fence Alternative VB
-
-> **VB.NET version** of Fence Alternative, converted from the C# version (`fence-alternative` folder) on 16 Nov 2026.
-> Development continues here only. Features and behaviour are the same; the names differ so the two versions don't get
-> mixed up: `FenceAlternativeVB.exe`, data in `%AppData%\FenceAlternativeVB`, `FenceAlternativeVB` entry for starting with
-> Windows and for the desktop menu. **Do not use them together**: if the C# version is running, this one does not start.
-> Before switching, close the C# version and turn off its start with Windows. Fences and snapshots of the C# version can be
-> brought over by copying the files from `%AppData%\FenceAlternative` to `%AppData%\FenceAlternativeVB` (with both closed).
-
 *Italiano: vedi [README.md](README.md).*
 
 Fences on the Windows desktop to group icons, in the style of Fences.

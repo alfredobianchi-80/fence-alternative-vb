@@ -59,10 +59,14 @@ Namespace UI
             Text = L.T("fenceSettings.title")
             titleLabel.Text = L.T("fenceSettings.name")
             appearanceHeader.Text = L.T("fenceSettings.appearance")
-            backgroundColorButton.Text = L.T("fence.colorBackground")
-            titleColorButton.Text = L.T("fence.colorTitle")
-            labelColorButton.Text = L.T("fence.colorLabels")
+            backgroundColorLabel.Text = L.T("fenceSettings.colorBackground")
+            titleColorLabel.Text = L.T("fenceSettings.colorTitle")
+            labelColorLabel.Text = L.T("fenceSettings.colorLabels")
+            backgroundColorButton.Text = L.T("fenceSettings.change")
+            titleColorButton.Text = L.T("fenceSettings.sample")
+            labelColorButton.Text = L.T("fenceSettings.sample")
             resetColorsButton.Text = L.T("fence.colorsReset")
+            resetAppearanceButton.Text = L.T("fenceSettings.resetAll")
             opacityLabel.Text = L.T("fenceSettings.opacity")
             fontSizeLabel.Text = L.T("fenceSettings.fontSize")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
@@ -113,6 +117,21 @@ Namespace UI
             _titleColor = Color.FromArgb(_defaults.DefaultTitleColorArgb)
             _labelColor = Color.FromArgb(_defaults.DefaultLabelColorArgb)
             UpdateColorButtons()
+        End Sub
+
+        ''' <summary>Riporta ai valori predefiniti delle Impostazioni colori, opacità, dimensione del testo e larghezza adattata.</summary>
+        Private Sub resetAppearanceButton_Click(sender As Object, e As EventArgs) Handles resetAppearanceButton.Click
+            resetColorsButton_Click(sender, e)
+            opacityUpDown.Value = CDec(Math.Clamp(Math.Round(_defaults.DefaultOpacity * 100), 5.0, 100.0))
+            fontSizeUpDown.Value = CDec(Fence.ClampFontSize(_defaults.DefaultLabelFontSize))
+            fitWidthCheckBox.Checked = _defaults.DefaultFitWidth
+        End Sub
+
+        ''' <summary>Pulsanti delle percentuali: un clic imposta l'opacità (il valore è il testo del pulsante).</summary>
+        Private Sub opacityQuick_Click(sender As Object, e As EventArgs) Handles opacity15Button.Click, opacity25Button.Click, opacity35Button.Click,
+                opacity50Button.Click, opacity65Button.Click, opacity80Button.Click, opacity100Button.Click
+            Dim pct As Integer
+            If Integer.TryParse(DirectCast(sender, Button).Text, pct) Then opacityUpDown.Value = Math.Clamp(pct, 5, 100)
         End Sub
 
         ''' <summary>Congelando si bloccano anche posizione e dimensione; scongelando tornano come prima.</summary>

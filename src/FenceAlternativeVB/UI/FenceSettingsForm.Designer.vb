@@ -29,18 +29,31 @@ Namespace UI
             Me.titleLabel = New System.Windows.Forms.Label()
             Me.titleTextBox = New System.Windows.Forms.TextBox()
             Me.appearanceHeader = New System.Windows.Forms.Label()
-            Me.colorsPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.colorsGrid = New System.Windows.Forms.TableLayoutPanel()
+            Me.backgroundColorLabel = New System.Windows.Forms.Label()
             Me.backgroundColorButton = New System.Windows.Forms.Button()
+            Me.titleColorLabel = New System.Windows.Forms.Label()
             Me.titleColorButton = New System.Windows.Forms.Button()
+            Me.labelColorLabel = New System.Windows.Forms.Label()
             Me.labelColorButton = New System.Windows.Forms.Button()
+            Me.resetColorsPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.resetColorsButton = New System.Windows.Forms.Button()
             Me.opacityPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.opacityLabel = New System.Windows.Forms.Label()
             Me.opacityUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.opacity15Button = New System.Windows.Forms.Button()
+            Me.opacity25Button = New System.Windows.Forms.Button()
+            Me.opacity35Button = New System.Windows.Forms.Button()
+            Me.opacity50Button = New System.Windows.Forms.Button()
+            Me.opacity65Button = New System.Windows.Forms.Button()
+            Me.opacity80Button = New System.Windows.Forms.Button()
+            Me.opacity100Button = New System.Windows.Forms.Button()
             Me.fontSizePanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.fontSizeLabel = New System.Windows.Forms.Label()
             Me.fontSizeUpDown = New System.Windows.Forms.NumericUpDown()
             Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
+            Me.resetAppearancePanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.resetAppearanceButton = New System.Windows.Forms.Button()
             Me.behaviorHeader = New System.Windows.Forms.Label()
             Me.alwaysVisibleCheckBox = New System.Windows.Forms.CheckBox()
             Me.receivesNewFilesCheckBox = New System.Windows.Forms.CheckBox()
@@ -54,9 +67,11 @@ Namespace UI
             Me.buttonOk = New System.Windows.Forms.Button()
             Me.mainPanel.SuspendLayout()
             Me.titlePanel.SuspendLayout()
-            Me.colorsPanel.SuspendLayout()
+            Me.colorsGrid.SuspendLayout()
+            Me.resetColorsPanel.SuspendLayout()
             Me.opacityPanel.SuspendLayout()
             Me.fontSizePanel.SuspendLayout()
+            Me.resetAppearancePanel.SuspendLayout()
             Me.buttonsPanel.SuspendLayout()
             CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -69,22 +84,26 @@ Namespace UI
             Me.mainPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
             Me.mainPanel.Controls.Add(Me.titlePanel, 0, 0)
             Me.mainPanel.Controls.Add(Me.appearanceHeader, 0, 1)
-            Me.mainPanel.Controls.Add(Me.colorsPanel, 0, 2)
-            Me.mainPanel.Controls.Add(Me.opacityPanel, 0, 3)
-            Me.mainPanel.Controls.Add(Me.fontSizePanel, 0, 4)
-            Me.mainPanel.Controls.Add(Me.fitWidthCheckBox, 0, 5)
-            Me.mainPanel.Controls.Add(Me.behaviorHeader, 0, 6)
-            Me.mainPanel.Controls.Add(Me.alwaysVisibleCheckBox, 0, 7)
-            Me.mainPanel.Controls.Add(Me.receivesNewFilesCheckBox, 0, 8)
-            Me.mainPanel.Controls.Add(Me.locksHeader, 0, 9)
-            Me.mainPanel.Controls.Add(Me.frozenCheckBox, 0, 10)
-            Me.mainPanel.Controls.Add(Me.lockPositionCheckBox, 0, 11)
-            Me.mainPanel.Controls.Add(Me.lockSizeCheckBox, 0, 12)
-            Me.mainPanel.Controls.Add(Me.buttonsPanel, 0, 13)
+            Me.mainPanel.Controls.Add(Me.colorsGrid, 0, 2)
+            Me.mainPanel.Controls.Add(Me.resetColorsPanel, 0, 3)
+            Me.mainPanel.Controls.Add(Me.opacityPanel, 0, 4)
+            Me.mainPanel.Controls.Add(Me.fontSizePanel, 0, 5)
+            Me.mainPanel.Controls.Add(Me.fitWidthCheckBox, 0, 6)
+            Me.mainPanel.Controls.Add(Me.resetAppearancePanel, 0, 7)
+            Me.mainPanel.Controls.Add(Me.behaviorHeader, 0, 8)
+            Me.mainPanel.Controls.Add(Me.alwaysVisibleCheckBox, 0, 9)
+            Me.mainPanel.Controls.Add(Me.receivesNewFilesCheckBox, 0, 10)
+            Me.mainPanel.Controls.Add(Me.locksHeader, 0, 11)
+            Me.mainPanel.Controls.Add(Me.frozenCheckBox, 0, 12)
+            Me.mainPanel.Controls.Add(Me.lockPositionCheckBox, 0, 13)
+            Me.mainPanel.Controls.Add(Me.lockSizeCheckBox, 0, 14)
+            Me.mainPanel.Controls.Add(Me.buttonsPanel, 0, 15)
             Me.mainPanel.Dock = System.Windows.Forms.DockStyle.Fill
             Me.mainPanel.Location = New System.Drawing.Point(12, 12)
             Me.mainPanel.Name = "mainPanel"
-            Me.mainPanel.RowCount = 14
+            Me.mainPanel.RowCount = 16
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -138,50 +157,96 @@ Namespace UI
             Me.appearanceHeader.TabIndex = 1
             Me.appearanceHeader.Text = "Aspetto"
             '
-            'colorsPanel
+            'colorsGrid
             '
-            Me.colorsPanel.AutoSize = True
-            Me.colorsPanel.Controls.Add(Me.backgroundColorButton)
-            Me.colorsPanel.Controls.Add(Me.titleColorButton)
-            Me.colorsPanel.Controls.Add(Me.labelColorButton)
-            Me.colorsPanel.Controls.Add(Me.resetColorsButton)
-            Me.colorsPanel.Name = "colorsPanel"
-            Me.colorsPanel.Size = New System.Drawing.Size(500, 29)
-            Me.colorsPanel.TabIndex = 2
+            Me.colorsGrid.AutoSize = True
+            Me.colorsGrid.ColumnCount = 2
+            Me.colorsGrid.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.colorsGrid.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.colorsGrid.Controls.Add(Me.backgroundColorLabel, 0, 0)
+            Me.colorsGrid.Controls.Add(Me.backgroundColorButton, 1, 0)
+            Me.colorsGrid.Controls.Add(Me.titleColorLabel, 0, 1)
+            Me.colorsGrid.Controls.Add(Me.titleColorButton, 1, 1)
+            Me.colorsGrid.Controls.Add(Me.labelColorLabel, 0, 2)
+            Me.colorsGrid.Controls.Add(Me.labelColorButton, 1, 2)
+            Me.colorsGrid.Margin = New System.Windows.Forms.Padding(0, 0, 0, 4)
+            Me.colorsGrid.Name = "colorsGrid"
+            Me.colorsGrid.RowCount = 3
+            Me.colorsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.colorsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.colorsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.colorsGrid.Size = New System.Drawing.Size(400, 93)
+            Me.colorsGrid.TabIndex = 2
+            '
+            'backgroundColorLabel
+            '
+            Me.backgroundColorLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.backgroundColorLabel.AutoSize = True
+            Me.backgroundColorLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.backgroundColorLabel.Name = "backgroundColorLabel"
+            Me.backgroundColorLabel.Size = New System.Drawing.Size(120, 15)
+            Me.backgroundColorLabel.TabIndex = 0
+            Me.backgroundColorLabel.Text = "Sfondo:"
             '
             'backgroundColorButton
             '
-            Me.backgroundColorButton.AutoSize = True
             Me.backgroundColorButton.Name = "backgroundColorButton"
-            Me.backgroundColorButton.Size = New System.Drawing.Size(110, 25)
-            Me.backgroundColorButton.TabIndex = 0
-            Me.backgroundColorButton.Text = "Sfondo…"
+            Me.backgroundColorButton.Size = New System.Drawing.Size(200, 27)
+            Me.backgroundColorButton.TabIndex = 1
+            Me.backgroundColorButton.Text = "Cambia…"
             Me.backgroundColorButton.UseVisualStyleBackColor = False
+            '
+            'titleColorLabel
+            '
+            Me.titleColorLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.titleColorLabel.AutoSize = True
+            Me.titleColorLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.titleColorLabel.Name = "titleColorLabel"
+            Me.titleColorLabel.Size = New System.Drawing.Size(120, 15)
+            Me.titleColorLabel.TabIndex = 2
+            Me.titleColorLabel.Text = "Testo del titolo:"
             '
             'titleColorButton
             '
-            Me.titleColorButton.AutoSize = True
             Me.titleColorButton.Name = "titleColorButton"
-            Me.titleColorButton.Size = New System.Drawing.Size(110, 25)
-            Me.titleColorButton.TabIndex = 1
-            Me.titleColorButton.Text = "Testo del titolo…"
+            Me.titleColorButton.Size = New System.Drawing.Size(200, 27)
+            Me.titleColorButton.TabIndex = 3
+            Me.titleColorButton.Text = "Testo di esempio"
             Me.titleColorButton.UseVisualStyleBackColor = False
+            '
+            'labelColorLabel
+            '
+            Me.labelColorLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.labelColorLabel.AutoSize = True
+            Me.labelColorLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.labelColorLabel.Name = "labelColorLabel"
+            Me.labelColorLabel.Size = New System.Drawing.Size(120, 15)
+            Me.labelColorLabel.TabIndex = 4
+            Me.labelColorLabel.Text = "Testo delle icone:"
             '
             'labelColorButton
             '
-            Me.labelColorButton.AutoSize = True
             Me.labelColorButton.Name = "labelColorButton"
-            Me.labelColorButton.Size = New System.Drawing.Size(110, 25)
-            Me.labelColorButton.TabIndex = 2
-            Me.labelColorButton.Text = "Testo delle icone…"
+            Me.labelColorButton.Size = New System.Drawing.Size(200, 27)
+            Me.labelColorButton.TabIndex = 5
+            Me.labelColorButton.Text = "Testo di esempio"
             Me.labelColorButton.UseVisualStyleBackColor = False
+            '
+            'resetColorsPanel
+            '
+            Me.resetColorsPanel.AutoSize = True
+            Me.resetColorsPanel.Controls.Add(Me.resetColorsButton)
+            Me.resetColorsPanel.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
+            Me.resetColorsPanel.Name = "resetColorsPanel"
+            Me.resetColorsPanel.Size = New System.Drawing.Size(500, 29)
+            Me.resetColorsPanel.TabIndex = 3
             '
             'resetColorsButton
             '
             Me.resetColorsButton.AutoSize = True
             Me.resetColorsButton.Name = "resetColorsButton"
             Me.resetColorsButton.Size = New System.Drawing.Size(110, 25)
-            Me.resetColorsButton.TabIndex = 3
+            Me.resetColorsButton.TabIndex = 0
             Me.resetColorsButton.Text = "Ripristina colori predefiniti"
             Me.resetColorsButton.UseVisualStyleBackColor = True
             '
@@ -190,9 +255,16 @@ Namespace UI
             Me.opacityPanel.AutoSize = True
             Me.opacityPanel.Controls.Add(Me.opacityLabel)
             Me.opacityPanel.Controls.Add(Me.opacityUpDown)
+            Me.opacityPanel.Controls.Add(Me.opacity15Button)
+            Me.opacityPanel.Controls.Add(Me.opacity25Button)
+            Me.opacityPanel.Controls.Add(Me.opacity35Button)
+            Me.opacityPanel.Controls.Add(Me.opacity50Button)
+            Me.opacityPanel.Controls.Add(Me.opacity65Button)
+            Me.opacityPanel.Controls.Add(Me.opacity80Button)
+            Me.opacityPanel.Controls.Add(Me.opacity100Button)
             Me.opacityPanel.Name = "opacityPanel"
             Me.opacityPanel.Size = New System.Drawing.Size(500, 29)
-            Me.opacityPanel.TabIndex = 3
+            Me.opacityPanel.TabIndex = 4
             '
             'opacityLabel
             '
@@ -214,6 +286,69 @@ Namespace UI
             Me.opacityUpDown.TabIndex = 1
             Me.opacityUpDown.Value = New Decimal(New Integer() {5, 0, 0, 0})
             '
+            'opacity15Button
+            '
+            Me.opacity15Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity15Button.Name = "opacity15Button"
+            Me.opacity15Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity15Button.TabIndex = 2
+            Me.opacity15Button.Text = "15"
+            Me.opacity15Button.UseVisualStyleBackColor = True
+            '
+            'opacity25Button
+            '
+            Me.opacity25Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity25Button.Name = "opacity25Button"
+            Me.opacity25Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity25Button.TabIndex = 3
+            Me.opacity25Button.Text = "25"
+            Me.opacity25Button.UseVisualStyleBackColor = True
+            '
+            'opacity35Button
+            '
+            Me.opacity35Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity35Button.Name = "opacity35Button"
+            Me.opacity35Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity35Button.TabIndex = 4
+            Me.opacity35Button.Text = "35"
+            Me.opacity35Button.UseVisualStyleBackColor = True
+            '
+            'opacity50Button
+            '
+            Me.opacity50Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity50Button.Name = "opacity50Button"
+            Me.opacity50Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity50Button.TabIndex = 5
+            Me.opacity50Button.Text = "50"
+            Me.opacity50Button.UseVisualStyleBackColor = True
+            '
+            'opacity65Button
+            '
+            Me.opacity65Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity65Button.Name = "opacity65Button"
+            Me.opacity65Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity65Button.TabIndex = 6
+            Me.opacity65Button.Text = "65"
+            Me.opacity65Button.UseVisualStyleBackColor = True
+            '
+            'opacity80Button
+            '
+            Me.opacity80Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity80Button.Name = "opacity80Button"
+            Me.opacity80Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity80Button.TabIndex = 7
+            Me.opacity80Button.Text = "80"
+            Me.opacity80Button.UseVisualStyleBackColor = True
+            '
+            'opacity100Button
+            '
+            Me.opacity100Button.Margin = New System.Windows.Forms.Padding(1, 3, 1, 3)
+            Me.opacity100Button.Name = "opacity100Button"
+            Me.opacity100Button.Size = New System.Drawing.Size(36, 25)
+            Me.opacity100Button.TabIndex = 8
+            Me.opacity100Button.Text = "100"
+            Me.opacity100Button.UseVisualStyleBackColor = True
+            '
             'fontSizePanel
             '
             Me.fontSizePanel.AutoSize = True
@@ -221,7 +356,7 @@ Namespace UI
             Me.fontSizePanel.Controls.Add(Me.fontSizeUpDown)
             Me.fontSizePanel.Name = "fontSizePanel"
             Me.fontSizePanel.Size = New System.Drawing.Size(500, 29)
-            Me.fontSizePanel.TabIndex = 4
+            Me.fontSizePanel.TabIndex = 5
             '
             'fontSizeLabel
             '
@@ -249,9 +384,27 @@ Namespace UI
             Me.fitWidthCheckBox.AutoSize = True
             Me.fitWidthCheckBox.Name = "fitWidthCheckBox"
             Me.fitWidthCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.fitWidthCheckBox.TabIndex = 5
+            Me.fitWidthCheckBox.TabIndex = 6
             Me.fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
             Me.fitWidthCheckBox.UseVisualStyleBackColor = True
+            '
+            'resetAppearancePanel
+            '
+            Me.resetAppearancePanel.AutoSize = True
+            Me.resetAppearancePanel.Controls.Add(Me.resetAppearanceButton)
+            Me.resetAppearancePanel.Margin = New System.Windows.Forms.Padding(0, 6, 0, 0)
+            Me.resetAppearancePanel.Name = "resetAppearancePanel"
+            Me.resetAppearancePanel.Size = New System.Drawing.Size(500, 29)
+            Me.resetAppearancePanel.TabIndex = 7
+            '
+            'resetAppearanceButton
+            '
+            Me.resetAppearanceButton.AutoSize = True
+            Me.resetAppearanceButton.Name = "resetAppearanceButton"
+            Me.resetAppearanceButton.Size = New System.Drawing.Size(110, 25)
+            Me.resetAppearanceButton.TabIndex = 0
+            Me.resetAppearanceButton.Text = "Ripristina valori predefiniti"
+            Me.resetAppearanceButton.UseVisualStyleBackColor = True
             '
             'behaviorHeader
             '
@@ -260,7 +413,7 @@ Namespace UI
             Me.behaviorHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
             Me.behaviorHeader.Name = "behaviorHeader"
             Me.behaviorHeader.Size = New System.Drawing.Size(60, 15)
-            Me.behaviorHeader.TabIndex = 6
+            Me.behaviorHeader.TabIndex = 8
             Me.behaviorHeader.Text = "Comportamento"
             '
             'alwaysVisibleCheckBox
@@ -268,7 +421,7 @@ Namespace UI
             Me.alwaysVisibleCheckBox.AutoSize = True
             Me.alwaysVisibleCheckBox.Name = "alwaysVisibleCheckBox"
             Me.alwaysVisibleCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.alwaysVisibleCheckBox.TabIndex = 7
+            Me.alwaysVisibleCheckBox.TabIndex = 9
             Me.alwaysVisibleCheckBox.Text = "Resta visibile con ""Nascondi"""
             Me.alwaysVisibleCheckBox.UseVisualStyleBackColor = True
             '
@@ -277,7 +430,7 @@ Namespace UI
             Me.receivesNewFilesCheckBox.AutoSize = True
             Me.receivesNewFilesCheckBox.Name = "receivesNewFilesCheckBox"
             Me.receivesNewFilesCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.receivesNewFilesCheckBox.TabIndex = 8
+            Me.receivesNewFilesCheckBox.TabIndex = 10
             Me.receivesNewFilesCheckBox.Text = "Ricevi i nuovi file del desktop"
             Me.receivesNewFilesCheckBox.UseVisualStyleBackColor = True
             '
@@ -288,7 +441,7 @@ Namespace UI
             Me.locksHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
             Me.locksHeader.Name = "locksHeader"
             Me.locksHeader.Size = New System.Drawing.Size(60, 15)
-            Me.locksHeader.TabIndex = 9
+            Me.locksHeader.TabIndex = 11
             Me.locksHeader.Text = "Blocchi"
             '
             'frozenCheckBox
@@ -296,7 +449,7 @@ Namespace UI
             Me.frozenCheckBox.AutoSize = True
             Me.frozenCheckBox.Name = "frozenCheckBox"
             Me.frozenCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.frozenCheckBox.TabIndex = 10
+            Me.frozenCheckBox.TabIndex = 12
             Me.frozenCheckBox.Text = "Congela il contenuto"
             Me.frozenCheckBox.UseVisualStyleBackColor = True
             '
@@ -305,7 +458,7 @@ Namespace UI
             Me.lockPositionCheckBox.AutoSize = True
             Me.lockPositionCheckBox.Name = "lockPositionCheckBox"
             Me.lockPositionCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.lockPositionCheckBox.TabIndex = 11
+            Me.lockPositionCheckBox.TabIndex = 13
             Me.lockPositionCheckBox.Text = "Blocca posizione"
             Me.lockPositionCheckBox.UseVisualStyleBackColor = True
             '
@@ -314,7 +467,7 @@ Namespace UI
             Me.lockSizeCheckBox.AutoSize = True
             Me.lockSizeCheckBox.Name = "lockSizeCheckBox"
             Me.lockSizeCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.lockSizeCheckBox.TabIndex = 12
+            Me.lockSizeCheckBox.TabIndex = 14
             Me.lockSizeCheckBox.Text = "Blocca dimensione"
             Me.lockSizeCheckBox.UseVisualStyleBackColor = True
             '
@@ -329,7 +482,7 @@ Namespace UI
             Me.buttonsPanel.Margin = New System.Windows.Forms.Padding(0, 14, 0, 0)
             Me.buttonsPanel.Name = "buttonsPanel"
             Me.buttonsPanel.Size = New System.Drawing.Size(500, 31)
-            Me.buttonsPanel.TabIndex = 13
+            Me.buttonsPanel.TabIndex = 15
             '
             'buttonApply
             '
@@ -368,7 +521,7 @@ Namespace UI
             Me.AutoSize = True
             Me.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink
             Me.CancelButton = Me.buttonCancel
-            Me.ClientSize = New System.Drawing.Size(544, 444)
+            Me.ClientSize = New System.Drawing.Size(604, 560)
             Me.Controls.Add(Me.mainPanel)
             Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
@@ -384,12 +537,16 @@ Namespace UI
             Me.mainPanel.PerformLayout()
             Me.titlePanel.ResumeLayout(False)
             Me.titlePanel.PerformLayout()
-            Me.colorsPanel.ResumeLayout(False)
-            Me.colorsPanel.PerformLayout()
+            Me.colorsGrid.ResumeLayout(False)
+            Me.colorsGrid.PerformLayout()
+            Me.resetColorsPanel.ResumeLayout(False)
+            Me.resetColorsPanel.PerformLayout()
             Me.opacityPanel.ResumeLayout(False)
             Me.opacityPanel.PerformLayout()
             Me.fontSizePanel.ResumeLayout(False)
             Me.fontSizePanel.PerformLayout()
+            Me.resetAppearancePanel.ResumeLayout(False)
+            Me.resetAppearancePanel.PerformLayout()
             Me.buttonsPanel.ResumeLayout(False)
             Me.buttonsPanel.PerformLayout()
             Me.ResumeLayout(False)
@@ -402,18 +559,31 @@ Namespace UI
         Friend WithEvents titleLabel As System.Windows.Forms.Label
         Friend WithEvents titleTextBox As System.Windows.Forms.TextBox
         Friend WithEvents appearanceHeader As System.Windows.Forms.Label
-        Friend WithEvents colorsPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents colorsGrid As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents backgroundColorLabel As System.Windows.Forms.Label
         Friend WithEvents backgroundColorButton As System.Windows.Forms.Button
+        Friend WithEvents titleColorLabel As System.Windows.Forms.Label
         Friend WithEvents titleColorButton As System.Windows.Forms.Button
+        Friend WithEvents labelColorLabel As System.Windows.Forms.Label
         Friend WithEvents labelColorButton As System.Windows.Forms.Button
+        Friend WithEvents resetColorsPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents resetColorsButton As System.Windows.Forms.Button
         Friend WithEvents opacityPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents opacityLabel As System.Windows.Forms.Label
         Friend WithEvents opacityUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents opacity15Button As System.Windows.Forms.Button
+        Friend WithEvents opacity25Button As System.Windows.Forms.Button
+        Friend WithEvents opacity35Button As System.Windows.Forms.Button
+        Friend WithEvents opacity50Button As System.Windows.Forms.Button
+        Friend WithEvents opacity65Button As System.Windows.Forms.Button
+        Friend WithEvents opacity80Button As System.Windows.Forms.Button
+        Friend WithEvents opacity100Button As System.Windows.Forms.Button
         Friend WithEvents fontSizePanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents fontSizeLabel As System.Windows.Forms.Label
         Friend WithEvents fontSizeUpDown As System.Windows.Forms.NumericUpDown
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents resetAppearancePanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents resetAppearanceButton As System.Windows.Forms.Button
         Friend WithEvents behaviorHeader As System.Windows.Forms.Label
         Friend WithEvents alwaysVisibleCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents receivesNewFilesCheckBox As System.Windows.Forms.CheckBox

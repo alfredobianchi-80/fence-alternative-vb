@@ -168,5 +168,11 @@
   "settings.tabFences": "Contenitori",
   "settings.tabSnapshots": "Istantanee",
   "settings.tabAdvanced": "Avanzate",
-  "settings.newFencesHeader": "Valori predefiniti dei nuovi contenitori"
+  "settings.newFencesHeader": "Valori predefiniti dei nuovi contenitori",
+  "fenceSettings.colorBackground": "Sfondo:",
+  "fenceSettings.colorTitle": "Testo del titolo:",
+  "fenceSettings.colorLabels": "Testo delle icone:",
+  "fenceSettings.change": "Cambia…",
+  "fenceSettings.sample": "Testo di esempio",
+  "fenceSettings.resetAll": "Ripristina valori predefiniti"
 }

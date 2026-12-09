@@ -96,9 +96,12 @@ Namespace UI
             newFilesLabel.Text = L.T("settings.newFilesFence")
             doubleClickCheckBox.Text = L.T("settings.doubleClick")
             restoreLooseCheckBox.Text = L.T("settings.restoreLoose")
-            defaultColorButton.Text = L.T("fence.colorBackground")
-            titleColorButton.Text = L.T("fence.colorTitle")
-            labelColorButton.Text = L.T("fence.colorLabels")
+            defaultColorLabel.Text = L.T("fenceSettings.colorBackground")
+            titleColorLabel.Text = L.T("fenceSettings.colorTitle")
+            labelColorLabel.Text = L.T("fenceSettings.colorLabels")
+            defaultColorButton.Text = L.T("fenceSettings.change")
+            titleColorButton.Text = L.T("fenceSettings.sample")
+            labelColorButton.Text = L.T("fenceSettings.sample")
             opacityLabel.Text = L.T("fenceSettings.opacity")
             gridLabel.Text = L.T("settings.gridSize")
             gridSnapSizeCheckBox.Text = L.T("settings.gridSnapSize")
@@ -138,6 +141,12 @@ Namespace UI
                     labelColorButton.ForeColor = cd.Color
                 End If
             End Using
+        End Sub
+
+        Private Sub opacityQuick_Click(sender As Object, e As EventArgs) Handles opacity15Button.Click, opacity25Button.Click, opacity35Button.Click,
+                opacity50Button.Click, opacity65Button.Click, opacity80Button.Click, opacity100Button.Click
+            Dim pct As Integer
+            If Integer.TryParse(DirectCast(sender, Button).Text, pct) Then opacityUpDown.Value = Math.Clamp(pct, 5, 100)
         End Sub
 
         Public ReadOnly Property DoubleClickToHide As Boolean

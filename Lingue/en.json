@@ -168,5 +168,11 @@
   "settings.tabFences": "Fences",
   "settings.tabSnapshots": "Snapshots",
   "settings.tabAdvanced": "Advanced",
-  "settings.newFencesHeader": "Defaults for new fences"
+  "settings.newFencesHeader": "Defaults for new fences",
+  "fenceSettings.colorBackground": "Background:",
+  "fenceSettings.colorTitle": "Title text:",
+  "fenceSettings.colorLabels": "Icon text:",
+  "fenceSettings.change": "Change…",
+  "fenceSettings.sample": "Sample text",
+  "fenceSettings.resetAll": "Reset to defaults"
 }

@@ -15,17 +15,48 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
-- **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; dimensione del testo delle icone (7–16 punti); larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno.
+- **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; dimensione del testo delle icone (7–16 punti); larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore, Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
 - **Contenitori sempre dentro lo schermo:** mai fuori dall'area di lavoro del monitor (senza la barra delle applicazioni), anche mentre si trascinano o ridimensionano; trascinandoli si passa al monitor sotto il mouse.
 - **Per singola icona in un contenitore:** icona personalizzata e nome mostrato ("Rinomina" non rinomina il file), solo visualizzati, legati al file e salvati nelle istantanee.
 - **Finestre e menu:** modificabili con l'editor grafico di Visual Studio (un file `.vb` + `.Designer.vb` per finestra; Impostazioni generali in 4 schede: Generale, Contenitori, Istantanee, Avanzate; i due menu dell'icona in `TrayMenus`, finestra mai mostrata). Nell'editor i testi sono di prova: quelli veri li mette `ApplyTexts()` dai file di lingua.
 - **Lingue:** italiano incluso nell'exe; inglese e altre lingue come file JSON nella cartella `Lingue` (accanto all'exe o nella cartella dati).
 - **Dati:** in `%AppData%\FenceAlternativeVB`, oppure in `Dati` accanto all'exe (modalità portatile, riconosciuta dalla presenza della cartella); `stato.json`, `Istantanee`, `Icone`, `Lingue`, `registro.log`.
-- **Istantanee:** con un nome, automatiche dopo un periodo senza modifiche (30 s, ne restano 20), copia automatica prima di ogni ripristino; ognuna con l'immagine del desktop in `.jpg`, mostrata in "Gestisci istantanee".
+- **Istantanee:** con un nome, automatiche dopo un periodo senza modifiche (30 s, ne restano 20), copia automatica prima di ogni ripristino; ognuna con l'immagine del desktop in `.jpg`, mostrata in "Gestisci istantanee" (comandi in alto, filtro Tutte / Solo automatiche / Solo manuali, divisore trascinabile tra elenco e anteprima, anteprima a piena risoluzione adattata alla finestra; dimensioni, divisore e filtro ricordati in `stato.json`).
 - **Integrazione con Windows:** avvio con Windows (`HKCU\…\Run`); icona sempre visibile accanto all'orologio (`IsPromoted`, Windows 11); voce "Fence Alternative VB" nel menu del clic destro sul desktop (comandi passati alla copia aperta con `WM_COPYDATA`); icona del programma `app.ico`.
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
+- **Git:** repository locale nella cartella del progetto (ramo `main`, esclusi `bin/`, `obj/`, `.vs/`, `*.user`, `release/`, `Dati/`); un commit per ogni modifica approvata; **mai push** verso un server.
 - **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
+
+---
+
+## 2026-12-09 — Configurazione: etichette dei colori, opacità rapida, ripristino; "Gestisci istantanee" rivista; git
+
+### Cosa è stato fatto
+- **Configura contenitore:** i tre colori sono in una griglia con l'etichetta a sinistra ("Sfondo:", "Testo del titolo:", "Testo delle icone:"); il pulsante dello sfondo dice "Cambia…", quelli dei testi mostrano "Testo di esempio" nel colore scelto sullo sfondo del contenitore. Accanto al campo dell'opacità, pulsanti 15, 25, 35, 50, 65, 80, 100 che impostano il valore con un clic. Due pulsanti di ripristino: "Ripristina i colori predefiniti" (come prima) e il nuovo "Ripristina valori predefiniti" (colori, opacità, dimensione del testo e larghezza adattata, dai predefiniti delle Impostazioni). Le modifiche si vedono solo con Applica/OK.
+- **Impostazioni del programma, scheda Contenitori:** stessa griglia dei colori con etichette e stessi pulsanti di opacità rapida. Finestra un po' più grande (624×493).
+- **Gestisci istantanee:** comandi (Salva quella attuale…, Ripristina, Rinomina…, Elimina, Esporta…, Importa…), filtro "Mostra:" (Tutte / Solo automatiche / Solo manuali) e Chiudi in una barra in alto che va a capo se la finestra è stretta; sotto, elenco e anteprima separati da un divisore trascinabile (`SplitContainer`, l'elenco mantiene la larghezza quando si allarga la finestra, così cresce l'anteprima). L'anteprima carica l'immagine a piena risoluzione (senza bloccare il file) e la adatta in Zoom. Cambiando filtro la selezione resta se l'istantanea è ancora visibile.
+- La finestra ricorda dimensioni, larghezza dell'elenco e filtro: nuove proprietà `SnapshotsWindowWidth`, `SnapshotsWindowHeight`, `SnapshotsListWidth` (pixel a 96 DPI, 0 = predefinite) e `SnapshotsFilter` in `AppSettings` (`stato.json`), salvate alla chiusura della finestra. Al riavvio le dimensioni sono limitate all'area di lavoro del monitor e la finestra è ricentrata.
+- **Git:** repository locale creato con il commit iniziale; da ora un commit per ogni modifica approvata. Nessun push verso server (richiesta esplicita dell'utente).
+
+### Perché
+- Richieste dell'utente del 9/12. Scelte confermate: due pulsanti di ripristino distinti; la finestra delle istantanee ricorda le impostazioni.
+- Etichette fuori dai pulsanti: il testo dentro i pulsanti dei testi deve mostrare il colore, quindi non poteva anche dire a cosa si riferisce.
+- Pulsanti di opacità anziché un menu a tendina: un solo clic, valori sempre visibili. Scartato: cursore (`TrackBar`), meno preciso e più ingombrante.
+- Immagine a piena risoluzione: con l'anteprima ridimensionabile la vecchia copia ridotta (2× la larghezza iniziale) diventava sgranata. Costo: memoria proporzionale all'immagine (una sola alla volta).
+- Dimensioni salvate a 96 DPI: restano corrette spostando la finestra su monitor con DPI diversi.
+
+### File coinvolti
+- `UI/FenceSettingsForm.vb`, `UI/FenceSettingsForm.Designer.vb`
+- `UI/SettingsForm.vb`, `UI/SettingsForm.Designer.vb`
+- `UI/SnapshotsForm.vb`, `UI/SnapshotsForm.Designer.vb` (riscritto: `snapshotList` dentro `splitContainer.Panel1`, `previewHost` e `openImageButton` in `Panel2`, comandi in `commandsPanel`)
+- `UI/TrayApp.vb` (passa le impostazioni alla finestra e salva alla chiusura), `Model/Models.vb`
+- `Localization/it.json`, `Lingue/en.json` (chiavi `fenceSettings.colorBackground/colorTitle/colorLabels/change/sample/resetAll`, `snapshots.filter/filterAll/filterAuto/filterManual`)
+- `.gitignore`
+
+### Questioni aperte
+- Verificare in Visual Studio la disposizione delle due finestre di configurazione e della barra in alto delle istantanee (con lingua inglese i testi sono più lunghi).
+- Lo stato massimizzato della finestra delle istantanee non viene ricordato (solo le dimensioni normali).
 
 ---
 

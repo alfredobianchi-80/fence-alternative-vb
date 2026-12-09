@@ -174,5 +174,9 @@
   "fenceSettings.colorLabels": "Icon text:",
   "fenceSettings.change": "Change…",
   "fenceSettings.sample": "Sample text",
-  "fenceSettings.resetAll": "Reset to defaults"
+  "fenceSettings.resetAll": "Reset to defaults",
+  "snapshots.filter": "Show:",
+  "snapshots.filterAll": "All",
+  "snapshots.filterAuto": "Automatic only",
+  "snapshots.filterManual": "Manual only"
 }

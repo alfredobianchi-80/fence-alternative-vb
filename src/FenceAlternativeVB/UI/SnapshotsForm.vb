@@ -17,13 +17,18 @@ Namespace UI
 
         Private ReadOnly _restore As Func(Of Snapshot, Boolean)
         Private ReadOnly _create As Func(Of String, Snapshot)
+        Private ReadOnly _settings As AppSettings
+        Private _all As New List(Of Snapshot)()
 
-        Public Sub New(restore As Func(Of Snapshot, Boolean), create As Func(Of String, Snapshot))
+        ''' <param name="settings">Dove la finestra ricorda dimensioni, larghezza dell'elenco e filtro (il salvataggio lo fa chi la apre).</param>
+        Public Sub New(restore As Func(Of Snapshot, Boolean), create As Func(Of String, Snapshot), settings As AppSettings)
             InitializeComponent()
             ApplyTexts()
             Icon = AppIcon.Get(SystemInformation.SmallIconSize)
             _restore = restore
             _create = create
+            _settings = settings
+            filterComboBox.SelectedIndex = Math.Clamp(settings.SnapshotsFilter, 0, filterComboBox.Items.Count - 1)
             Reload()
         End Sub
 
@@ -44,12 +49,54 @@ Namespace UI
             buttonExport.Text = L.T("snapshots.export")
             buttonImport.Text = L.T("snapshots.import")
             buttonClose.Text = L.T("snapshots.close")
+            filterLabel.Text = L.T("snapshots.filter")
+            filterComboBox.Items.Clear()
+            filterComboBox.Items.AddRange(New Object() {L.T("snapshots.filterAll"), L.T("snapshots.filterAuto"), L.T("snapshots.filterManual")})
+        End Sub
+
+        ' ---------------------------------------------------------------- Dimensioni ricordate
+
+        ''' <summary>Rapporto tra i pixel del monitor della finestra e quelli a 96 DPI con cui si salvano le dimensioni.</summary>
+        Private ReadOnly Property DpiScale As Double
+            Get
+                Return DeviceDpi / 96.0
+            End Get
+        End Property
+
+        Private Sub SnapshotsForm_Load(sender As Object, e As EventArgs) Handles Me.Load
+            Try
+                Dim area = Screen.FromControl(Me).WorkingArea
+                If _settings.SnapshotsWindowWidth > 0 AndAlso _settings.SnapshotsWindowHeight > 0 Then
+                    Size = New Size(Math.Min(CInt(_settings.SnapshotsWindowWidth * DpiScale), area.Width),
+                                    Math.Min(CInt(_settings.SnapshotsWindowHeight * DpiScale), area.Height))
+                    CenterToScreen()
+                End If
+                If _settings.SnapshotsListWidth > 0 Then
+                    Dim max = splitContainer.Width - splitContainer.Panel2MinSize - splitContainer.SplitterWidth
+                    Dim w = Math.Min(CInt(_settings.SnapshotsListWidth * DpiScale), max)
+                    If w >= splitContainer.Panel1MinSize Then splitContainer.SplitterDistance = w
+                End If
+            Catch ex As Exception
+                Log.Error("Dimensioni della finestra delle istantanee", ex)
+            End Try
+        End Sub
+
+        Private Sub SnapshotsForm_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
+            Dim sz = If(WindowState = FormWindowState.Normal, Size, RestoreBounds.Size)
+            _settings.SnapshotsWindowWidth = CInt(sz.Width / DpiScale)
+            _settings.SnapshotsWindowHeight = CInt(sz.Height / DpiScale)
+            _settings.SnapshotsListWidth = CInt(splitContainer.SplitterDistance / DpiScale)
+            _settings.SnapshotsFilter = Math.Max(0, filterComboBox.SelectedIndex)
         End Sub
 
         ' ---------------------------------------------------------------- Eventi dei controlli
 
         Private Sub snapshotList_DoubleClick(sender As Object, e As EventArgs) Handles snapshotList.DoubleClick
             DoRestore()
+        End Sub
+
+        Private Sub filterComboBox_SelectedIndexChanged(sender As Object, e As EventArgs) Handles filterComboBox.SelectedIndexChanged
+            Populate()
         End Sub
 
         Private Sub snapshotList_SelectedIndexChanged(sender As Object, e As EventArgs) Handles snapshotList.SelectedIndexChanged
@@ -99,7 +146,10 @@ Namespace UI
 
         ' ---------------------------------------------------------------- Anteprima
 
-        ''' <summary>Mostra l'immagine dell'istantanea selezionata (ridotta, senza tenere bloccato il file).</summary>
+        ''' <summary>
+        ''' Mostra l'immagine dell'istantanea selezionata a piena risoluzione (la PictureBox la adatta in Zoom
+        ''' quando si ridimensiona l'anteprima), senza tenere bloccato il file.
+        ''' </summary>
         Private Sub UpdatePreview()
             previewPictureBox.Image?.Dispose()
             previewPictureBox.Image = Nothing
@@ -120,8 +170,7 @@ Namespace UI
             Try
                 Using fs = File.OpenRead(imagePath)
                     Using img = Image.FromStream(fs)
-                        Dim w As Integer = previewPictureBox.ClientSize.Width * 2, h As Integer = Math.Max(1, CInt(CLng(w) * img.Height \ Math.Max(1, img.Width)))
-                        previewPictureBox.Image = New Bitmap(img, w, h)
+                        previewPictureBox.Image = New Bitmap(img)
                         previewLabel.Visible = False
                     End Using
                 End Using
@@ -145,15 +194,31 @@ Namespace UI
 
         ' ---------------------------------------------------------------- Elenco e comandi
 
+        ''' <summary>Rilegge le istantanee dal disco e aggiorna l'elenco.</summary>
         Private Sub Reload()
+            _all = New List(Of Snapshot)(Storage.LoadAllSnapshots())
+            Populate()
+        End Sub
+
+        ''' <summary>Riempie l'elenco con le istantanee che passano il filtro, mantenendo la selezione se possibile.</summary>
+        Private Sub Populate()
+            Dim keep = Selected?.FilePath
+            snapshotList.BeginUpdate()
             snapshotList.Items.Clear()
-            For Each s In Storage.LoadAllSnapshots()
+            For Each s In _all
+                Select Case filterComboBox.SelectedIndex
+                    Case 1 : If Not s.IsAutomatic Then Continue For
+                    Case 2 : If s.IsAutomatic Then Continue For
+                End Select
                 Dim item As New ListViewItem(New String() {
                     s.Name, L.T(If(s.IsAutomatic, "snapshots.typeAuto", "snapshots.typeManual")),
                     s.Created.ToString("g"), s.Layout.Fences.Count.ToString(), s.Monitors
                 }) With {.Tag = s}
                 snapshotList.Items.Add(item)
+                If keep IsNot Nothing AndAlso String.Equals(s.FilePath, keep, StringComparison.OrdinalIgnoreCase) Then item.Selected = True
             Next
+            snapshotList.EndUpdate()
+            UpdatePreview()
         End Sub
 
         Private ReadOnly Property Selected As Snapshot

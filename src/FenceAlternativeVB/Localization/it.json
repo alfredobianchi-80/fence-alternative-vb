@@ -174,5 +174,9 @@
   "fenceSettings.colorLabels": "Testo delle icone:",
   "fenceSettings.change": "Cambia…",
   "fenceSettings.sample": "Testo di esempio",
-  "fenceSettings.resetAll": "Ripristina valori predefiniti"
+  "fenceSettings.resetAll": "Ripristina valori predefiniti",
+  "snapshots.filter": "Mostra:",
+  "snapshots.filterAll": "Tutte",
+  "snapshots.filterAuto": "Solo automatiche",
+  "snapshots.filterManual": "Solo manuali"
 }

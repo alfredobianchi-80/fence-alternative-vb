@@ -66,6 +66,16 @@ Namespace Model
 
         ''' <summary>Avviso sulla sincronizzazione del desktop con OneDrive già mostrato.</summary>
         Public Property OneDriveNoticeShown As Boolean
+
+        ''' <summary>Finestra "Gestisci istantanee": dimensioni (pixel a 96 DPI; 0 = quelle predefinite).</summary>
+        Public Property SnapshotsWindowWidth As Integer
+        Public Property SnapshotsWindowHeight As Integer
+
+        ''' <summary>Finestra "Gestisci istantanee": larghezza dell'elenco (pixel a 96 DPI; 0 = quella predefinita).</summary>
+        Public Property SnapshotsListWidth As Integer
+
+        ''' <summary>Finestra "Gestisci istantanee": filtro dell'elenco (0 = tutte, 1 = solo automatiche, 2 = solo manuali).</summary>
+        Public Property SnapshotsFilter As Integer
     End Class
 
     Public NotInheritable Class RectData

@@ -419,9 +419,10 @@ Namespace UI
         End Function
 
         Private Sub ShowSnapshots()
-            Using form As New SnapshotsForm(AddressOf RestoreWithBackup, AddressOf _manager.CreateSnapshot)
+            Using form As New SnapshotsForm(AddressOf RestoreWithBackup, AddressOf _manager.CreateSnapshot, _manager.Settings)
                 form.ShowDialog()
             End Using
+            _manager.SaveNow() ' dimensioni, larghezza dell'elenco e filtro della finestra
         End Sub
 
         Private Sub ShowSettings()

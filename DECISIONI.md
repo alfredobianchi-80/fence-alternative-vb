@@ -27,6 +27,32 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
 - **Git:** repository locale nella cartella del progetto (ramo `main`, esclusi `bin/`, `obj/`, `.vs/`, `*.user`, `release/`, `Dati/`); un commit per ogni modifica approvata; **mai push** verso un server.
 - **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
+- **Richieste in attesa:** 7 richieste raccolte il 9/12, elencate nella sezione qui sotto; da analizzare solo su richiesta esplicita.
+
+---
+
+## Richieste in attesa (da analizzare solo su richiesta esplicita)
+
+Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state fatte: non sono state ancora analizzate né pianificate e vanno riprese solo quando l'utente lo chiede.
+
+1. **Modalità alternativa di gestione delle icone:** una modalità che non imposti come nascosti i collegamenti messi nei contenitori. Prevedere un'opzione per passare dalla modalità attuale a quella alternativa e viceversa. Quale sia la modalità alternativa migliore è da definire più avanti.
+2. **Tipi di contenitore:**
+   - un contenitore che mostra il contenuto di una cartella (locale o di rete);
+   - un contenitore in cui inserire collegamenti a file o cartelle, senza che servano collegamenti sul desktop.
+3. **Istantanea "corrente":**
+   - poter scegliere un'istantanea come "corrente";
+   - una voce "Ripristina istantanea di base" in tutti i menu contestuali, che ripristina subito quell'istantanea dopo aver creato un backup della situazione attuale.
+4. **Desktop remoto (RDP), da valutare:**
+   - posizione di contenitori e icone sullo schermo principale della sessione RDP;
+   - gestione dei contenitori che di solito stanno sul secondo schermo, assente in RDP.
+5. **Carattere:** tipo e dimensione del carattere, per singolo contenitore, sia per il titolo sia per i nomi delle icone.
+6. **Nuovo contenitore disegnato col mouse:** creare un contenitore disegnando un rettangolo sul desktop tenendo premuto il tasto destro.
+7. **Funzione "Privacy":**
+   - una modalità che maschera icona e nome dei collegamenti e ne impedisce l'apertura;
+   - per uscirne serve una password prestabilita oppure l'autenticazione di Windows (richiesta e verifica della password dell'utente). Il modo di uscita si sceglie nelle Impostazioni del programma;
+   - da valutare: modi di uscita diversi per ciascun contenitore;
+   - un'icona sulla barra del titolo del contenitore quando la modalità è attiva;
+   - per ogni contenitore, l'impostazione "Includi in Gestione Privacy".
 
 ---
 

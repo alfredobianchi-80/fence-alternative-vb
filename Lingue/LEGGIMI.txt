@@ -1,0 +1,38 @@
+LINGUE AGGIUNTIVE DI FENCE ALTERNATIVE VB
+=========================================
+
+L'italiano è incluso nel programma; l'inglese è il file "en.json" di questa cartella
+(se lo togli, l'inglese non compare più nel menu Lingua). Per aggiungere un'altra lingua:
+
+1. Fai una copia del file "en.json" di questa cartella.
+2. Copialo in questa cartella e rinominalo con il codice della lingua a due lettere,
+   per esempio "fr.json" (francese), "de.json" (tedesco), "es.json" (spagnolo).
+3. Traduci i testi a destra dei due punti, lasciando invariate le chiavi a sinistra.
+   - "_language" è il nome della lingua come compare nel menu (es. "Français").
+   - Lascia invariati i segnaposto come {0} o {0:d MMM yyyy HH.mm}.
+   - \n indica un a capo, \" una virgoletta.
+4. Riavvia il programma e scegli la lingua dal menu → Lingua (o nelle Impostazioni).
+
+I testi mancanti vengono mostrati in inglese (o in italiano se manca "en.json").
+Un file "it.json" messo qui sostituisce l'italiano incluso nel programma, ereditandone i testi mancanti.
+La cartella può stare accanto a FenceAlternativeVB.exe oppure nella cartella dati del programma (Lingue).
+
+
+ADDITIONAL LANGUAGES FOR FENCE ALTERNATIVE VB
+=============================================
+
+Italian is built into the program; English is the "en.json" file in this folder
+(if you remove it, English disappears from the Language menu). To add another language:
+
+1. Make a copy of "en.json" from this folder.
+2. Copy it into this folder and rename it with the two-letter language code,
+   for example "fr.json" (French), "de.json" (German), "es.json" (Spanish).
+3. Translate the texts on the right of the colons, leaving the keys on the left unchanged.
+   - "_language" is the language name shown in the menu (e.g. "Français").
+   - Keep placeholders such as {0} or {0:d MMM yyyy HH.mm} unchanged.
+   - \n is a line break, \" is a quotation mark.
+4. Restart the program and pick the language from the menu → Language (or in Settings).
+
+Missing texts are shown in English (or Italian if "en.json" is missing).
+An "it.json" placed here replaces the built-in Italian, inheriting its missing texts.
+The folder can be next to FenceAlternativeVB.exe or in the program's data folder (Lingue).

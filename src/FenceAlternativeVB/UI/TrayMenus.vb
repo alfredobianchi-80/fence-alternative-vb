@@ -1,0 +1,55 @@
+Imports System
+Imports System.Windows.Forms
+Imports FenceAlternative.Localization
+
+Namespace UI
+
+    ''' <summary>
+    ''' I due menu dell'icona vicino all'orologio: quello principale (<see cref="TrayMenu"/>) e quello di un
+    ''' contenitore (<see cref="FenceMenu"/>). Stanno in una finestra solo per poterli modificare con l'editor
+    ''' grafico di Visual Studio: la finestra non viene mai mostrata (né creata in Windows), si usano solo i menu.
+    ''' Cosa fanno le voci lo decide <see cref="TrayApp"/>; qui ci sono solo voci e testi.
+    ''' </summary>
+    ''' <remarks>Voci e ordine in TrayMenus.Designer.vb (modificabile con l'editor grafico).</remarks>
+    Friend NotInheritable Class TrayMenus
+
+        Public Sub New()
+            InitializeComponent()
+            ApplyTexts()
+        End Sub
+
+        ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova). Richiamato al cambio di lingua.</summary>
+        Public Sub ApplyTexts()
+            ' menu principale
+            miNewFence.Text = L.T("menu.newFence")
+            miHide.Text = L.T("menu.hideAll")
+            miLock.Text = L.T("menu.lock")
+            miSaveSnapshot.Text = L.T("menu.saveSnapshot")
+            miRestore.Text = L.T("menu.restoreSnapshot")
+            miManageSnapshots.Text = L.T("menu.manageSnapshots")
+            miSettings.Text = L.T("menu.settings")
+            miAutostart.Text = L.T("menu.autostart")
+            miTrayVisible.Text = L.T("menu.trayAlwaysVisible")
+            miLanguage.Text = L.T("menu.language")
+            miPublic.Text = L.T("menu.publicDesktop")
+            miOpenData.Text = L.T("menu.openData")
+            miAbout.Text = L.T("menu.about")
+            miExit.Text = L.T("menu.exit")
+
+            ' menu del contenitore (le altre opzioni sono nella finestra "Configura contenitore")
+            fmConfigure.Text = L.T("fence.configure")
+            fmSort.Text = L.T("fence.sort")
+            fmSortByName.Text = L.T("fence.sortName")
+            fmSortByDateNewest.Text = L.T("fence.sortDateNewest")
+            fmSortByDateOldest.Text = L.T("fence.sortDateOldest")
+            fmFrozen.Text = L.T("fence.frozen")
+            fmLockPosition.Text = L.T("fence.lockPosition")
+            fmLockSize.Text = L.T("fence.lockSize")
+            fmProgramSettings.Text = L.T("fence.programSettings")
+            fmNewFence.Text = L.T("menu.newFence")
+            fmDelete.Text = L.T("fence.delete")
+        End Sub
+
+    End Class
+
+End Namespace

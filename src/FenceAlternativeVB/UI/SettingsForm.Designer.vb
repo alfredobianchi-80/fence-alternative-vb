@@ -1,0 +1,771 @@
+Namespace UI
+
+    <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
+    Partial Class SettingsForm
+        Inherits System.Windows.Forms.Form
+
+        'Form esegue l'override del metodo Dispose per pulire l'elenco dei componenti.
+        <System.Diagnostics.DebuggerNonUserCode()>
+        Protected Overrides Sub Dispose(ByVal disposing As Boolean)
+            Try
+                If disposing AndAlso components IsNot Nothing Then
+                    components.Dispose()
+                End If
+            Finally
+                MyBase.Dispose(disposing)
+            End Try
+        End Sub
+
+        'Richiesto da Progettazione Windows Form
+        Private components As System.ComponentModel.IContainer
+
+        'NOTA: la procedura che segue è richiesta da Progettazione Windows Form.
+        'Può essere modificata in Progettazione Windows Form; non modificarla nell'editor del codice.
+        'I testi qui sono solo di prova: quelli veri li mette ApplyTexts() nella lingua scelta.
+        <System.Diagnostics.DebuggerStepThrough()>
+        Private Sub InitializeComponent()
+            Me.tabs = New System.Windows.Forms.TabControl()
+            Me.tabGeneral = New System.Windows.Forms.TabPage()
+            Me.generalPanel = New System.Windows.Forms.TableLayoutPanel()
+            Me.languagePanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.languageLabel = New System.Windows.Forms.Label()
+            Me.languageComboBox = New System.Windows.Forms.ComboBox()
+            Me.autostartCheckBox = New System.Windows.Forms.CheckBox()
+            Me.trayVisibleCheckBox = New System.Windows.Forms.CheckBox()
+            Me.desktopMenuCheckBox = New System.Windows.Forms.CheckBox()
+            Me.doubleClickCheckBox = New System.Windows.Forms.CheckBox()
+            Me.restoreLooseCheckBox = New System.Windows.Forms.CheckBox()
+            Me.tabFences = New System.Windows.Forms.TabPage()
+            Me.fencesPanel = New System.Windows.Forms.TableLayoutPanel()
+            Me.newFilesPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.newFilesLabel = New System.Windows.Forms.Label()
+            Me.newFilesComboBox = New System.Windows.Forms.ComboBox()
+            Me.gridPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.gridLabel = New System.Windows.Forms.Label()
+            Me.gridUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.gridSnapSizeCheckBox = New System.Windows.Forms.CheckBox()
+            Me.newFencesHeader = New System.Windows.Forms.Label()
+            Me.defaultColorButton = New System.Windows.Forms.Button()
+            Me.titleColorButton = New System.Windows.Forms.Button()
+            Me.labelColorButton = New System.Windows.Forms.Button()
+            Me.opacityPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.opacityLabel = New System.Windows.Forms.Label()
+            Me.opacityUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.fontSizePanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.fontSizeLabel = New System.Windows.Forms.Label()
+            Me.fontSizeUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
+            Me.tabSnapshots = New System.Windows.Forms.TabPage()
+            Me.snapshotsPanel = New System.Windows.Forms.TableLayoutPanel()
+            Me.autoDelayPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.autoDelayLabel = New System.Windows.Forms.Label()
+            Me.autoDelayUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.autoKeepPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.autoKeepLabel = New System.Windows.Forms.Label()
+            Me.autoKeepUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.tabAdvanced = New System.Windows.Forms.TabPage()
+            Me.advancedPanel = New System.Windows.Forms.TableLayoutPanel()
+            Me.showHiddenPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.showHiddenLabel = New System.Windows.Forms.Label()
+            Me.showHiddenComboBox = New System.Windows.Forms.ComboBox()
+            Me.restoreShowHiddenCheckBox = New System.Windows.Forms.CheckBox()
+            Me.portableCheckBox = New System.Windows.Forms.CheckBox()
+            Me.dataPathLabel = New System.Windows.Forms.Label()
+            Me.buttonsPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.buttonCancel = New System.Windows.Forms.Button()
+            Me.buttonOk = New System.Windows.Forms.Button()
+            Me.tabs.SuspendLayout()
+            Me.tabGeneral.SuspendLayout()
+            Me.generalPanel.SuspendLayout()
+            Me.languagePanel.SuspendLayout()
+            Me.tabFences.SuspendLayout()
+            Me.fencesPanel.SuspendLayout()
+            Me.newFilesPanel.SuspendLayout()
+            Me.gridPanel.SuspendLayout()
+            Me.opacityPanel.SuspendLayout()
+            Me.fontSizePanel.SuspendLayout()
+            Me.tabSnapshots.SuspendLayout()
+            Me.snapshotsPanel.SuspendLayout()
+            Me.autoDelayPanel.SuspendLayout()
+            Me.autoKeepPanel.SuspendLayout()
+            Me.tabAdvanced.SuspendLayout()
+            Me.advancedPanel.SuspendLayout()
+            Me.showHiddenPanel.SuspendLayout()
+            Me.buttonsPanel.SuspendLayout()
+            CType(Me.gridUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
+            CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
+            CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
+            CType(Me.autoDelayUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
+            CType(Me.autoKeepUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
+            Me.SuspendLayout()
+            '
+            'tabs
+            '
+            Me.tabs.Controls.Add(Me.tabGeneral)
+            Me.tabs.Controls.Add(Me.tabFences)
+            Me.tabs.Controls.Add(Me.tabSnapshots)
+            Me.tabs.Controls.Add(Me.tabAdvanced)
+            Me.tabs.Dock = System.Windows.Forms.DockStyle.Fill
+            Me.tabs.Location = New System.Drawing.Point(12, 12)
+            Me.tabs.Name = "tabs"
+            Me.tabs.SelectedIndex = 0
+            Me.tabs.Size = New System.Drawing.Size(560, 400)
+            Me.tabs.TabIndex = 0
+            '
+            'tabGeneral
+            '
+            Me.tabGeneral.AutoScroll = True
+            Me.tabGeneral.Controls.Add(Me.generalPanel)
+            Me.tabGeneral.Location = New System.Drawing.Point(4, 24)
+            Me.tabGeneral.Name = "tabGeneral"
+            Me.tabGeneral.Padding = New System.Windows.Forms.Padding(10)
+            Me.tabGeneral.Size = New System.Drawing.Size(552, 372)
+            Me.tabGeneral.TabIndex = 0
+            Me.tabGeneral.Text = "Generale"
+            Me.tabGeneral.UseVisualStyleBackColor = True
+            '
+            'generalPanel
+            '
+            Me.generalPanel.AutoSize = True
+            Me.generalPanel.ColumnCount = 1
+            Me.generalPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.generalPanel.Controls.Add(Me.languagePanel, 0, 0)
+            Me.generalPanel.Controls.Add(Me.autostartCheckBox, 0, 1)
+            Me.generalPanel.Controls.Add(Me.trayVisibleCheckBox, 0, 2)
+            Me.generalPanel.Controls.Add(Me.desktopMenuCheckBox, 0, 3)
+            Me.generalPanel.Controls.Add(Me.doubleClickCheckBox, 0, 4)
+            Me.generalPanel.Controls.Add(Me.restoreLooseCheckBox, 0, 5)
+            Me.generalPanel.Dock = System.Windows.Forms.DockStyle.Top
+            Me.generalPanel.Location = New System.Drawing.Point(10, 10)
+            Me.generalPanel.Name = "generalPanel"
+            Me.generalPanel.RowCount = 6
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.generalPanel.Size = New System.Drawing.Size(532, 200)
+            Me.generalPanel.TabIndex = 0
+            '
+            'languagePanel
+            '
+            Me.languagePanel.AutoSize = True
+            Me.languagePanel.Controls.Add(Me.languageLabel)
+            Me.languagePanel.Controls.Add(Me.languageComboBox)
+            Me.languagePanel.Margin = New System.Windows.Forms.Padding(0, 0, 0, 8)
+            Me.languagePanel.Name = "languagePanel"
+            Me.languagePanel.Size = New System.Drawing.Size(400, 29)
+            Me.languagePanel.TabIndex = 0
+            '
+            'languageLabel
+            '
+            Me.languageLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.languageLabel.AutoSize = True
+            Me.languageLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.languageLabel.Name = "languageLabel"
+            Me.languageLabel.Size = New System.Drawing.Size(120, 15)
+            Me.languageLabel.TabIndex = 0
+            Me.languageLabel.Text = "Lingua:"
+            '
+            'languageComboBox
+            '
+            Me.languageComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+            Me.languageComboBox.FormattingEnabled = True
+            Me.languageComboBox.Name = "languageComboBox"
+            Me.languageComboBox.Size = New System.Drawing.Size(260, 23)
+            Me.languageComboBox.TabIndex = 1
+            '
+            'autostartCheckBox
+            '
+            Me.autostartCheckBox.AutoSize = True
+            Me.autostartCheckBox.Location = New System.Drawing.Point(3, 33)
+            Me.autostartCheckBox.Name = "autostartCheckBox"
+            Me.autostartCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.autostartCheckBox.TabIndex = 1
+            Me.autostartCheckBox.Text = "Avvia con Windows"
+            Me.autostartCheckBox.UseVisualStyleBackColor = True
+            '
+            'trayVisibleCheckBox
+            '
+            Me.trayVisibleCheckBox.AutoSize = True
+            Me.trayVisibleCheckBox.Location = New System.Drawing.Point(3, 63)
+            Me.trayVisibleCheckBox.Name = "trayVisibleCheckBox"
+            Me.trayVisibleCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.trayVisibleCheckBox.TabIndex = 2
+            Me.trayVisibleCheckBox.Text = "Icona sempre visibile accanto all'orologio"
+            Me.trayVisibleCheckBox.UseVisualStyleBackColor = True
+            '
+            'desktopMenuCheckBox
+            '
+            Me.desktopMenuCheckBox.AutoSize = True
+            Me.desktopMenuCheckBox.Location = New System.Drawing.Point(3, 93)
+            Me.desktopMenuCheckBox.Name = "desktopMenuCheckBox"
+            Me.desktopMenuCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.desktopMenuCheckBox.TabIndex = 3
+            Me.desktopMenuCheckBox.Text = "Voce ""Fence Alternative VB"" nel menu del clic destro sul desktop"
+            Me.desktopMenuCheckBox.UseVisualStyleBackColor = True
+            '
+            'doubleClickCheckBox
+            '
+            Me.doubleClickCheckBox.AutoSize = True
+            Me.doubleClickCheckBox.Location = New System.Drawing.Point(3, 123)
+            Me.doubleClickCheckBox.Name = "doubleClickCheckBox"
+            Me.doubleClickCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.doubleClickCheckBox.TabIndex = 4
+            Me.doubleClickCheckBox.Text = "Doppio clic su un punto vuoto del desktop: nascondi/mostra icone e contenitori"
+            Me.doubleClickCheckBox.UseVisualStyleBackColor = True
+            '
+            'restoreLooseCheckBox
+            '
+            Me.restoreLooseCheckBox.AutoSize = True
+            Me.restoreLooseCheckBox.Location = New System.Drawing.Point(3, 153)
+            Me.restoreLooseCheckBox.Name = "restoreLooseCheckBox"
+            Me.restoreLooseCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.restoreLooseCheckBox.TabIndex = 5
+            Me.restoreLooseCheckBox.Text = "All'avvio rimetti al loro posto anche le icone fuori dai contenitori"
+            Me.restoreLooseCheckBox.UseVisualStyleBackColor = True
+            '
+            'tabFences
+            '
+            Me.tabFences.AutoScroll = True
+            Me.tabFences.Controls.Add(Me.fencesPanel)
+            Me.tabFences.Location = New System.Drawing.Point(4, 24)
+            Me.tabFences.Name = "tabFences"
+            Me.tabFences.Padding = New System.Windows.Forms.Padding(10)
+            Me.tabFences.Size = New System.Drawing.Size(552, 372)
+            Me.tabFences.TabIndex = 1
+            Me.tabFences.Text = "Contenitori"
+            Me.tabFences.UseVisualStyleBackColor = True
+            '
+            'fencesPanel
+            '
+            Me.fencesPanel.AutoSize = True
+            Me.fencesPanel.ColumnCount = 1
+            Me.fencesPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.fencesPanel.Controls.Add(Me.newFilesPanel, 0, 0)
+            Me.fencesPanel.Controls.Add(Me.gridPanel, 0, 1)
+            Me.fencesPanel.Controls.Add(Me.gridSnapSizeCheckBox, 0, 2)
+            Me.fencesPanel.Controls.Add(Me.newFencesHeader, 0, 3)
+            Me.fencesPanel.Controls.Add(Me.defaultColorButton, 0, 4)
+            Me.fencesPanel.Controls.Add(Me.titleColorButton, 0, 5)
+            Me.fencesPanel.Controls.Add(Me.labelColorButton, 0, 6)
+            Me.fencesPanel.Controls.Add(Me.opacityPanel, 0, 7)
+            Me.fencesPanel.Controls.Add(Me.fontSizePanel, 0, 8)
+            Me.fencesPanel.Controls.Add(Me.fitWidthCheckBox, 0, 9)
+            Me.fencesPanel.Dock = System.Windows.Forms.DockStyle.Top
+            Me.fencesPanel.Location = New System.Drawing.Point(10, 10)
+            Me.fencesPanel.Name = "fencesPanel"
+            Me.fencesPanel.RowCount = 10
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.Size = New System.Drawing.Size(532, 200)
+            Me.fencesPanel.TabIndex = 0
+            '
+            'newFilesPanel
+            '
+            Me.newFilesPanel.AutoSize = True
+            Me.newFilesPanel.Controls.Add(Me.newFilesLabel)
+            Me.newFilesPanel.Controls.Add(Me.newFilesComboBox)
+            Me.newFilesPanel.Margin = New System.Windows.Forms.Padding(0, 0, 0, 8)
+            Me.newFilesPanel.Name = "newFilesPanel"
+            Me.newFilesPanel.Size = New System.Drawing.Size(400, 29)
+            Me.newFilesPanel.TabIndex = 0
+            '
+            'newFilesLabel
+            '
+            Me.newFilesLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.newFilesLabel.AutoSize = True
+            Me.newFilesLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.newFilesLabel.Name = "newFilesLabel"
+            Me.newFilesLabel.Size = New System.Drawing.Size(120, 15)
+            Me.newFilesLabel.TabIndex = 0
+            Me.newFilesLabel.Text = "Nuovi file del desktop nel contenitore:"
+            '
+            'newFilesComboBox
+            '
+            Me.newFilesComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+            Me.newFilesComboBox.FormattingEnabled = True
+            Me.newFilesComboBox.Name = "newFilesComboBox"
+            Me.newFilesComboBox.Size = New System.Drawing.Size(260, 23)
+            Me.newFilesComboBox.TabIndex = 1
+            '
+            'gridPanel
+            '
+            Me.gridPanel.AutoSize = True
+            Me.gridPanel.Controls.Add(Me.gridLabel)
+            Me.gridPanel.Controls.Add(Me.gridUpDown)
+            Me.gridPanel.Name = "gridPanel"
+            Me.gridPanel.Size = New System.Drawing.Size(400, 29)
+            Me.gridPanel.TabIndex = 1
+            '
+            'gridLabel
+            '
+            Me.gridLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.gridLabel.AutoSize = True
+            Me.gridLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.gridLabel.Name = "gridLabel"
+            Me.gridLabel.Size = New System.Drawing.Size(120, 15)
+            Me.gridLabel.TabIndex = 0
+            Me.gridLabel.Text = "Griglia dei contenitori (pixel, 0 = disattivata):"
+            '
+            'gridUpDown
+            '
+            Me.gridUpDown.Increment = New Decimal(New Integer() {5, 0, 0, 0})
+            Me.gridUpDown.Maximum = New Decimal(New Integer() {200, 0, 0, 0})
+            Me.gridUpDown.Minimum = New Decimal(New Integer() {0, 0, 0, 0})
+            Me.gridUpDown.Name = "gridUpDown"
+            Me.gridUpDown.Size = New System.Drawing.Size(70, 23)
+            Me.gridUpDown.TabIndex = 1
+            Me.gridUpDown.Value = New Decimal(New Integer() {0, 0, 0, 0})
+            '
+            'gridSnapSizeCheckBox
+            '
+            Me.gridSnapSizeCheckBox.AutoSize = True
+            Me.gridSnapSizeCheckBox.Location = New System.Drawing.Point(3, 63)
+            Me.gridSnapSizeCheckBox.Name = "gridSnapSizeCheckBox"
+            Me.gridSnapSizeCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.gridSnapSizeCheckBox.TabIndex = 2
+            Me.gridSnapSizeCheckBox.Text = "Anche la dimensione dei contenitori a multipli della griglia"
+            Me.gridSnapSizeCheckBox.UseVisualStyleBackColor = True
+            '
+            'newFencesHeader
+            '
+            Me.newFencesHeader.AutoSize = True
+            Me.newFencesHeader.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+            Me.newFencesHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
+            Me.newFencesHeader.Name = "newFencesHeader"
+            Me.newFencesHeader.Size = New System.Drawing.Size(200, 15)
+            Me.newFencesHeader.TabIndex = 3
+            Me.newFencesHeader.Text = "Valori predefiniti dei nuovi contenitori"
+            '
+            'defaultColorButton
+            '
+            Me.defaultColorButton.AutoSize = True
+            Me.defaultColorButton.Location = New System.Drawing.Point(3, 123)
+            Me.defaultColorButton.Name = "defaultColorButton"
+            Me.defaultColorButton.Size = New System.Drawing.Size(260, 25)
+            Me.defaultColorButton.TabIndex = 4
+            Me.defaultColorButton.Text = "Colore dello sfondo…"
+            Me.defaultColorButton.UseVisualStyleBackColor = False
+            '
+            'titleColorButton
+            '
+            Me.titleColorButton.AutoSize = True
+            Me.titleColorButton.Location = New System.Drawing.Point(3, 153)
+            Me.titleColorButton.Name = "titleColorButton"
+            Me.titleColorButton.Size = New System.Drawing.Size(260, 25)
+            Me.titleColorButton.TabIndex = 5
+            Me.titleColorButton.Text = "Colore del testo del titolo…"
+            Me.titleColorButton.UseVisualStyleBackColor = False
+            '
+            'labelColorButton
+            '
+            Me.labelColorButton.AutoSize = True
+            Me.labelColorButton.Location = New System.Drawing.Point(3, 183)
+            Me.labelColorButton.Name = "labelColorButton"
+            Me.labelColorButton.Size = New System.Drawing.Size(260, 25)
+            Me.labelColorButton.TabIndex = 6
+            Me.labelColorButton.Text = "Colore del testo delle icone…"
+            Me.labelColorButton.UseVisualStyleBackColor = False
+            '
+            'opacityPanel
+            '
+            Me.opacityPanel.AutoSize = True
+            Me.opacityPanel.Controls.Add(Me.opacityLabel)
+            Me.opacityPanel.Controls.Add(Me.opacityUpDown)
+            Me.opacityPanel.Name = "opacityPanel"
+            Me.opacityPanel.Size = New System.Drawing.Size(400, 29)
+            Me.opacityPanel.TabIndex = 7
+            '
+            'opacityLabel
+            '
+            Me.opacityLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.opacityLabel.AutoSize = True
+            Me.opacityLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.opacityLabel.Name = "opacityLabel"
+            Me.opacityLabel.Size = New System.Drawing.Size(120, 15)
+            Me.opacityLabel.TabIndex = 0
+            Me.opacityLabel.Text = "Opacità dello sfondo (%):"
+            '
+            'opacityUpDown
+            '
+            Me.opacityUpDown.Increment = New Decimal(New Integer() {5, 0, 0, 0})
+            Me.opacityUpDown.Maximum = New Decimal(New Integer() {100, 0, 0, 0})
+            Me.opacityUpDown.Minimum = New Decimal(New Integer() {5, 0, 0, 0})
+            Me.opacityUpDown.Name = "opacityUpDown"
+            Me.opacityUpDown.Size = New System.Drawing.Size(70, 23)
+            Me.opacityUpDown.TabIndex = 1
+            Me.opacityUpDown.Value = New Decimal(New Integer() {5, 0, 0, 0})
+            '
+            'fontSizePanel
+            '
+            Me.fontSizePanel.AutoSize = True
+            Me.fontSizePanel.Controls.Add(Me.fontSizeLabel)
+            Me.fontSizePanel.Controls.Add(Me.fontSizeUpDown)
+            Me.fontSizePanel.Name = "fontSizePanel"
+            Me.fontSizePanel.Size = New System.Drawing.Size(400, 29)
+            Me.fontSizePanel.TabIndex = 8
+            '
+            'fontSizeLabel
+            '
+            Me.fontSizeLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.fontSizeLabel.AutoSize = True
+            Me.fontSizeLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.fontSizeLabel.Name = "fontSizeLabel"
+            Me.fontSizeLabel.Size = New System.Drawing.Size(120, 15)
+            Me.fontSizeLabel.TabIndex = 0
+            Me.fontSizeLabel.Text = "Dimensione del testo delle icone (punti):"
+            '
+            'fontSizeUpDown
+            '
+            Me.fontSizeUpDown.DecimalPlaces = 1
+            Me.fontSizeUpDown.Increment = New Decimal(New Integer() {5, 0, 0, 65536})
+            Me.fontSizeUpDown.Maximum = New Decimal(New Integer() {16, 0, 0, 0})
+            Me.fontSizeUpDown.Minimum = New Decimal(New Integer() {7, 0, 0, 0})
+            Me.fontSizeUpDown.Name = "fontSizeUpDown"
+            Me.fontSizeUpDown.Size = New System.Drawing.Size(70, 23)
+            Me.fontSizeUpDown.TabIndex = 1
+            Me.fontSizeUpDown.Value = New Decimal(New Integer() {7, 0, 0, 0})
+            '
+            'fitWidthCheckBox
+            '
+            Me.fitWidthCheckBox.AutoSize = True
+            Me.fitWidthCheckBox.Location = New System.Drawing.Point(3, 273)
+            Me.fitWidthCheckBox.Name = "fitWidthCheckBox"
+            Me.fitWidthCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.fitWidthCheckBox.TabIndex = 9
+            Me.fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
+            Me.fitWidthCheckBox.UseVisualStyleBackColor = True
+            '
+            'tabSnapshots
+            '
+            Me.tabSnapshots.AutoScroll = True
+            Me.tabSnapshots.Controls.Add(Me.snapshotsPanel)
+            Me.tabSnapshots.Location = New System.Drawing.Point(4, 24)
+            Me.tabSnapshots.Name = "tabSnapshots"
+            Me.tabSnapshots.Padding = New System.Windows.Forms.Padding(10)
+            Me.tabSnapshots.Size = New System.Drawing.Size(552, 372)
+            Me.tabSnapshots.TabIndex = 2
+            Me.tabSnapshots.Text = "Istantanee"
+            Me.tabSnapshots.UseVisualStyleBackColor = True
+            '
+            'snapshotsPanel
+            '
+            Me.snapshotsPanel.AutoSize = True
+            Me.snapshotsPanel.ColumnCount = 1
+            Me.snapshotsPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.snapshotsPanel.Controls.Add(Me.autoDelayPanel, 0, 0)
+            Me.snapshotsPanel.Controls.Add(Me.autoKeepPanel, 0, 1)
+            Me.snapshotsPanel.Dock = System.Windows.Forms.DockStyle.Top
+            Me.snapshotsPanel.Location = New System.Drawing.Point(10, 10)
+            Me.snapshotsPanel.Name = "snapshotsPanel"
+            Me.snapshotsPanel.RowCount = 2
+            Me.snapshotsPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.snapshotsPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.snapshotsPanel.Size = New System.Drawing.Size(532, 200)
+            Me.snapshotsPanel.TabIndex = 0
+            '
+            'autoDelayPanel
+            '
+            Me.autoDelayPanel.AutoSize = True
+            Me.autoDelayPanel.Controls.Add(Me.autoDelayLabel)
+            Me.autoDelayPanel.Controls.Add(Me.autoDelayUpDown)
+            Me.autoDelayPanel.Name = "autoDelayPanel"
+            Me.autoDelayPanel.Size = New System.Drawing.Size(400, 29)
+            Me.autoDelayPanel.TabIndex = 0
+            '
+            'autoDelayLabel
+            '
+            Me.autoDelayLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.autoDelayLabel.AutoSize = True
+            Me.autoDelayLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.autoDelayLabel.Name = "autoDelayLabel"
+            Me.autoDelayLabel.Size = New System.Drawing.Size(120, 15)
+            Me.autoDelayLabel.TabIndex = 0
+            Me.autoDelayLabel.Text = "Salvataggio automatico dopo (secondi senza modifiche):"
+            '
+            'autoDelayUpDown
+            '
+            Me.autoDelayUpDown.Increment = New Decimal(New Integer() {5, 0, 0, 0})
+            Me.autoDelayUpDown.Maximum = New Decimal(New Integer() {3600, 0, 0, 0})
+            Me.autoDelayUpDown.Minimum = New Decimal(New Integer() {5, 0, 0, 0})
+            Me.autoDelayUpDown.Name = "autoDelayUpDown"
+            Me.autoDelayUpDown.Size = New System.Drawing.Size(80, 23)
+            Me.autoDelayUpDown.TabIndex = 1
+            Me.autoDelayUpDown.Value = New Decimal(New Integer() {5, 0, 0, 0})
+            '
+            'autoKeepPanel
+            '
+            Me.autoKeepPanel.AutoSize = True
+            Me.autoKeepPanel.Controls.Add(Me.autoKeepLabel)
+            Me.autoKeepPanel.Controls.Add(Me.autoKeepUpDown)
+            Me.autoKeepPanel.Name = "autoKeepPanel"
+            Me.autoKeepPanel.Size = New System.Drawing.Size(400, 29)
+            Me.autoKeepPanel.TabIndex = 1
+            '
+            'autoKeepLabel
+            '
+            Me.autoKeepLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.autoKeepLabel.AutoSize = True
+            Me.autoKeepLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.autoKeepLabel.Name = "autoKeepLabel"
+            Me.autoKeepLabel.Size = New System.Drawing.Size(120, 15)
+            Me.autoKeepLabel.TabIndex = 0
+            Me.autoKeepLabel.Text = "Salvataggi automatici da conservare:"
+            '
+            'autoKeepUpDown
+            '
+            Me.autoKeepUpDown.Maximum = New Decimal(New Integer() {200, 0, 0, 0})
+            Me.autoKeepUpDown.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
+            Me.autoKeepUpDown.Name = "autoKeepUpDown"
+            Me.autoKeepUpDown.Size = New System.Drawing.Size(80, 23)
+            Me.autoKeepUpDown.TabIndex = 1
+            Me.autoKeepUpDown.Value = New Decimal(New Integer() {1, 0, 0, 0})
+            '
+            'tabAdvanced
+            '
+            Me.tabAdvanced.AutoScroll = True
+            Me.tabAdvanced.Controls.Add(Me.advancedPanel)
+            Me.tabAdvanced.Location = New System.Drawing.Point(4, 24)
+            Me.tabAdvanced.Name = "tabAdvanced"
+            Me.tabAdvanced.Padding = New System.Windows.Forms.Padding(10)
+            Me.tabAdvanced.Size = New System.Drawing.Size(552, 372)
+            Me.tabAdvanced.TabIndex = 3
+            Me.tabAdvanced.Text = "Avanzate"
+            Me.tabAdvanced.UseVisualStyleBackColor = True
+            '
+            'advancedPanel
+            '
+            Me.advancedPanel.AutoSize = True
+            Me.advancedPanel.ColumnCount = 1
+            Me.advancedPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.advancedPanel.Controls.Add(Me.showHiddenPanel, 0, 0)
+            Me.advancedPanel.Controls.Add(Me.restoreShowHiddenCheckBox, 0, 1)
+            Me.advancedPanel.Controls.Add(Me.portableCheckBox, 0, 2)
+            Me.advancedPanel.Controls.Add(Me.dataPathLabel, 0, 3)
+            Me.advancedPanel.Dock = System.Windows.Forms.DockStyle.Top
+            Me.advancedPanel.Location = New System.Drawing.Point(10, 10)
+            Me.advancedPanel.Name = "advancedPanel"
+            Me.advancedPanel.RowCount = 4
+            Me.advancedPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.advancedPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.advancedPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.advancedPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.advancedPanel.Size = New System.Drawing.Size(532, 200)
+            Me.advancedPanel.TabIndex = 0
+            '
+            'showHiddenPanel
+            '
+            Me.showHiddenPanel.AutoSize = True
+            Me.showHiddenPanel.Controls.Add(Me.showHiddenLabel)
+            Me.showHiddenPanel.Controls.Add(Me.showHiddenComboBox)
+            Me.showHiddenPanel.Name = "showHiddenPanel"
+            Me.showHiddenPanel.Size = New System.Drawing.Size(400, 29)
+            Me.showHiddenPanel.TabIndex = 0
+            '
+            'showHiddenLabel
+            '
+            Me.showHiddenLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.showHiddenLabel.AutoSize = True
+            Me.showHiddenLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.showHiddenLabel.Name = "showHiddenLabel"
+            Me.showHiddenLabel.Size = New System.Drawing.Size(120, 15)
+            Me.showHiddenLabel.TabIndex = 0
+            Me.showHiddenLabel.Text = """Elementi nascosti"" attivo all'avvio:"
+            '
+            'showHiddenComboBox
+            '
+            Me.showHiddenComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+            Me.showHiddenComboBox.FormattingEnabled = True
+            Me.showHiddenComboBox.Name = "showHiddenComboBox"
+            Me.showHiddenComboBox.Size = New System.Drawing.Size(260, 23)
+            Me.showHiddenComboBox.TabIndex = 1
+            '
+            'restoreShowHiddenCheckBox
+            '
+            Me.restoreShowHiddenCheckBox.AutoSize = True
+            Me.restoreShowHiddenCheckBox.Location = New System.Drawing.Point(3, 33)
+            Me.restoreShowHiddenCheckBox.Name = "restoreShowHiddenCheckBox"
+            Me.restoreShowHiddenCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.restoreShowHiddenCheckBox.TabIndex = 1
+            Me.restoreShowHiddenCheckBox.Text = "Riattiva ""Elementi nascosti"" alla chiusura, se l'ha disattivato il programma"
+            Me.restoreShowHiddenCheckBox.UseVisualStyleBackColor = True
+            '
+            'portableCheckBox
+            '
+            Me.portableCheckBox.AutoSize = True
+            Me.portableCheckBox.Location = New System.Drawing.Point(3, 63)
+            Me.portableCheckBox.Name = "portableCheckBox"
+            Me.portableCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.portableCheckBox.TabIndex = 2
+            Me.portableCheckBox.Text = "Cartella dati nella cartella del programma (Dati)"
+            Me.portableCheckBox.UseVisualStyleBackColor = True
+            '
+            'dataPathLabel
+            '
+            Me.dataPathLabel.AutoSize = True
+            Me.dataPathLabel.ForeColor = System.Drawing.SystemColors.GrayText
+            Me.dataPathLabel.Margin = New System.Windows.Forms.Padding(18, 0, 0, 4)
+            Me.dataPathLabel.MaximumSize = New System.Drawing.Size(500, 0)
+            Me.dataPathLabel.Name = "dataPathLabel"
+            Me.dataPathLabel.Size = New System.Drawing.Size(200, 15)
+            Me.dataPathLabel.TabIndex = 3
+            Me.dataPathLabel.Text = "Cartella dati attuale: …"
+            '
+            'buttonsPanel
+            '
+            Me.buttonsPanel.AutoSize = True
+            Me.buttonsPanel.Controls.Add(Me.buttonCancel)
+            Me.buttonsPanel.Controls.Add(Me.buttonOk)
+            Me.buttonsPanel.Dock = System.Windows.Forms.DockStyle.Bottom
+            Me.buttonsPanel.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft
+            Me.buttonsPanel.Location = New System.Drawing.Point(12, 412)
+            Me.buttonsPanel.Name = "buttonsPanel"
+            Me.buttonsPanel.Padding = New System.Windows.Forms.Padding(0, 8, 0, 0)
+            Me.buttonsPanel.Size = New System.Drawing.Size(560, 39)
+            Me.buttonsPanel.TabIndex = 1
+            '
+            'buttonCancel
+            '
+            Me.buttonCancel.AutoSize = True
+            Me.buttonCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel
+            Me.buttonCancel.Name = "buttonCancel"
+            Me.buttonCancel.Size = New System.Drawing.Size(75, 25)
+            Me.buttonCancel.TabIndex = 1
+            Me.buttonCancel.Text = "Annulla"
+            Me.buttonCancel.UseVisualStyleBackColor = True
+            '
+            'buttonOk
+            '
+            Me.buttonOk.AutoSize = True
+            Me.buttonOk.DialogResult = System.Windows.Forms.DialogResult.OK
+            Me.buttonOk.Name = "buttonOk"
+            Me.buttonOk.Size = New System.Drawing.Size(75, 25)
+            Me.buttonOk.TabIndex = 0
+            Me.buttonOk.Text = "OK"
+            Me.buttonOk.UseVisualStyleBackColor = True
+            '
+            'SettingsForm
+            '
+            Me.AcceptButton = Me.buttonOk
+            Me.AutoScaleDimensions = New System.Drawing.SizeF(96.0!, 96.0!)
+            Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi
+            Me.CancelButton = Me.buttonCancel
+            Me.ClientSize = New System.Drawing.Size(584, 463)
+            Me.Controls.Add(Me.tabs)
+            Me.Controls.Add(Me.buttonsPanel)
+            Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
+            Me.MaximizeBox = False
+            Me.MinimizeBox = False
+            Me.Name = "SettingsForm"
+            Me.Padding = New System.Windows.Forms.Padding(12)
+            Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
+            Me.Text = "Fence Alternative VB – Impostazioni"
+            Me.TopMost = True
+            CType(Me.gridUpDown, System.ComponentModel.ISupportInitialize).EndInit()
+            CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).EndInit()
+            CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).EndInit()
+            CType(Me.autoDelayUpDown, System.ComponentModel.ISupportInitialize).EndInit()
+            CType(Me.autoKeepUpDown, System.ComponentModel.ISupportInitialize).EndInit()
+            Me.tabs.ResumeLayout(False)
+            Me.tabGeneral.ResumeLayout(False)
+            Me.tabGeneral.PerformLayout()
+            Me.generalPanel.ResumeLayout(False)
+            Me.generalPanel.PerformLayout()
+            Me.languagePanel.ResumeLayout(False)
+            Me.languagePanel.PerformLayout()
+            Me.tabFences.ResumeLayout(False)
+            Me.tabFences.PerformLayout()
+            Me.fencesPanel.ResumeLayout(False)
+            Me.fencesPanel.PerformLayout()
+            Me.newFilesPanel.ResumeLayout(False)
+            Me.newFilesPanel.PerformLayout()
+            Me.gridPanel.ResumeLayout(False)
+            Me.gridPanel.PerformLayout()
+            Me.opacityPanel.ResumeLayout(False)
+            Me.opacityPanel.PerformLayout()
+            Me.fontSizePanel.ResumeLayout(False)
+            Me.fontSizePanel.PerformLayout()
+            Me.tabSnapshots.ResumeLayout(False)
+            Me.tabSnapshots.PerformLayout()
+            Me.snapshotsPanel.ResumeLayout(False)
+            Me.snapshotsPanel.PerformLayout()
+            Me.autoDelayPanel.ResumeLayout(False)
+            Me.autoDelayPanel.PerformLayout()
+            Me.autoKeepPanel.ResumeLayout(False)
+            Me.autoKeepPanel.PerformLayout()
+            Me.tabAdvanced.ResumeLayout(False)
+            Me.tabAdvanced.PerformLayout()
+            Me.advancedPanel.ResumeLayout(False)
+            Me.advancedPanel.PerformLayout()
+            Me.showHiddenPanel.ResumeLayout(False)
+            Me.showHiddenPanel.PerformLayout()
+            Me.buttonsPanel.ResumeLayout(False)
+            Me.buttonsPanel.PerformLayout()
+            Me.ResumeLayout(False)
+            Me.PerformLayout()
+
+        End Sub
+
+        Friend WithEvents tabs As System.Windows.Forms.TabControl
+        Friend WithEvents tabGeneral As System.Windows.Forms.TabPage
+        Friend WithEvents generalPanel As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents languagePanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents languageLabel As System.Windows.Forms.Label
+        Friend WithEvents languageComboBox As System.Windows.Forms.ComboBox
+        Friend WithEvents autostartCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents trayVisibleCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents desktopMenuCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents doubleClickCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents restoreLooseCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents tabFences As System.Windows.Forms.TabPage
+        Friend WithEvents fencesPanel As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents newFilesPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents newFilesLabel As System.Windows.Forms.Label
+        Friend WithEvents newFilesComboBox As System.Windows.Forms.ComboBox
+        Friend WithEvents gridPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents gridLabel As System.Windows.Forms.Label
+        Friend WithEvents gridUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents gridSnapSizeCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents newFencesHeader As System.Windows.Forms.Label
+        Friend WithEvents defaultColorButton As System.Windows.Forms.Button
+        Friend WithEvents titleColorButton As System.Windows.Forms.Button
+        Friend WithEvents labelColorButton As System.Windows.Forms.Button
+        Friend WithEvents opacityPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents opacityLabel As System.Windows.Forms.Label
+        Friend WithEvents opacityUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents fontSizePanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents fontSizeLabel As System.Windows.Forms.Label
+        Friend WithEvents fontSizeUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents tabSnapshots As System.Windows.Forms.TabPage
+        Friend WithEvents snapshotsPanel As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents autoDelayPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents autoDelayLabel As System.Windows.Forms.Label
+        Friend WithEvents autoDelayUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents autoKeepPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents autoKeepLabel As System.Windows.Forms.Label
+        Friend WithEvents autoKeepUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents tabAdvanced As System.Windows.Forms.TabPage
+        Friend WithEvents advancedPanel As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents showHiddenPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents showHiddenLabel As System.Windows.Forms.Label
+        Friend WithEvents showHiddenComboBox As System.Windows.Forms.ComboBox
+        Friend WithEvents restoreShowHiddenCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents portableCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents dataPathLabel As System.Windows.Forms.Label
+        Friend WithEvents buttonsPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents buttonCancel As System.Windows.Forms.Button
+        Friend WithEvents buttonOk As System.Windows.Forms.Button
+    End Class
+
+End Namespace

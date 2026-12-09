@@ -1,0 +1,214 @@
+# Fence Alternative VB
+
+> **Versione VB.NET** di Fence Alternative, convertita dalla versione C# (cartella `fence-alternative`) il 16/11/2026.
+> Da questa data lo sviluppo continua solo qui. Funzioni e comportamento sono gli stessi; cambiano i nomi, così le due
+> versioni non si confondono: `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB`
+> per l'avvio con Windows e per il menu del desktop. **Non vanno usate insieme**: se è aperta la versione C#, questa non parte.
+> Prima di passare a questa versione chiudi la versione C# e togli il suo avvio con Windows. I contenitori e le istantanee
+> della versione C# si possono riportare qui copiando i file da `%AppData%\FenceAlternative` a `%AppData%\FenceAlternativeVB`
+> (con entrambe le versioni chiuse).
+
+*English: see [README.en.md](README.en.md).*
+
+Contenitori ("fences") sul desktop di Windows per raggruppare le icone, in stile Fences.
+Dalla versione 0.2 ogni contenitore **mostra da sé** i file che contiene, con scorrimento verticale;
+gli originali restano sul desktop ma vengono nascosti (attributo "nascosto" di Windows).
+
+## Requisiti
+
+- Windows 10 (1803 o successivo) oppure Windows 11, a 64 bit.
+- .NET 8 Desktop Runtime (già presente se è installato .NET 8 SDK), oppure la versione "autonoma" (vedi sotto).
+- In Esplora file l'opzione **Visualizza → Elementi nascosti** deve essere disattivata,
+  altrimenti le icone nei contenitori restano visibili anche sul desktop. Se all'avvio è attiva, il programma
+  chiede se disattivarla e, nella stessa finestra, se riattivarla alla chiusura (con "Ricorda la scelta";
+  la scelta si cambia poi in **Impostazioni**). Se la riattivi a mano mentre il programma è aperto, compare solo una notifica.
+
+## Avvio
+
+Avvia `release\FenceAlternativeVB.exe` (se è aperta la versione 0.1, chiudila prima dal suo menu → Esci).
+Compare un'icona vicino all'orologio. Al primo avvio il programma disattiva "Disponi automaticamente"
+e "Allinea alla griglia" del desktop, necessari per posizionare le icone.
+
+## Uso
+
+| Azione | Come |
+|---|---|
+| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore**, oppure clic destro sul titolo di un contenitore |
+| Mettere file in un contenitore | Trascinarli sopra, dal desktop o da una cartella (dallo stesso disco vengono spostati sul desktop, da un altro disco copiati; Ctrl = copia, Maiusc = sposta) |
+| Spostarli fra contenitori o riordinarli | Trascinarli nel punto voluto |
+| Toglierli da un contenitore | Trascinarli sul desktop, oppure clic destro → **Togli dal contenitore** |
+| Aprire | Doppio clic o Invio |
+| Menu di Windows (Apri con, Invia a, Proprietà…) | Clic destro su un'icona |
+| Cambiare il nome mostrato | F2, oppure clic destro → **Rinomina** (il file vero non cambia nome; **Ripristina nome originale** per tornare indietro) |
+| Eliminare (nel Cestino) | Canc |
+| Copia / Taglia | Ctrl+C / Ctrl+X |
+| Selezione multipla | Ctrl+clic, Maiusc+clic, rettangolo di selezione, Ctrl+A |
+| Scorrere | Rotellina del mouse o barra a destra |
+| Spostare / ridimensionare un contenitore | Trascinare il titolo / i bordi |
+| Rinominare un contenitore | Doppio clic sul titolo |
+| Colori (sfondo, testo del titolo, testo delle icone), opacità, ordine per nome, eliminazione | Clic destro sul titolo → **Colori**, **Opacità dello sfondo**… |
+| Nascondere tutto | Doppio clic su un punto vuoto del desktop, oppure doppio clic sull'icona del programma |
+| Tenere un contenitore visibile anche con "Nascondi" | Clic destro sul titolo → **Resta visibile con "Nascondi"** (nel titolo compare una puntina) |
+| Congelare il contenuto di un contenitore | Clic destro sul titolo → **Congela il contenuto** (nel titolo compare un lucchetto) |
+| Bloccare posizione o dimensione di un contenitore | Clic destro sul titolo → **Blocca posizione** / **Blocca dimensione** |
+| Contenitore per i nuovi file | Clic destro sul titolo → **Ricevi i nuovi file del desktop** (oppure in **Impostazioni**) |
+| Icona personalizzata | Clic destro su una o più icone → **Cambia icona…** / **Usa un'immagine come icona…** / **Ripristina icona originale** |
+
+Le icone libere del desktop che finiscono sotto un contenitore vengono spostate in un punto libero.
+
+Ogni contenitore ha due colori di testo indipendenti: uno per il titolo e uno per i nomi delle icone
+(clic destro sul titolo → **Colori**). L'ombra dei nomi si adatta da sola: scura per i testi chiari, chiara per quelli scuri.
+I colori predefiniti dei nuovi contenitori si scelgono in **Impostazioni**.
+
+Con **Nascondi icone e contenitori** spariscono le icone libere del desktop e i contenitori, tranne quelli
+con l'opzione **Resta visibile con "Nascondi"**. Per tenere visibile una singola icona, mettila in un contenitore
+con questa opzione.
+
+### Nomi mostrati
+
+**Rinomina** (anche F2 e la voce "Rinomina" del menu di Windows) cambia solo il nome mostrato nel contenitore:
+il file sul disco mantiene il suo nome, e sul desktop a programma chiuso si vede quello vero. Lasciando il campo vuoto,
+o con **Ripristina nome originale**, si torna al nome del file. Il nome mostrato segue il file se passa a un altro
+contenitore o viene rinominato da Esplora file, fa parte delle istantanee e vale anche per "Ordina per nome".
+Per rinominare davvero il file si usa Esplora file.
+
+### Contenitore per i nuovi file
+
+Un contenitore (al massimo uno) può ricevere da solo i nuovi file e le nuove cartelle che compaiono sul desktop
+mentre il programma è in esecuzione: salvati da un programma, copiati o spostati da Esplora file, download completati.
+Si sceglie con **Ricevi i nuovi file del desktop** nel menu del titolo o in **Impostazioni**; nel titolo di quel
+contenitore compare un vassoio con una freccia (semitrasparente se il contenitore è congelato e quindi non riceve).
+Restano esclusi file temporanei (`~$…`, `.tmp`, `.crdownload`, `.part`…), file nascosti o di sistema, le semplici
+rinomine e i file sostituiti da un salvataggio. I collegamenti creati dagli installatori sul desktop comune entrano
+solo se il permesso per il desktop comune è già concesso. Se il contenitore è congelato, i nuovi file restano sul desktop.
+Il file viene raccolto un paio di secondi dopo che è comparso (di più se è ancora in scrittura).
+
+### Contenuto congelato
+
+Con **Congela il contenuto** il contenitore non accetta più modifiche al suo contenuto: non si possono aggiungere,
+togliere, riordinare, rinominare o eliminare icone (trascinamento, Canc, F2, Ctrl+X, "Ordina per nome",
+"Togli dal contenitore"; dal menu di Windows spariscono **Elimina**, **Rinomina** e **Taglia**), e il contenitore
+non si può eliminare. Aprire le icone, copiarle e il resto del menu di Windows funzionano normalmente.
+Congelando si attivano anche **Blocca posizione** e **Blocca dimensione**, che si possono comunque togliere
+uno per uno; scongelando tornano come erano prima del congelamento (se nel frattempo non li hai cambiati a mano).
+
+### Blocco di posizione e dimensione
+
+Per ogni contenitore, dal menu del titolo: **Blocca posizione** (il titolo non si trascina più) e **Blocca dimensione**
+(i bordi non ridimensionano più). Il menu del titolo e il doppio clic per rinominarlo funzionano sempre.
+**Blocca contenitori** nel menu del programma blocca tutti i contenitori insieme e prevale sui blocchi singoli.
+Chi rinomina o elimina il file da Esplora file o da un altro programma non può essere fermato: il contenitore si adegua.
+
+### Icone personalizzate
+
+Alle icone di un contenitore si può dare un'immagine diversa: **Cambia icona…** apre la finestra di Windows per
+scegliere un'icona da file `.ico`, `.exe` o `.dll`; **Usa un'immagine come icona…** accetta `.png`, `.jpg`, `.bmp`,
+`.gif` e `.ico`. Con più icone selezionate la stessa immagine vale per tutte. L'immagine viene copiata in
+`Icone` della cartella dati, quindi resta anche se l'originale viene spostato o cancellato.
+Il file vero **non viene modificato**: l'immagine compare solo nei contenitori (sul desktop, a programma chiuso,
+si vede l'icona normale di Windows). Segue il file se passa a un altro contenitore o viene rinominato, e fa parte
+delle istantanee. Con il contenuto congelato non si può cambiare.
+
+### Icone del desktop comune
+
+Le icone del desktop comune (`C:\Users\Public\Desktop`, per esempio i collegamenti creati dagli installatori)
+appartengono a tutti gli utenti del PC. Per metterle nei contenitori serve un permesso che si concede **una volta sola**:
+menu del programma → **Consenti i contenitori per il desktop comune…** (Windows chiede la conferma di amministratore).
+La richiesta compare anche da sola la prima volta che trascini un'icona comune su un contenitore.
+Il permesso vale solo per il tuo utente e solo per gli attributi dei file.
+Attenzione: un'icona comune messa in un contenitore viene nascosta anche agli altri utenti del PC.
+
+Per disattivare la funzione clicca di nuovo la stessa voce (è spuntata quando è attiva): le icone comuni presenti
+nei contenitori tornano visibili sul desktop, vicino al loro contenitore, e poi il permesso viene tolto
+(Windows chiede di nuovo la conferma di amministratore).
+
+### Alla chiusura
+
+Uscendo dal menu del programma, gli originali tornano visibili e vengono disposti nell'area di ogni contenitore,
+così il desktop resta ordinato anche a programma chiuso. All'avvio successivo vengono nascosti di nuovo.
+Eliminando un contenitore, i suoi file tornano visibili nell'area che occupava.
+
+### Istantanee
+
+- La disposizione (contenitori, loro contenuto, posizioni delle icone libere) si salva da sola a ogni modifica.
+- **Salva istantanea…** / **Ripristina istantanea** / **Gestisci istantanee…** permettono di salvare e ripristinare
+  disposizioni con un nome, esportarle e importarle. Prima di ogni ripristino viene salvata la disposizione attuale.
+- **Salvataggi automatici:** quando la disposizione non cambia più per un po' (30 secondi, regolabili in **Impostazioni**),
+  il programma salva da solo un'istantanea "Salvataggio automatico" con data e ora. Ne conserva un numero fisso
+  (20, regolabile da 1 a 200) e cancella i più vecchi. Una disposizione identica all'ultima non viene salvata di nuovo.
+  Si ripristinano da **Ripristina istantanea → Salvataggi automatici** o da **Gestisci istantanee…** (colonna "Tipo").
+  Stanno in `Istantanee\Automatiche` e il limite non tocca le istantanee salvate con un nome.
+- **Immagine del desktop:** ogni istantanea (anche automatica) salva un'immagine del desktop, con tutti i monitor,
+  come file `.jpg` con lo stesso nome. Il programma prova a catturare solo il desktop (sfondo, icone, contenitori,
+  senza le finestre aperte); se non ci riesce usa la foto dell'intero schermo. In **Gestisci istantanee…** l'immagine
+  compare in piccolo selezionando un'istantanea; **Apri immagine** (o doppio clic sull'anteprima) la apre a grandezza piena.
+  Viene eliminata, esportata e importata insieme all'istantanea. Le istantanee salvate prima non hanno immagine.
+
+### Lingua
+
+L'interfaccia è disponibile in **italiano** e **inglese**. Si sceglie dal menu del programma → **Lingua**
+oppure in **Impostazioni**; con **Automatica** si usa la lingua di Windows (inglese se non è disponibile).
+Il cambio vale subito. L'italiano è incluso nel programma; l'inglese è il file `Lingue\en.json` accanto al programma
+(senza quel file l'inglese non compare). Per aggiungere altre lingue basta un file `codice.json` nella cartella `Lingue`:
+le istruzioni sono in `Lingue\LEGGIMI.txt`.
+
+### Menu del clic destro sul desktop
+
+Clic destro su un punto vuoto del desktop → **Fence Alternative VB**, con: **Nuovo contenitore** (creato dove hai
+fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**.
+Su Windows 11 la voce è nel menu classico: **Mostra altre opzioni** (o Maiusc+clic destro).
+Se il programma non è aperto, viene avviato ed esegue il comando. La voce si toglie in **Impostazioni**
+("Voce "Fence Alternative VB" nel menu del clic destro sul desktop"); è scritta in
+`HKCU\Software\Classes\DesktopBackground\Shell\FenceAlternativeVB` e si aggiorna a ogni avvio (lingua, percorso dell'exe).
+
+### Informazioni
+
+Menu del programma → **Informazioni…**: versione, data di compilazione, ambiente .NET e cartella dati.
+L'icona del programma è in `src\FenceAlternativeVB\app.ico`; si rigenera con `python tools\genera-icona.py` (richiede Pillow).
+
+### Icona sempre visibile accanto all'orologio
+
+Menu del programma → **Icona sempre visibile accanto all'orologio** (o la casella in **Impostazioni**): l'icona non
+finisce nella freccia "Mostra icone nascoste". Su Windows 11 il programma lo imposta da solo e lo riapplica a ogni
+avvio finché l'opzione è attiva (per nasconderla di nuovo, togli la spunta qui). Su Windows 10, o se Windows non lo
+permette, si aprono le impostazioni della barra delle applicazioni dove attivarla a mano.
+
+### Avvio con Windows
+
+Menu del programma → **Avvia con Windows** (o la casella in **Impostazioni**). Usa la voce "FenceAlternativeVB" in
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, visibile anche in Gestione attività → App di avvio.
+Se il programma viene spostato, il percorso si aggiorna al primo avvio.
+
+### Dati
+
+Normalmente in `%AppData%\FenceAlternativeVB\` (menu → **Apri la cartella dei dati**): `stato.json`, `Istantanee\*.json`,
+`Icone\*.png`, `Lingue\` (lingue aggiunte), `registro.log`.
+
+Con **Cartella dati nella cartella del programma** (in **Impostazioni**) i dati stanno invece in `Dati\` accanto a
+`FenceAlternativeVB.exe` (modalità portatile: basta copiare la cartella del programma). Cambiando l'opzione i file vengono
+spostati. Se la destinazione contiene già dei dati il programma chiede quali tenere; gli altri vengono conservati in una
+sottocartella `Backup aaaammgg-hhmmss`. La modalità si riconosce dalla presenza della cartella `Dati`.
+Non funziona se il programma sta in una cartella protetta come Programmi.
+
+## Compilare
+
+```
+build.cmd             exe piccolo che richiede .NET 8 Desktop Runtime
+build.cmd autonomo    exe unico che funziona anche senza .NET installato
+```
+
+## Limiti noti
+
+- Le icone di sistema (Cestino, Questo PC) non si possono ancora mettere nei contenitori.
+- Con una selezione che contiene sia icone tue sia icone del desktop comune, il menu di Windows (clic destro)
+  vale solo per il gruppo dell'icona cliccata.
+- Se il desktop è sincronizzato con OneDrive, l'attributo "nascosto" arriva anche agli altri PC collegati.
+- La rinomina avviene in una piccola finestra, non direttamente sotto l'icona.
+- Incolla (Ctrl+V) dentro un contenitore non è ancora disponibile: incolla sul desktop e trascina.
+
+## Se qualcosa va storto
+
+- **Il programma si è chiuso all'improvviso e mancano delle icone sul desktop**: riavvialo, le ritrovi nei contenitori.
+  In alternativa le icone sono nella cartella Desktop come file nascosti (Esplora file → Visualizza → Elementi nascosti).
+- **Tutte le icone sono sparite**: clic destro sul desktop → Visualizza → **Mostra icone del desktop**.
+- Per i dettagli guarda `registro.log`.

@@ -1,0 +1,214 @@
+Imports System
+Imports System.Drawing
+Imports System.Windows.Forms
+Imports FenceAlternative.Fences
+Imports FenceAlternative.Localization
+Imports FenceAlternative.Model
+Imports FenceAlternative.Util
+
+Namespace UI
+
+    ''' <summary>
+    ''' "Configura contenitore": titolo, colori, opacità, testo delle icone, larghezza adattata, visibilità,
+    ''' nuovi file e blocchi di un singolo contenitore. La finestra raccoglie solo le scelte: le applica
+    ''' TrayApp (con OK oppure con Applica, che lascia la finestra aperta).
+    ''' </summary>
+    ''' <remarks>Controlli e disposizione in FenceSettingsForm.Designer.vb (modificabile con l'editor grafico).</remarks>
+    Friend NotInheritable Class FenceSettingsForm
+
+        ''' <summary>L'utente ha premuto "Applica": le scelte vanno applicate subito, la finestra resta aperta.</summary>
+        Public Event ApplyRequested As Action
+
+        Private ReadOnly _defaults As AppSettings
+        Private _background As Color
+        Private _titleColor As Color
+        Private _labelColor As Color
+
+        ' blocchi da ripristinare togliendo il congelamento (come fa il programma con "Congela il contenuto")
+        Private _lockPositionUnfrozen As Boolean
+        Private _lockSizeUnfrozen As Boolean
+        Private _loading As Boolean
+
+        Public Sub New(f As Fence, defaults As AppSettings)
+            InitializeComponent()
+            ApplyTexts()
+            Icon = AppIcon.Get(SystemInformation.SmallIconSize)
+            _defaults = defaults
+
+            _loading = True
+            titleTextBox.Text = f.Title
+            _background = f.Color
+            _titleColor = f.TitleColor
+            _labelColor = f.LabelColor
+            UpdateColorButtons()
+            opacityUpDown.Value = CDec(Math.Clamp(Math.Round(f.Opacity * 100), 5.0, 100.0))
+            fontSizeUpDown.Value = CDec(Fence.ClampFontSize(f.LabelFontSize))
+            fitWidthCheckBox.Checked = f.FitWidth
+            alwaysVisibleCheckBox.Checked = f.AlwaysVisible
+            receivesNewFilesCheckBox.Checked = f.ReceivesNewFiles
+            frozenCheckBox.Checked = f.Frozen
+            lockPositionCheckBox.Checked = f.LockPosition
+            lockSizeCheckBox.Checked = f.LockSize
+            _lockPositionUnfrozen = If(f.Frozen, f.LockPositionBeforeFreeze.GetValueOrDefault(f.LockPosition), f.LockPosition)
+            _lockSizeUnfrozen = If(f.Frozen, f.LockSizeBeforeFreeze.GetValueOrDefault(f.LockSize), f.LockSize)
+            _loading = False
+        End Sub
+
+        ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova).</summary>
+        Private Sub ApplyTexts()
+            Text = L.T("fenceSettings.title")
+            titleLabel.Text = L.T("fenceSettings.name")
+            appearanceHeader.Text = L.T("fenceSettings.appearance")
+            backgroundColorButton.Text = L.T("fence.colorBackground")
+            titleColorButton.Text = L.T("fence.colorTitle")
+            labelColorButton.Text = L.T("fence.colorLabels")
+            resetColorsButton.Text = L.T("fence.colorsReset")
+            opacityLabel.Text = L.T("fenceSettings.opacity")
+            fontSizeLabel.Text = L.T("fenceSettings.fontSize")
+            fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
+            behaviorHeader.Text = L.T("fenceSettings.behavior")
+            alwaysVisibleCheckBox.Text = L.T("fence.alwaysVisible")
+            receivesNewFilesCheckBox.Text = L.T("fence.receivesNewFiles")
+            locksHeader.Text = L.T("fenceSettings.locks")
+            frozenCheckBox.Text = L.T("fence.frozen")
+            lockPositionCheckBox.Text = L.T("fence.lockPosition")
+            lockSizeCheckBox.Text = L.T("fence.lockSize")
+            buttonOk.Text = L.T("common.ok")
+            buttonCancel.Text = L.T("common.cancel")
+            buttonApply.Text = L.T("fenceSettings.apply")
+        End Sub
+
+        ''' <summary>I pulsanti mostrano i colori scelti: sfondo del contenitore e testo nel suo colore.</summary>
+        Private Sub UpdateColorButtons()
+            backgroundColorButton.BackColor = _background
+            backgroundColorButton.ForeColor = If(_background.GetBrightness() < 0.5F, Color.White, Color.Black)
+            titleColorButton.BackColor = _background
+            titleColorButton.ForeColor = _titleColor
+            labelColorButton.BackColor = _background
+            labelColorButton.ForeColor = _labelColor
+        End Sub
+
+        Private Shared Function PickColor(owner As IWin32Window, current As Color, ByRef chosen As Color) As Boolean
+            Using cd As New ColorDialog With {.Color = current, .FullOpen = True}
+                If cd.ShowDialog(owner) <> DialogResult.OK Then Return False
+                chosen = cd.Color
+                Return True
+            End Using
+        End Function
+
+        Private Sub backgroundColorButton_Click(sender As Object, e As EventArgs) Handles backgroundColorButton.Click
+            If PickColor(Me, _background, _background) Then UpdateColorButtons()
+        End Sub
+
+        Private Sub titleColorButton_Click(sender As Object, e As EventArgs) Handles titleColorButton.Click
+            If PickColor(Me, _titleColor, _titleColor) Then UpdateColorButtons()
+        End Sub
+
+        Private Sub labelColorButton_Click(sender As Object, e As EventArgs) Handles labelColorButton.Click
+            If PickColor(Me, _labelColor, _labelColor) Then UpdateColorButtons()
+        End Sub
+
+        Private Sub resetColorsButton_Click(sender As Object, e As EventArgs) Handles resetColorsButton.Click
+            _background = Color.FromArgb(_defaults.DefaultColorArgb)
+            _titleColor = Color.FromArgb(_defaults.DefaultTitleColorArgb)
+            _labelColor = Color.FromArgb(_defaults.DefaultLabelColorArgb)
+            UpdateColorButtons()
+        End Sub
+
+        ''' <summary>Congelando si bloccano anche posizione e dimensione; scongelando tornano come prima.</summary>
+        Private Sub frozenCheckBox_CheckedChanged(sender As Object, e As EventArgs) Handles frozenCheckBox.CheckedChanged
+            If _loading Then Return
+            If frozenCheckBox.Checked Then
+                _lockPositionUnfrozen = lockPositionCheckBox.Checked
+                _lockSizeUnfrozen = lockSizeCheckBox.Checked
+                lockPositionCheckBox.Checked = True
+                lockSizeCheckBox.Checked = True
+            Else
+                lockPositionCheckBox.Checked = _lockPositionUnfrozen
+                lockSizeCheckBox.Checked = _lockSizeUnfrozen
+            End If
+        End Sub
+
+        Private Sub buttonApply_Click(sender As Object, e As EventArgs) Handles buttonApply.Click
+            RaiseEvent ApplyRequested()
+        End Sub
+
+        ' ---------------------------------------------------------------- Scelte
+
+        ''' <summary>Titolo scritto (null se vuoto: il titolo resta quello di prima).</summary>
+        Public ReadOnly Property FenceTitle As String
+            Get
+                Dim t = titleTextBox.Text.Trim()
+                Return If(t.Length = 0, Nothing, t)
+            End Get
+        End Property
+
+        Public ReadOnly Property BackgroundColor As Color
+            Get
+                Return _background
+            End Get
+        End Property
+
+        Public ReadOnly Property TitleColor As Color
+            Get
+                Return _titleColor
+            End Get
+        End Property
+
+        Public ReadOnly Property LabelColor As Color
+            Get
+                Return _labelColor
+            End Get
+        End Property
+
+        Public ReadOnly Property Opacity As Double
+            Get
+                Return CDbl(opacityUpDown.Value) / 100.0
+            End Get
+        End Property
+
+        Public ReadOnly Property LabelFontSize As Double
+            Get
+                Return CDbl(fontSizeUpDown.Value)
+            End Get
+        End Property
+
+        Public ReadOnly Property FitWidth As Boolean
+            Get
+                Return fitWidthCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property AlwaysVisible As Boolean
+            Get
+                Return alwaysVisibleCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property ReceivesNewFiles As Boolean
+            Get
+                Return receivesNewFilesCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property Frozen As Boolean
+            Get
+                Return frozenCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property LockPosition As Boolean
+            Get
+                Return lockPositionCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property LockSize As Boolean
+            Get
+                Return lockSizeCheckBox.Checked
+            End Get
+        End Property
+
+    End Class
+
+End Namespace

@@ -1,0 +1,1774 @@
+Imports System
+Imports System.Collections.Generic
+Imports System.Drawing
+Imports System.IO
+Imports System.Linq
+Imports System.Runtime.InteropServices
+Imports System.Threading
+Imports System.Windows.Forms
+Imports FenceAlternative.Desktop
+Imports FenceAlternative.Localization
+Imports FenceAlternative.Model
+Imports FenceAlternative.Native
+Imports FenceAlternative.Shell
+Imports FenceAlternative.Util
+Imports FenceAlternative.Native.Win32
+Imports ComDataObject = System.Runtime.InteropServices.ComTypes.IDataObject
+Imports Timer = System.Windows.Forms.Timer
+
+Namespace Fences
+
+    ''' <summary>
+    ''' Cuore del programma (approccio B).
+    '''
+    ''' - Ogni contenitore mostra da sé i file che contiene; gli originali sul desktop ricevono l'attributo "nascosto".
+    ''' - Si entra in un contenitore trascinandoci sopra un'icona (dal desktop, da un altro contenitore o da una cartella).
+    ''' - Si esce trascinando l'icona sul desktop o con "Togli dal contenitore".
+    ''' - Le icone del desktop che finiscono sotto un contenitore vengono spostate in un punto libero.
+    ''' - Alla chiusura gli originali tornano visibili, disposti nell'area di ogni contenitore;
+    '''   all'avvio successivo vengono nascosti di nuovo.
+    ''' </summary>
+    Friend NotInheritable Class FenceManager
+        Implements IFenceHost, IDisposable
+
+        Private NotInheritable Class DragContext
+            Public Property Source As Fence
+            Public Property Items As List(Of String)
+            Public Property Handled As Boolean
+        End Class
+
+        ''' <summary>
+        ''' Controlla il trascinamento in uscita. Se il pulsante viene rilasciato su un punto vuoto del desktop,
+        ''' annulla il rilascio prima che arrivi a Esplora risorse (che proverebbe a spostare l'elemento
+        ''' nella cartella Desktop in cui si trova già, con il messaggio "origine e destinazione coincidono")
+        ''' e lascia al programma il posizionamento dell'icona.
+        ''' </summary>
+        Private NotInheritable Class FenceDropSource
+            Implements IOleDropSource
+
+            Private ReadOnly _owner As FenceManager
+            Private _releasedOnDesktop As Boolean
+            Private _releasePoint As Point
+
+            Public Property ReleasedOnDesktop As Boolean
+                Get
+                    Return _releasedOnDesktop
+                End Get
+                Private Set(value As Boolean)
+                    _releasedOnDesktop = value
+                End Set
+            End Property
+
+            Public Property ReleasePoint As Point
+                Get
+                    Return _releasePoint
+                End Get
+                Private Set(value As Point)
+                    _releasePoint = value
+                End Set
+            End Property
+
+            Public Sub New(owner As FenceManager)
+                _owner = owner
+            End Sub
+
+            Public Function QueryContinueDrag(fEscapePressed As Integer, grfKeyState As UInteger) As Integer Implements IOleDropSource.QueryContinueDrag
+                If fEscapePressed <> 0 Then Return ShellNative.DRAGDROP_S_CANCEL
+                If (grfKeyState And (ShellNative.MK_LBUTTON Or ShellNative.MK_RBUTTON)) <> 0UI Then Return 0 ' trascinamento in corso
+                Dim pt As WinPoint
+                GetCursorPos(pt)
+                Dim p As New Point(pt.X, pt.Y)
+                If _owner.IsEmptyDesktopPoint(p) Then
+                    ReleasedOnDesktop = True
+                    ReleasePoint = p
+                    Return ShellNative.DRAGDROP_S_CANCEL
+                End If
+                Return ShellNative.DRAGDROP_S_DROP
+            End Function
+
+            Public Function GiveFeedback(dwEffect As UInteger) As Integer Implements IOleDropSource.GiveFeedback
+                Return ShellNative.DRAGDROP_S_USEDEFAULTCURSORS
+            End Function
+        End Class
+
+        ''' <summary>
+        ''' Punto del desktop senza icone sotto (non un contenitore, non un'icona come il Cestino o una cartella,
+        ''' sulle quali il rilascio deve funzionare normalmente).
+        ''' </summary>
+        Private Function IsEmptyDesktopPoint(p As Point) As Boolean
+            Dim hwnd = WindowFromPoint(New WinPoint(p.X, p.Y))
+            Dim cls = If(hwnd <> IntPtr.Zero, GetClassName(hwnd), "")
+            Dim onDesktop As Boolean = hwnd <> IntPtr.Zero AndAlso (hwnd = _shell.ListViewHwnd OrElse hwnd = _shell.DefViewHwnd _
+                           OrElse cls = "WorkerW" OrElse cls = "Progman")
+            If Not onDesktop Then Return False
+            For Each pos In _visible.Values
+                If New Rectangle(pos, _spacing).Contains(p) Then Return False
+            Next
+            Return True
+        End Function
+
+        Private ReadOnly _shell As New ShellDesktop()
+        Private ReadOnly _fences As New List(Of Fence)()
+        Private ReadOnly _visible As New Dictionary(Of String, Point)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _looseRel As New Dictionary(Of String, IconPosition)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _pending As New Dictionary(Of String, (Target As Point, Until As Long))(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _hiddenByApp As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _customIcons As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _customNames As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _pollTimer As New Timer() With {.Interval = 1500}
+        Private ReadOnly _placeTimer As New Timer() With {.Interval = 300}
+        Private ReadOnly _saveTimer As New Timer() With {.Interval = 1000}
+        Private ReadOnly _recoverTimer As New Timer() With {.Interval = 2500}
+        Private ReadOnly _autoSnapshotTimer As New Timer() With {.Interval = 30000}
+        Private ReadOnly _newFilesTimer As New Timer() With {.Interval = 1000}
+
+        ' nuovi file del desktop in attesa di finire nel contenitore che li riceve
+        Private ReadOnly _newFiles As New Dictionary(Of String, NewFile)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _recentlyDeleted As New Dictionary(Of String, Long)(StringComparer.OrdinalIgnoreCase)
+        Private NotInheritable Class NewFile
+            Public Due As Long
+            Public GiveUp As Long
+            Public LastSize As Long = -1
+        End Class
+        Private _lastSavedFingerprint As String   ' disposizione dell'ultimo salvataggio di stato.json
+        Private _lastAutoFingerprint As String    ' disposizione dell'ultimo salvataggio automatico
+        Private ReadOnly _hook As New DoubleClickHook()
+        Private ReadOnly _watchers As New List(Of FileSystemWatcher)()
+        Private _publicAccess As Boolean
+        Private _publicNoticeShown As Boolean
+        Private _ui As SynchronizationContext = New SynchronizationContext()
+
+        Private _state As New AppState()
+        Private _spacing As New Size(76, 100)
+        Private _iconSize As Integer = 48
+        Private _ready As Boolean
+        Private _interacting As Boolean
+        Private _hidden As Boolean
+        Private _showHiddenNoticeShown As Boolean
+        Private _lastShowHidden As Boolean
+        Private _shutDown As Boolean
+        Private _screenSignature As String = ""
+        Private _drag As DragContext
+        Private _pendingRecovery As Action
+
+        Public Event FreePositioningChanged As Action
+        Public Event FenceMenuRequested As Action(Of Fence, Point)
+        Public Event FenceRenameRequested As Action(Of Fence)
+        Public Event ItemRenameRequested As Action(Of Fence, String)
+        Public Event CustomIconRequested As Action(Of Fence, IReadOnlyList(Of String), CustomIconAction)
+        Public Event Notice As Action(Of String)
+
+        ''' <summary>Icone del desktop comune rilasciate su un contenitore senza il permesso necessario.</summary>
+        Public Event PublicAccessRequested As Action(Of Fence, IReadOnlyList(Of String), Integer)
+
+        Public ReadOnly Property HasPublicDesktopAccess As Boolean
+            Get
+                Return _publicAccess
+            End Get
+        End Property
+
+        ''' <summary>Da chiamare dopo aver concesso il permesso sul desktop comune.</summary>
+        Public Sub RefreshPublicAccess()
+            _publicAccess = PublicDesktopAccess.HasAccess()
+            If _publicAccess Then
+                For Each f In _fences
+                    For Each id In f.Items.Where(Function(x) DesktopFolders.IsOnPublicDesktop(x))
+                        Hide(id)
+                    Next
+                Next
+            End If
+            SaveNow()
+        End Sub
+
+        Public Event StateChanged As Action
+
+        Public ReadOnly Property Settings As AppSettings
+            Get
+                Return _state.Settings
+            End Get
+        End Property
+
+        Public ReadOnly Property Fences As IReadOnlyList(Of Fence)
+            Get
+                Return _fences
+            End Get
+        End Property
+
+        Public ReadOnly Property IsHidden As Boolean
+            Get
+                Return _hidden
+            End Get
+        End Property
+
+        Public ReadOnly Property IsConnected As Boolean
+            Get
+                Return _ready AndAlso _shell.IsConnected
+            End Get
+        End Property
+
+        Private ReadOnly Property IFenceHost_DesktopIconSize As Integer Implements IFenceHost.DesktopIconSize
+            Get
+                Return _iconSize
+            End Get
+        End Property
+
+        Private ReadOnly Property IFenceHost_Locked As Boolean Implements IFenceHost.Locked
+            Get
+                Return Settings.Locked
+            End Get
+        End Property
+
+        Public Sub New()
+            AddHandler _pollTimer.Tick, Sub(s, e) Poll()
+            AddHandler _placeTimer.Tick, Sub(s, e) ProcessPlacements()
+            AddHandler _saveTimer.Tick, Sub(s, e)
+                                            _saveTimer.Stop()
+                                            SaveNow()
+                                        End Sub
+            AddHandler _recoverTimer.Tick, Sub(s, e) TryRecover()
+            AddHandler _autoSnapshotTimer.Tick, Sub(s, e)
+                                                    _autoSnapshotTimer.Stop()
+                                                    CreateAutoSnapshot()
+                                                End Sub
+            AddHandler _newFilesTimer.Tick, Sub(s, e) ProcessNewFiles()
+            AddHandler _hook.DoubleClick, AddressOf OnDoubleClick
+        End Sub
+
+        ' =====================================================================
+        ' Avvio e ricostruzione
+        ' =====================================================================
+
+        ''' <param name="askShowHidden">Mostra la domanda su "Elementi nascosti" (null = annullata).</param>
+        Public Sub Start(askShowHidden As Func(Of ShowHiddenChoice))
+            _ui = If(SynchronizationContext.Current, New SynchronizationContext())
+            _state = Storage.LoadState()
+            Settings.GridSize = Math.Clamp(Settings.GridSize, 0, 200)
+            Fence.GridSize = Settings.GridSize
+            Fence.GridSnapSize = Settings.GridSnapSize
+            Settings.DefaultLabelFontSize = Fence.ClampFontSize(Settings.DefaultLabelFontSize)
+            CheckShowHiddenAtStartup(askShowHidden)
+            _hiddenByApp.UnionWith(_state.HiddenByApp)
+            Dim lastAuto = Storage.LoadAutoSnapshots().FirstOrDefault()
+            If lastAuto IsNot Nothing Then _lastAutoFingerprint = Storage.Fingerprint(lastAuto.Layout)
+            For Each kv In _state.Current.Icons
+                _looseRel(kv.Key) = kv.Value
+            Next
+            CleanupCustomIcons()
+            _screenSignature = ScreenSignature()
+            _hook.Enabled = Settings.DoubleClickToHide
+
+            If DesktopFolders.IsDesktopOnOneDrive() AndAlso Not Settings.OneDriveNoticeShown Then
+                Settings.OneDriveNoticeShown = True
+                RaiseEvent Notice(L.T("notice.oneDrive"))
+            End If
+
+            Dim layout = _state.Current
+            Dim restoreLoose As Boolean = Settings.RestoreLooseIconsAtStartup
+            RequestRecovery(Function() FullRebuild(layout, restoreLoose), delayed:=False)
+            StartWatcher()
+            _pollTimer.Start()
+        End Sub
+
+        Public Sub OnExplorerRestarted()
+            Log.Info("Esplora risorse riavviato: ricostruzione delle finestre")
+            RequestRecovery(Function() WindowsRebuild(reanchor:=False, restoreLoose:=False), delayed:=True)
+        End Sub
+
+        Public Sub OnDisplayChanged()
+            Log.Info($"Configurazione schermi: {MonitorHelper.Describe()}")
+            _screenSignature = ScreenSignature()
+            RequestRecovery(Function() WindowsRebuild(reanchor:=True, restoreLoose:=True), delayed:=True)
+        End Sub
+
+        ''' <summary>Sospende il lavoro ed esegue la ricostruzione (subito o dopo una breve attesa), ritentando finché riesce.</summary>
+        Private Sub RequestRecovery(action As Func(Of Boolean), delayed As Boolean)
+            _ready = False
+            _pendingRecovery = Sub()
+                                   If action() Then _pendingRecovery = Nothing
+                               End Sub
+            _recoverTimer.Stop()
+            If delayed Then
+                _recoverTimer.Start()
+            Else
+                TryRecover()
+            End If
+        End Sub
+
+        Private Sub TryRecover()
+            _recoverTimer.Stop()
+            _pendingRecovery?.Invoke()
+            If _pendingRecovery IsNot Nothing Then
+                _recoverTimer.Start()
+            Else
+                RaiseEvent StateChanged()
+            End If
+        End Sub
+
+        Private Function Connect() As Boolean
+            If Not _shell.Connect() Then Return False
+            Try
+                If _shell.EnsureFreePositioning() Then RaiseEvent FreePositioningChanged()
+            Catch ex As Exception
+                Log.Error("Impostazioni del desktop", ex)
+            End Try
+            _iconSize = _shell.GetIconSize()
+            Fence.DesktopIconSize = _iconSize
+            _spacing = _shell.GetSpacing()
+            _publicAccess = PublicDesktopAccess.HasAccess()
+            If DesktopFolders.ShowHiddenFilesEnabled() AndAlso Not _showHiddenNoticeShown Then
+                _showHiddenNoticeShown = True
+                RaiseEvent Notice(L.T("notice.showHiddenOn"))
+            End If
+            Return True
+        End Function
+
+        ''' <summary>
+        ''' Controllo all'avvio di "Elementi nascosti": se è attivo chiede (o applica la scelta ricordata)
+        ''' se disattivarlo e se riattivarlo alla chiusura.
+        ''' </summary>
+        Private Sub CheckShowHiddenAtStartup(ask As Func(Of ShowHiddenChoice))
+            Dim enabled As Boolean = DesktopFolders.ShowHiddenFilesEnabled()
+            _lastShowHidden = enabled
+            If Not enabled Then Return
+
+            ' attivo ma "disattivato dal programma": l'utente l'ha riattivato a mano dopo l'ultima esecuzione
+            _state.ShowHiddenDisabledByApp = False
+
+            Dim disable As Boolean
+            Select Case Settings.ShowHiddenAtStartup
+                Case 1
+                    disable = True
+                Case 2
+                    disable = False
+                Case Else
+                    Dim choice = ask()
+                    If choice Is Nothing Then
+                        disable = False
+                    Else
+                        disable = choice.Disable
+                        If disable Then Settings.RestoreShowHiddenOnExit = choice.RestoreOnExit
+                        If choice.Remember Then Settings.ShowHiddenAtStartup = If(disable, 1, 2)
+                    End If
+            End Select
+
+            If disable AndAlso DesktopFolders.SetShowHiddenFiles(False) Then
+                _state.ShowHiddenDisabledByApp = True
+                _lastShowHidden = False
+            Else
+                _showHiddenNoticeShown = True ' scelta consapevole: niente avviso ripetuto
+            End If
+            SaveNow()
+        End Sub
+
+        ''' <summary>Riattiva "Elementi nascosti" alla chiusura, se l'aveva disattivato il programma e se richiesto.</summary>
+        Private Sub RestoreShowHiddenOnExit()
+            If Not _state.ShowHiddenDisabledByApp Then Return
+            If Settings.RestoreShowHiddenOnExit AndAlso Not DesktopFolders.ShowHiddenFilesEnabled() Then
+                DesktopFolders.SetShowHiddenFiles(True)
+            End If
+            _state.ShowHiddenDisabledByApp = False
+        End Sub
+
+        ''' <summary>Durante l'uso: se l'utente riattiva "Elementi nascosti" a mano, solo una notifica.</summary>
+        Private Sub WatchShowHidden()
+            Dim enabled As Boolean = DesktopFolders.ShowHiddenFilesEnabled()
+            If enabled AndAlso Not _lastShowHidden Then RaiseEvent Notice(L.T("notice.showHiddenReenabled"))
+            _lastShowHidden = enabled
+        End Sub
+
+        ''' <summary>Applica una disposizione completa: contenitori, file nascosti e posizioni delle icone libere.</summary>
+        Private Function FullRebuild(layout As LayoutData, restoreLoose As Boolean) As Boolean
+            For Each f In _fences
+                f.Dispose()
+            Next
+            If Not Connect() Then Return False
+            Try
+                _fences.Clear()
+                Dim defaultColor = Color.FromArgb(Settings.DefaultColorArgb)
+                For Each fd As FenceData In layout.Fences
+                    _fences.Add(New Fence(fd, defaultColor))
+                Next
+                _customIcons.Clear()
+                For Each kv In layout.CustomIcons
+                    If ShellItems.Exists(kv.Key) Then _customIcons(kv.Key) = kv.Value
+                Next
+                _customNames.Clear()
+                For Each kv In layout.CustomNames
+                    If ShellItems.Exists(kv.Key) AndAlso Not String.IsNullOrWhiteSpace(kv.Value) Then _customNames(kv.Key) = kv.Value
+                Next
+                ReadVisible()
+                ApplyMembership(layout)
+                For Each f In _fences
+                    CreateWindow(f)
+                Next
+                If restoreLoose Then RestoreLoosePositions(layout.Icons)
+                FinishRebuild()
+                Log.Info($"Desktop pronto: {_fences.Count} contenitori, {_hiddenByApp.Count} file nei contenitori")
+                Return True
+            Catch ex As Exception
+                Log.Error("Ricostruzione non riuscita", ex)
+                _shell.Disconnect()
+                Return False
+            End Try
+        End Function
+
+        ''' <summary>Ricrea solo le finestre (dopo un riavvio di Esplora risorse o un cambio di monitor).</summary>
+        Private Function WindowsRebuild(reanchor As Boolean, restoreLoose As Boolean) As Boolean
+            For Each f In _fences
+                f.Dispose()
+            Next
+            If Not Connect() Then Return False
+            Try
+                Dim looseLayout As New Dictionary(Of String, IconPosition)(_looseRel, StringComparer.OrdinalIgnoreCase)
+                For Each f In _fences
+                    If reanchor Then f.ReanchorToMonitor()
+                    CreateWindow(f)
+                Next
+                ' file dei contenitori resi visibili da altri nel frattempo
+                For Each f In _fences
+                    For Each id In f.Items
+                        Hide(id)
+                    Next
+                Next
+                ReadVisible()
+                If restoreLoose Then RestoreLoosePositions(looseLayout)
+                FinishRebuild()
+                Return True
+            Catch ex As Exception
+                Log.Error("Ricostruzione delle finestre non riuscita", ex)
+                _shell.Disconnect()
+                Return False
+            End Try
+        End Function
+
+        Private Sub FinishRebuild()
+            If Not IsWindowVisible(_shell.ListViewHwnd) Then _hidden = True
+            If _hidden Then SetHidden(True)
+            _screenSignature = ScreenSignature()
+            _ready = True
+            SaveNow()
+        End Sub
+
+        ''' <summary>
+        ''' Nasconde i file dei contenitori e rende di nuovo visibili quelli nascosti dal programma
+        ''' che non appartengono più a nessun contenitore.
+        ''' </summary>
+        Private Sub ApplyMembership(layout As LayoutData)
+            Dim members As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            For Each f In _fences
+                Dim valid As New List(Of String)()
+                For Each id In f.Items
+                    If Not ShellItems.Exists(id) OrElse Not DesktopFolders.IsDesktopItem(id) OrElse Not members.Add(id) Then Continue For
+                    valid.Add(id)
+                Next
+                f.Items.Clear()
+                f.Items.AddRange(valid)
+            Next
+
+            Dim released As New List(Of String)()
+            For Each id In _hiddenByApp.Where(Function(x) Not members.Contains(x)).ToList()
+                _hiddenByApp.Remove(id)
+                If Not ShellItems.Exists(id) Then Continue For
+                FileOps.SetHidden(id, False)
+                released.Add(id)
+            Next
+            ' icone liberate: posizione salvata se c'è, altrimenti un punto libero
+            Dim free As New List(Of String)()
+            For Each id In released
+                Dim pos As IconPosition = Nothing
+                Dim target As Point? = Nothing
+                If layout.Icons.TryGetValue(id, pos) Then target = MonitorHelper.ToAbsolute(pos.Monitor, New Point(pos.X, pos.Y))
+                If target.HasValue Then
+                    Place(id, target.Value)
+                Else
+                    free.Add(id)
+                End If
+            Next
+            PlaceFree(free, Nothing)
+
+            For Each id In members
+                If DesktopFolders.IsOnPublicDesktop(id) AndAlso Not _publicAccess Then
+                    NotifyPublicAccessMissing()
+                    Continue For
+                End If
+                Hide(id)
+            Next
+        End Sub
+
+        Private Sub NotifyPublicAccessMissing()
+            If _publicNoticeShown Then Return
+            _publicNoticeShown = True
+            RaiseEvent Notice(L.T("notice.publicMissing"))
+        End Sub
+
+        Private Sub CreateWindow(f As Fence)
+            f.Window = New FenceWindow(f, Me)
+            ' Padre: SHELLDLL_DefView, cioè lo stesso della vista delle icone. Così "Mostra icone del desktop"
+            ' nasconde le icone ma non i contenitori, che restano visibili o no secondo la loro impostazione.
+            If Not f.Window.Create(_shell.DefViewHwnd) Then
+                f.Window.Dispose()
+                f.Window = Nothing
+            ElseIf _hidden AndAlso Not f.AlwaysVisible Then
+                f.Window.SetVisible(False)
+            End If
+        End Sub
+
+        Private Sub RestoreLoosePositions(icons As IReadOnlyDictionary(Of String, IconPosition))
+            Dim targets As New List(Of (Id As String, Screen As Point))()
+            For Each id In _visible.Keys
+                Dim pos As IconPosition = Nothing
+                If _pending.ContainsKey(id) OrElse IsMember(id) OrElse Not icons.TryGetValue(id, pos) Then Continue For
+                Dim p = MonitorHelper.ToAbsolute(pos.Monitor, New Point(pos.X, pos.Y))
+                If p.HasValue Then targets.Add((id, p.Value))
+            Next
+            SafeSetPositions(targets)
+            For Each t In targets
+                _visible(t.Id) = t.Screen
+            Next
+        End Sub
+
+        ' =====================================================================
+        ' Nascondere / mostrare gli originali
+        ' =====================================================================
+
+        ''' <summary>Nasconde un file del desktop. I file che l'utente aveva già nascosto non vengono registrati.</summary>
+        Private Function Hide(id As String) As Boolean
+            If Not ShellItems.Exists(id) Then Return False
+            If FileOps.IsHidden(id) Then Return True
+            If Not FileOps.SetHidden(id, True) Then Return False
+            _hiddenByApp.Add(id)
+            _pending.Remove(id)
+            Return True
+        End Function
+
+        Private Sub Unhide(id As String)
+            If _hiddenByApp.Remove(id) AndAlso ShellItems.Exists(id) Then FileOps.SetHidden(id, False)
+        End Sub
+
+        ' =====================================================================
+        ' Controllo periodico delle icone libere del desktop
+        ' =====================================================================
+
+        Private Sub ReadVisible()
+            _visible.Clear()
+            For Each it In _shell.GetItems()
+                _visible(it.Id) = it.Screen
+            Next
+        End Sub
+
+        Private Sub Poll()
+            If Not _ready OrElse _interacting OrElse _drag IsNot Nothing Then Return
+            If ScreenSignature() <> _screenSignature Then
+                OnDisplayChanged()
+                Return
+            End If
+            If Not _shell.IsConnected Then
+                RequestRecovery(Function() WindowsRebuild(reanchor:=False, restoreLoose:=False), delayed:=True)
+                Return
+            End If
+
+            Dim items As List(Of DesktopItem)
+            Try
+                items = _shell.GetItems()
+                _spacing = _shell.GetSpacing()
+                Dim iconSize As Integer = _shell.GetIconSize()
+                If iconSize <> _iconSize Then
+                    _iconSize = iconSize
+                    Fence.DesktopIconSize = iconSize
+                    For Each f In _fences
+                        ' la larghezza adattata dipende dalla dimensione delle icone
+                        If f.FitWidth Then
+                            f.Reconstrain()
+                            f.Window?.SyncBounds()
+                        Else
+                            f.Window?.Render()
+                        End If
+                    Next
+                End If
+            Catch ex As Exception
+                Log.Error("Lettura delle icone non riuscita", ex)
+                RequestRecovery(Function() WindowsRebuild(reanchor:=False, restoreLoose:=False), delayed:=True)
+                Return
+            End Try
+            If items.Count = 0 AndAlso _visible.Count > 2 Then Return ' Esplora risorse in riavvio
+
+            Dim changed As Boolean = False
+            _visible.Clear()
+            For Each it In items
+                _visible(it.Id) = it.Screen
+            Next
+            For Each f In _fences
+                f.Window?.EnsureOnTop()
+            Next
+            WatchShowHidden()
+
+            ' un file di un contenitore è tornato visibile (attributo tolto da altri): lo nascondo di nuovo
+            For Each f In _fences
+                For Each id In f.Items
+                    If _visible.ContainsKey(id) AndAlso Not FileOps.IsHidden(id) _
+                        AndAlso (_publicAccess OrElse Not DesktopFolders.IsOnPublicDesktop(id)) Then
+                        Hide(id)
+                        changed = True
+                    End If
+                Next
+            Next
+
+            ' icone libere finite sotto un contenitore: spostate in un punto libero
+            Dim covered = items.Where(Function(it) Not _pending.ContainsKey(it.Id) AndAlso Not IsMember(it.Id) AndAlso IsCovered(it.Screen)) _
+                               .Select(Function(it) it.Id).ToList()
+            If covered.Count > 0 Then PlaceFree(covered, Nothing)
+
+            For Each it In items
+                If _pending.ContainsKey(it.Id) OrElse IsMember(it.Id) Then Continue For
+                Dim rel = ToIconPosition(it.Screen)
+                Dim old As IconPosition = Nothing
+                If Not _looseRel.TryGetValue(it.Id, old) OrElse old.X <> rel.X OrElse old.Y <> rel.Y OrElse Not String.Equals(old.Monitor, rel.Monitor) Then
+                    _looseRel(it.Id) = rel
+                    changed = True
+                End If
+            Next
+            For Each id In _looseRel.Keys.Where(Function(k) Not _visible.ContainsKey(k) AndAlso Not IsMember(k)).ToList()
+                _looseRel.Remove(id)
+                changed = True
+            Next
+            If changed Then ScheduleSave()
+        End Sub
+
+        Private Function IsMember(id As String) As Boolean
+            Return _fences.Any(Function(f) f.Items.Contains(id, StringComparer.OrdinalIgnoreCase))
+        End Function
+
+        Private Function IsCovered(itemPos As Point) As Boolean
+            Dim center As New Point(itemPos.X + _spacing.Width \ 2, itemPos.Y + _spacing.Height \ 3)
+            Return _fences.Any(Function(f) f.Window IsNot Nothing AndAlso f.Bounds.Contains(center))
+        End Function
+
+        ' =====================================================================
+        ' Posizionamento delle icone rese visibili
+        ' =====================================================================
+
+        ''' <summary>Mette in coda lo spostamento di un'icona: avviene quando Esplora risorse la mostra.</summary>
+        Private Sub Place(id As String, target As Point)
+            _pending(id) = (target, Environment.TickCount64 + 6000)
+            _placeTimer.Start()
+        End Sub
+
+        ''' <summary>Sposta le icone in punti liberi del desktop, vicino al rettangolo indicato se c'è.</summary>
+        Private Sub PlaceFree(ids As IReadOnlyList(Of String), near As Rectangle?)
+            If ids.Count = 0 Then Return
+            Dim spots = FindFreeSpots(ids.Count, near, ids)
+            Dim i As Integer = 0
+            While i < ids.Count AndAlso i < spots.Count
+                Place(ids(i), spots(i))
+                i += 1
+            End While
+        End Sub
+
+        ''' <summary>Dispone le icone in griglia dentro un'area (es. quella di un contenitore che si chiude).</summary>
+        Private Sub PlaceInArea(ids As IReadOnlyList(Of String), area As Rectangle)
+            Dim pad As Integer = 8
+            Dim cols As Integer = Math.Max(1, (area.Width - 2 * pad) \ _spacing.Width)
+            Dim top As Integer = area.Top + 30
+            For i As Integer = 0 To ids.Count - 1
+                Place(ids(i), New Point(area.Left + pad + (i Mod cols) * _spacing.Width, top + (i \ cols) * _spacing.Height))
+            Next
+        End Sub
+
+        Private Function FindFreeSpots(count As Integer, near As Rectangle?, exclude As IReadOnlyCollection(Of String)) As List(Of Point)
+            Dim result As New List(Of Point)()
+            Dim scr = If(near.HasValue, Screen.FromRectangle(near.Value), If(Screen.PrimaryScreen, Screen.AllScreens(0)))
+            Dim wa = scr.WorkingArea
+            Dim cellSize = _spacing
+            Dim excluded As New HashSet(Of String)(exclude, StringComparer.OrdinalIgnoreCase)
+            Dim blocked As New List(Of Rectangle)()
+            For Each f In _fences
+                Dim r = f.Bounds
+                r.Inflate(6, 6)
+                blocked.Add(r)
+            Next
+            For Each kv In _visible
+                If Not excluded.Contains(kv.Key) AndAlso Not IsMember(kv.Key) Then blocked.Add(New Rectangle(kv.Value, cellSize))
+            Next
+            For Each kv In _pending
+                If Not excluded.Contains(kv.Key) Then blocked.Add(New Rectangle(kv.Value.Target, cellSize))
+            Next
+
+            Dim candidates As New List(Of Point)()
+            Dim x As Integer = wa.Left + 2
+            While x + cellSize.Width <= wa.Right
+                Dim y As Integer = wa.Top + 2
+                While y + cellSize.Height <= wa.Bottom
+                    candidates.Add(New Point(x, y))
+                    y += cellSize.Height
+                End While
+                x += cellSize.Width
+            End While
+            If near.HasValue Then
+                Dim anchor As New Point(near.Value.Right + cellSize.Width \ 2, near.Value.Top)
+                candidates = candidates.OrderBy(Function(p) CLng(p.X - anchor.X) * (p.X - anchor.X) + CLng(p.Y - anchor.Y) * (p.Y - anchor.Y)).ToList()
+            End If
+
+            For Each p In candidates
+                Dim r As New Rectangle(p, cellSize)
+                If blocked.Any(Function(b) b.IntersectsWith(r)) Then Continue For
+                result.Add(p)
+                blocked.Add(r)
+                If result.Count = count Then Exit For
+            Next
+            ' desktop pieno: le restanti in basso a sinistra, sovrapposte
+            While result.Count < count
+                result.Add(New Point(wa.Left + 2, wa.Bottom - cellSize.Height))
+            End While
+            Return result
+        End Function
+
+        Private Sub ProcessPlacements()
+            If _pending.Count = 0 OrElse Not _shell.IsConnected Then
+                _placeTimer.Stop()
+                Return
+            End If
+            Try
+                Dim items = _shell.GetItems()
+                Dim now = Environment.TickCount64
+                Dim targets As New List(Of (Id As String, Screen As Point))()
+                For Each it In items
+                    Dim p As (Target As Point, Until As Long) = Nothing
+                    If _pending.TryGetValue(it.Id, p) Then targets.Add((it.Id, p.Target))
+                Next
+                SafeSetPositions(targets)
+                For Each t In targets
+                    _pending.Remove(t.Id)
+                    _visible(t.Id) = t.Screen
+                    _looseRel(t.Id) = ToIconPosition(t.Screen)
+                Next
+                For Each id In _pending.Where(Function(kv) kv.Value.Until < now).Select(Function(kv) kv.Key).ToList()
+                    _pending.Remove(id)
+                Next
+                If targets.Count > 0 Then ScheduleSave()
+            Catch ex As Exception
+                Log.Error("Posizionamento delle icone", ex)
+            End Try
+            If _pending.Count = 0 Then _placeTimer.Stop()
+        End Sub
+
+        Private Sub SafeSetPositions(targets As List(Of (Id As String, Screen As Point)))
+            If targets.Count = 0 Then Return
+            Try
+                _shell.SetPositions(targets)
+            Catch ex As Exception
+                Log.Error("Spostamento delle icone non riuscito", ex)
+            End Try
+        End Sub
+
+        ' =====================================================================
+        ' Osservazione della cartella Desktop (rinomine, eliminazioni, modifiche)
+        ' =====================================================================
+
+        ''' <summary>Osserva il desktop dell'utente e quello comune.</summary>
+        Private Sub StartWatcher()
+            For Each w In _watchers
+                w.Dispose()
+            Next
+            _watchers.Clear()
+            For Each dir As String In {DesktopFolders.UserDesktop, DesktopFolders.PublicDesktop}
+                If String.IsNullOrEmpty(dir) OrElse Not Directory.Exists(dir) Then Continue For
+                Try
+                    Dim w As New FileSystemWatcher(dir) With {
+                        .IncludeSubdirectories = False,
+                        .NotifyFilter = NotifyFilters.FileName Or NotifyFilters.DirectoryName Or NotifyFilters.LastWrite
+                    }
+                    AddHandler w.Created, Sub(s, e) _ui.Post(Sub(state) NoteNewFile(e.FullPath), Nothing)
+                    AddHandler w.Renamed, Sub(s, e) _ui.Post(Sub(state) OnRenamed(e.OldFullPath, e.FullPath), Nothing)
+                    AddHandler w.Deleted, Sub(s, e) _ui.Post(Sub(state) OnDeleted(e.FullPath), Nothing)
+                    AddHandler w.Changed, Sub(s, e) _ui.Post(Sub(state) OnChanged(e.FullPath), Nothing)
+                    AddHandler w.Error, Sub(s, e) _ui.Post(Sub(state)
+                                                               Log.Error("Osservazione del desktop", e.GetException())
+                                                               StartWatcher()
+                                                           End Sub, Nothing)
+                    w.EnableRaisingEvents = True
+                    _watchers.Add(w)
+                Catch ex As Exception
+                    Log.Error($"Osservazione di {dir} non avviata", ex)
+                End Try
+            Next
+        End Sub
+
+        Private Sub OnRenamed(oldPath As String, newPath As String)
+            ' download o salvataggio completato: un file temporaneo prende il nome definitivo
+            If IsTemporaryName(oldPath) AndAlso Not IsTemporaryName(newPath) Then NoteNewFile(newPath)
+            If _newFiles.Remove(oldPath) Then NoteNewFile(newPath)
+            ShellItems.InvalidateIcon(oldPath)
+            ShellItems.InvalidateIcon(newPath)
+            Dim touched As Boolean = False
+            For Each f In _fences
+                Dim i As Integer = f.Items.FindIndex(Function(x) String.Equals(x, oldPath, StringComparison.OrdinalIgnoreCase))
+                If i < 0 Then Continue For
+                f.Items(i) = newPath
+                f.Window?.ItemsChanged()
+                touched = True
+            Next
+            If _hiddenByApp.Remove(oldPath) Then _hiddenByApp.Add(newPath)
+            Dim rel As IconPosition = Nothing
+            If _looseRel.Remove(oldPath, rel) Then _looseRel(newPath) = rel
+            Dim iconName As String = Nothing
+            If _customIcons.Remove(oldPath, iconName) Then
+                _customIcons(newPath) = iconName
+                touched = True
+            End If
+            Dim [alias] As String = Nothing
+            If _customNames.Remove(oldPath, [alias]) Then
+                _customNames(newPath) = [alias]
+                touched = True
+            End If
+            If touched Then SaveNow()
+        End Sub
+
+        Private Sub OnDeleted(path As String)
+            _recentlyDeleted(path) = Environment.TickCount64
+            If ShellItems.Exists(path) Then Return ' sostituito (es. salvataggio "sicuro" di alcuni programmi)
+            ShellItems.InvalidateIcon(path)
+            Dim touched As Boolean = False
+            For Each f In _fences
+                If f.Items.RemoveAll(Function(x) String.Equals(x, path, StringComparison.OrdinalIgnoreCase)) > 0 Then
+                    f.Window?.ItemsChanged()
+                    touched = True
+                End If
+            Next
+            _hiddenByApp.Remove(path)
+            _looseRel.Remove(path)
+            If _customIcons.Remove(path) Then touched = True
+            If _customNames.Remove(path) Then touched = True
+            If touched Then SaveNow()
+        End Sub
+
+        Private Sub OnChanged(path As String)
+            If Not IsMember(path) Then Return
+            ShellItems.InvalidateIcon(path)
+            For Each f In _fences
+                If f.Items.Contains(path, StringComparer.OrdinalIgnoreCase) Then f.Window?.Render()
+            Next
+        End Sub
+
+        ' =====================================================================
+        ' Contenitore che riceve i nuovi file del desktop
+        ' =====================================================================
+
+        ''' <summary>Contenitore che riceve i nuovi file (al massimo uno), o null.</summary>
+        Public ReadOnly Property NewFilesFence As Fence
+            Get
+                Return _fences.FirstOrDefault(Function(f) f.ReceivesNewFiles)
+            End Get
+        End Property
+
+        ''' <summary>Sceglie il contenitore che riceve i nuovi file (null = nessuno).</summary>
+        Public Sub SetNewFilesFence(fence As Fence)
+            For Each f In _fences
+                Dim receives As Boolean = f Is fence
+                If f.ReceivesNewFiles = receives Then Continue For
+                f.ReceivesNewFiles = receives
+                f.Window?.Render() ' aggiorna il simbolo del vassoio nel titolo
+            Next
+            If fence Is Nothing Then _newFiles.Clear()
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>File temporanei che non vanno mai raccolti (salvataggi in corso, download non finiti…).</summary>
+        Private Shared Function IsTemporaryName(path As String) As Boolean
+            Dim name = IO.Path.GetFileName(path)
+            If name.StartsWith("~", StringComparison.Ordinal) OrElse name.StartsWith(".~", StringComparison.Ordinal) Then Return True
+            If name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase) OrElse name.Equals("thumbs.db", StringComparison.OrdinalIgnoreCase) Then Return True
+            Dim ext = IO.Path.GetExtension(name).ToLowerInvariant()
+            Select Case ext
+                Case ".tmp", ".temp", ".crdownload", ".part", ".partial", ".download", ".opdownload", ".!ut", ".lnk~"
+                    Return True
+                Case Else
+                    Return False
+            End Select
+        End Function
+
+        ''' <summary>Un file o una cartella è comparso sul desktop: lo raccoglie dopo una breve attesa.</summary>
+        Private Sub NoteNewFile(path As String)
+            If NewFilesFence Is Nothing OrElse IsTemporaryName(path) OrElse IsMember(path) Then Return
+            Dim now = Environment.TickCount64
+            _newFiles(path) = New NewFile With {.Due = now + 2000, .GiveUp = now + 30000}
+            If Not _newFilesTimer.Enabled Then _newFilesTimer.Start()
+        End Sub
+
+        Private Sub ProcessNewFiles()
+            Dim now = Environment.TickCount64
+            For Each k In _recentlyDeleted.Where(Function(kv) now - kv.Value > 15000).Select(Function(kv) kv.Key).ToList()
+                _recentlyDeleted.Remove(k)
+            Next
+            If _newFiles.Count = 0 Then
+                _newFilesTimer.Stop()
+                Return
+            End If
+            If Not _ready OrElse _interacting Then Return
+
+            Dim target = NewFilesFence
+            If target Is Nothing OrElse target.Frozen Then
+                ' nessun contenitore che riceve, o contenuto congelato: i nuovi file restano sul desktop
+                _newFiles.Clear()
+                Return
+            End If
+
+            Dim add As New List(Of String)()
+            For Each kv In _newFiles.ToList()
+                Dim path = kv.Key
+                Dim info = kv.Value
+                If info.Due > now Then Continue For
+                If Not ShouldCollect(path) Then
+                    _newFiles.Remove(path)
+                    Continue For
+                End If
+                ' file ancora in scrittura: aspetta che la dimensione smetta di cambiare (al massimo 30 secondi)
+                Dim length As Long = If(File.Exists(path), SafeLength(path), 0L)
+                If length <> info.LastSize AndAlso now < info.GiveUp Then
+                    info.LastSize = length
+                    info.Due = now + 1000
+                    Continue For
+                End If
+                _newFiles.Remove(path)
+                add.Add(path)
+            Next
+            If add.Count = 0 Then Return
+            Log.Info($"Nuovi file nel contenitore ""{target.Title}"": {String.Join(", ", add.Select(Function(x) IO.Path.GetFileName(x)))}")
+            AddToFence(target, add, target.Items.Count)
+        End Sub
+
+        Private Function ShouldCollect(path As String) As Boolean
+            If Not ShellItems.Exists(path) OrElse IsMember(path) OrElse IsTemporaryName(path) Then Return False
+            If Not DesktopFolders.IsDesktopItem(path) Then Return False
+            If DesktopFolders.IsOnPublicDesktop(path) AndAlso Not _publicAccess Then Return False ' senza permesso resta sul desktop
+            ' sostituzione di un file esistente (salvataggio "sicuro": elimina e ricrea): non è un file nuovo
+            If _recentlyDeleted.ContainsKey(path) Then Return False
+            Try
+                Dim attr = File.GetAttributes(path)
+                If (attr And (FileAttributes.Hidden Or FileAttributes.System)) <> 0 Then Return False
+            Catch
+                Return False
+            End Try
+            Return True
+        End Function
+
+        Private Shared Function SafeLength(path As String) As Long
+            Try
+                Return New FileInfo(path).Length
+            Catch
+                Return -2
+            End Try
+        End Function
+
+        ' =====================================================================
+        ' Operazioni richieste dalla finestra del contenitore (IFenceHost)
+        ' =====================================================================
+
+        Private Shared Function Owner(f As Fence) As IntPtr
+            Return If(f.Window?.Handle, IntPtr.Zero)
+        End Function
+
+        Public Sub OpenItems(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.OpenItems
+            For Each id In items.Take(20)
+                ShellItems.Open(id)
+            Next
+        End Sub
+
+        Public Sub DeleteItems(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.DeleteItems
+            If fence.Frozen Then Return
+            ' tornano visibili prima del Cestino: se poi vengono ripristinati non devono restare nascosti
+            For Each id In items
+                Unhide(id)
+            Next
+            FileOps.Recycle(Owner(fence), items)
+            For Each id In items
+                If ShellItems.Exists(id) Then Hide(id) ' eliminazione annullata
+            Next
+            For Each f In _fences
+                If f.Items.RemoveAll(Function(x) Not ShellItems.Exists(x)) > 0 Then f.Window?.ItemsChanged()
+            Next
+            SaveNow()
+        End Sub
+
+        Public Sub RenameItem(fence As Fence, item As String) Implements IFenceHost.RenameItem
+            If Not fence.Frozen Then _ui.Post(Sub(state) RaiseEvent ItemRenameRequested(fence, item), Nothing)
+        End Sub
+
+        Public Sub RemoveFromFence(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.RemoveFromFence
+            If fence.Frozen Then Return
+            For Each id In items
+                fence.Items.RemoveAll(Function(x) String.Equals(x, id, StringComparison.OrdinalIgnoreCase))
+                Unhide(id)
+            Next
+            PlaceFree(items, fence.Bounds)
+            fence.Window?.ItemsChanged()
+            SaveNow()
+        End Sub
+
+        Public Sub BeginDragOut(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.BeginDragOut
+            If fence.Frozen Then Return
+            Dim list = items.ToList()
+            Dim hwnd = Owner(fence)
+            ' visibili durante il trascinamento: così, se finiscono in un'altra cartella, non restano nascosti
+            Dim unhidden = list.Where(Function(id) _hiddenByApp.Contains(id)).ToList()
+            For Each id In unhidden
+                FileOps.SetHidden(id, False)
+            Next
+
+            Dim data = ShellItems.GetDataObject(hwnd, list)
+            If data Is Nothing Then
+                For Each id In unhidden
+                    FileOps.SetHidden(id, True)
+                Next
+                Return
+            End If
+
+            Dim ctx As New DragContext With {.Source = fence, .Items = list}
+            Dim source As New FenceDropSource(Me)
+            Dim sourcePtr = Marshal.GetComInterfaceForObject(source, GetType(IOleDropSource))
+            _drag = ctx
+            Try
+                Dim effect As UInteger
+                ShellNative.SHDoDragDrop(hwnd, data, sourcePtr,
+                    ShellNative.DROPEFFECT_COPY Or ShellNative.DROPEFFECT_MOVE Or ShellNative.DROPEFFECT_LINK, effect)
+            Catch ex As Exception
+                Log.Error("Trascinamento", ex)
+            Finally
+                _drag = Nothing
+                Marshal.Release(sourcePtr)
+                If Marshal.IsComObject(data) Then Marshal.ReleaseComObject(data)
+            End Try
+
+            If ctx.Handled Then
+                ' rilasciati su un contenitore: restano in un contenitore, quindi nascosti
+                For Each id In unhidden.Where(Function(x) IsMember(x))
+                    FileOps.SetHidden(id, True)
+                Next
+                For Each id In unhidden.Where(Function(x) Not IsMember(x))
+                    _hiddenByApp.Remove(id)
+                    FileOps.SetHidden(id, False)
+                Next
+                SaveNow()
+                Return
+            End If
+
+            Dim stillHere = list.Where(Function(x) ShellItems.Exists(x)).ToList()
+            Dim pt = source.ReleasePoint
+
+            If source.ReleasedOnDesktop Then
+                ' rilasciati sul desktop: escono dal contenitore e restano dove sono stati lasciati
+                For Each id In stillHere
+                    fence.Items.RemoveAll(Function(x) String.Equals(x, id, StringComparison.OrdinalIgnoreCase))
+                    _hiddenByApp.Remove(id)
+                    FileOps.SetHidden(id, False)
+                Next
+                Dim dropPoint As New Point(pt.X - _spacing.Width \ 2, pt.Y - _spacing.Height \ 3)
+                Dim others = stillHere.Skip(1).ToList()
+                Dim spots = FindFreeSpots(others.Count, New Rectangle(dropPoint, _spacing), stillHere)
+                If stillHere.Count > 0 Then Place(stillHere(0), dropPoint)
+                For i As Integer = 0 To others.Count - 1
+                    Place(others(i), spots(i))
+                Next
+            Else
+                ' copiati altrove o trascinamento annullato: restano nel contenitore; spostati altrove: escono
+                For Each id In stillHere.Where(Function(x) unhidden.Contains(x, StringComparer.OrdinalIgnoreCase))
+                    FileOps.SetHidden(id, True)
+                Next
+                For Each id In list.Except(stillHere, StringComparer.OrdinalIgnoreCase)
+                    fence.Items.RemoveAll(Function(x) String.Equals(x, id, StringComparison.OrdinalIgnoreCase))
+                    _hiddenByApp.Remove(id)
+                Next
+            End If
+            fence.Window?.ItemsChanged()
+            SaveNow()
+        End Sub
+
+        Private Shared Function GetPaths(data As ComDataObject) As String()
+            Try
+                Dim wrapper As New DataObject(data)
+                Return If(TryCast(wrapper.GetData(DataFormats.FileDrop), String()), Array.Empty(Of String)())
+            Catch
+                Return Array.Empty(Of String)()
+            End Try
+        End Function
+
+        Public Function QueryDrop(fence As Fence, data As ComDataObject, keyState As UInteger) As UInteger Implements IFenceHost.QueryDrop
+            If fence.Frozen Then Return ShellNative.DROPEFFECT_NONE ' contenuto congelato: non si aggiunge né si riordina
+            If _drag IsNot Nothing Then Return If(_drag.Source.Frozen, ShellNative.DROPEFFECT_NONE, ShellNative.DROPEFFECT_MOVE)
+            Dim paths = GetPaths(data)
+            If paths.Length = 0 Then Return ShellNative.DROPEFFECT_NONE
+            If paths.All(Function(p) DesktopFolders.IsDesktopItem(p)) Then Return ShellNative.DROPEFFECT_MOVE
+            If (keyState And ShellNative.MK_CONTROL) <> 0UI Then Return ShellNative.DROPEFFECT_COPY
+            If (keyState And ShellNative.MK_SHIFT) <> 0UI Then Return ShellNative.DROPEFFECT_MOVE
+            Dim desktopRoot = Path.GetPathRoot(DesktopFolders.UserDesktop)
+            Return If(paths.Where(Function(p) Not DesktopFolders.IsDesktopItem(p)) _
+                           .All(Function(p) String.Equals(Path.GetPathRoot(p), desktopRoot, StringComparison.OrdinalIgnoreCase)),
+                ShellNative.DROPEFFECT_MOVE, ShellNative.DROPEFFECT_COPY)
+        End Function
+
+        Public Sub Drop(fence As Fence, data As ComDataObject, keyState As UInteger, insertIndex As Integer) Implements IFenceHost.Drop
+            If fence.Frozen Then Return
+            If _drag IsNot Nothing Then
+                ' da un contenitore (anche lo stesso): cambia solo l'appartenenza o l'ordine
+                Dim ids = _drag.Items
+                Dim index As Integer = insertIndex
+                If _drag.Source Is fence Then
+                    index -= fence.Items.Take(Math.Min(insertIndex, fence.Items.Count)).Count(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase))
+                End If
+                For Each f In _fences
+                    If f.Items.RemoveAll(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase)) > 0 AndAlso f IsNot fence Then f.Window?.ItemsChanged()
+                Next
+                fence.Items.InsertRange(Math.Clamp(index, 0, fence.Items.Count), ids)
+                fence.Window?.ItemsChanged()
+                _drag.Handled = True
+                SaveNow()
+                Return
+            End If
+
+            Dim paths = GetPaths(data).ToList()
+            Dim publicItems = paths.Where(Function(p) DesktopFolders.IsOnPublicDesktop(p)).ToList()
+            If publicItems.Count > 0 AndAlso Not _publicAccess Then
+                ' serve il permesso: lo chiede l'interfaccia, fuori dal trascinamento
+                Dim idx As Integer = insertIndex
+                _ui.Post(Sub(state) RaiseEvent PublicAccessRequested(fence, publicItems, idx), Nothing)
+                paths.RemoveAll(Function(p) DesktopFolders.IsOnPublicDesktop(p))
+            End If
+            Dim onDesktop = paths.Where(Function(p) DesktopFolders.IsDesktopItem(p)).ToList()
+            Dim external = paths.Where(Function(p) Not DesktopFolders.IsDesktopItem(p)).ToList()
+            If external.Count > 0 Then
+                Dim move As Boolean = QueryDrop(fence, data, keyState) = ShellNative.DROPEFFECT_MOVE
+                onDesktop.AddRange(FileOps.BringToDesktop(Owner(fence), external, move))
+            End If
+            AddToFence(fence, onDesktop, insertIndex)
+        End Sub
+
+        ''' <summary>
+        ''' Rende visibili le icone del desktop comune presenti nei contenitori, le toglie dai contenitori
+        ''' e le sistema nei punti liberi vicino al contenitore da cui escono. Restituisce quante sono.
+        ''' Va chiamato prima di togliere il permesso: serve proprio per togliere l'attributo "nascosto".
+        ''' </summary>
+        Public Function ReleasePublicItems() As Integer
+            Dim count As Integer = 0
+            For Each f In _fences
+                Dim items = f.Items.Where(Function(x) DesktopFolders.IsOnPublicDesktop(x)).ToList()
+                If items.Count = 0 Then Continue For
+                For Each id In items
+                    f.Items.RemoveAll(Function(x) String.Equals(x, id, StringComparison.OrdinalIgnoreCase))
+                    Unhide(id)
+                Next
+                PlaceFree(items, f.Bounds)
+                f.Window?.ItemsChanged()
+                count += items.Count
+            Next
+            SaveNow()
+            Return count
+        End Function
+
+        ''' <summary>Aggiunge elementi del desktop al contenitore (usato anche dopo la concessione del permesso).</summary>
+        Public Sub AddItems(fence As Fence, paths As IReadOnlyList(Of String), index As Integer)
+            If _fences.Contains(fence) AndAlso Not fence.Frozen Then AddToFence(fence, paths, index)
+        End Sub
+
+        Private Sub AddToFence(fence As Fence, paths As IReadOnlyList(Of String), index As Integer)
+            Dim added As New List(Of String)()
+            For Each p In paths.Distinct(StringComparer.OrdinalIgnoreCase)
+                If Not ShellItems.Exists(p) Then Continue For
+                For Each f In _fences
+                    If f.Items.RemoveAll(Function(x) String.Equals(x, p, StringComparison.OrdinalIgnoreCase)) > 0 AndAlso f IsNot fence Then f.Window?.ItemsChanged()
+                Next
+                If Not Hide(p) Then
+                    RaiseEvent Notice(L.F("notice.accessDenied", Path.GetFileName(p)))
+                    Continue For
+                End If
+                added.Add(p)
+            Next
+            index = Math.Clamp(index, 0, fence.Items.Count)
+            fence.Items.InsertRange(index, added)
+            fence.Window?.ItemsChanged()
+            SaveNow()
+        End Sub
+
+        ' ---- Nomi mostrati ----
+
+        Public Function DisplayName(item As String) As String Implements IFenceHost.DisplayName
+            Dim name As String = Nothing
+            Return If(_customNames.TryGetValue(item, name), name, ShellItems.DisplayName(item))
+        End Function
+
+        Public Function HasCustomName(item As String) As Boolean Implements IFenceHost.HasCustomName
+            Return _customNames.ContainsKey(item)
+        End Function
+
+        ''' <summary>
+        ''' Imposta il nome mostrato nel contenitore (il file non viene rinominato).
+        ''' Un nome vuoto o uguale a quello di Windows torna al nome originale.
+        ''' </summary>
+        Public Sub SetCustomName(fence As Fence, item As String, name As String)
+            If fence.Frozen Then Return
+            name = name?.Trim()
+            If String.IsNullOrEmpty(name) OrElse String.Equals(name, ShellItems.DisplayName(item)) Then
+                _customNames.Remove(item)
+            Else
+                _customNames(item) = name
+            End If
+            RenderFencesWith({item})
+            SaveNow()
+        End Sub
+
+        Public Sub ResetCustomNames(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.ResetCustomNames
+            If fence.Frozen Then Return
+            Dim changed As Boolean = False
+            For Each id In items
+                changed = changed Or _customNames.Remove(id)
+            Next
+            If Not changed Then Return
+            RenderFencesWith(items)
+            SaveNow()
+        End Sub
+
+        ' ---- Icone personalizzate ----
+
+        Public Function CustomIcon(item As String, sizePx As Integer) As Bitmap Implements IFenceHost.CustomIcon
+            Dim name As String = Nothing
+            Return If(_customIcons.TryGetValue(item, name), IconPicker.Get(name, sizePx), Nothing)
+        End Function
+
+        Public Function HasCustomIcon(item As String) As Boolean Implements IFenceHost.HasCustomIcon
+            Return _customIcons.ContainsKey(item)
+        End Function
+
+        Public Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction) Implements IFenceHost.RequestCustomIcon
+            If fence.Frozen OrElse items.Count = 0 Then Return
+            Dim list = items.ToList()
+            _ui.Post(Sub(state) RaiseEvent CustomIconRequested(fence, list, action), Nothing)
+        End Sub
+
+        ''' <summary>Applica la stessa immagine a tutti gli elementi indicati (solo nei contenitori: i file non cambiano).</summary>
+        Public Sub SetCustomIcon(fence As Fence, items As IReadOnlyList(Of String), image As Bitmap)
+            If fence.Frozen Then Return
+            Dim name = IconPicker.Store(image)
+            If name Is Nothing Then
+                RaiseEvent Notice(L.T("icon.saveFailed"))
+                Return
+            End If
+            For Each id In items
+                _customIcons(id) = name
+            Next
+            RenderFencesWith(items)
+            SaveNow()
+        End Sub
+
+        ''' <summary>Torna all'icona di Windows. L'immagine resta in archivio finché la usa qualche istantanea.</summary>
+        Public Sub ResetCustomIcon(fence As Fence, items As IReadOnlyList(Of String))
+            If fence.Frozen Then Return
+            Dim changed As Boolean = False
+            For Each id In items
+                changed = changed Or _customIcons.Remove(id)
+            Next
+            If Not changed Then Return
+            RenderFencesWith(items)
+            SaveNow()
+        End Sub
+
+        Private Sub RenderFencesWith(items As IReadOnlyList(Of String))
+            For Each f In _fences
+                If f.Items.Any(Function(x) items.Contains(x, StringComparer.OrdinalIgnoreCase)) Then f.Window?.Render()
+            Next
+        End Sub
+
+        ''' <summary>All'avvio: cancella le immagini della cartella Icone che non usa più nessuno.</summary>
+        Private Sub CleanupCustomIcons()
+            Dim used As New List(Of String)(_state.Current.CustomIcons.Values)
+            For Each snap In Storage.LoadAllSnapshots()
+                used.AddRange(snap.Layout.CustomIcons.Values)
+            Next
+            IconPicker.Cleanup(used)
+        End Sub
+
+        Public Sub ShowFenceMenu(fence As Fence, screen As Point) Implements IFenceHost.ShowFenceMenu
+            _ui.Post(Sub(state) RaiseEvent FenceMenuRequested(fence, screen), Nothing)
+        End Sub
+
+        Public Sub RenameFence(fence As Fence) Implements IFenceHost.RenameFence
+            _ui.Post(Sub(state) RaiseEvent FenceRenameRequested(fence), Nothing)
+        End Sub
+
+        Public Sub MoveSizeStarted(fence As Fence) Implements IFenceHost.MoveSizeStarted
+            _interacting = True
+        End Sub
+
+        Public Sub MoveSizeEnded(fence As Fence, bounds As Rectangle) Implements IFenceHost.MoveSizeEnded
+            fence.CommitBounds(bounds)
+            fence.Window?.SyncBounds()
+            _interacting = False
+            ScheduleSave()
+            Poll() ' sposta subito le icone rimaste coperte
+        End Sub
+
+        ' =====================================================================
+        ' Operazioni richieste dal menu
+        ' =====================================================================
+
+        ''' <summary>Ultimo clic destro degli ultimi due minuti (se il rilevamento del mouse è attivo), o null.</summary>
+        Public ReadOnly Property RecentRightClick As Point?
+            Get
+                Dim rc = _hook.LastRightClick
+                If rc.HasValue AndAlso Environment.TickCount64 - rc.Value.Tick < 120_000 Then Return rc.Value.Point
+                Return Nothing
+            End Get
+        End Property
+
+        ''' <param name="at">Punto dello schermo (angolo in alto a sinistra) o null per il centro del monitor principale.</param>
+        Public Function CreateFence(Optional at As Point? = Nothing) As Fence
+            If Not IsConnected Then Return Nothing
+            Dim scr = If(at.HasValue, Screen.FromPoint(at.Value), If(Screen.PrimaryScreen, Screen.AllScreens(0)))
+            Dim wa = scr.WorkingArea
+            Dim dpi As Integer = If(at.HasValue, DpiAt(at.Value.X, at.Value.Y), DpiAt(wa.Left + wa.Width \ 2, wa.Top + wa.Height \ 2))
+            Dim w As Integer = 340 * dpi \ 96, h As Integer = 240 * dpi \ 96
+            Dim offset As Integer = (_fences.Count Mod 8) * 32
+            Dim abs = MonitorHelper.ClampTo(If(at.HasValue,
+                New Rectangle(at.Value.X, at.Value.Y, w, h),
+                New Rectangle(wa.X + (wa.Width - w) \ 2 + offset, wa.Y + (wa.Height - h) \ 2 + offset, w, h)), wa)
+            Dim relative = MonitorHelper.ToRelative(abs)
+            Dim rel = relative.Relative
+            Dim f As New Fence(New FenceData With {
+                .Title = L.F("fence.defaultTitle", _fences.Count + 1),
+                .Monitor = relative.Monitor,
+                .Bounds = New RectData With {.X = rel.X, .Y = rel.Y, .Width = rel.Width, .Height = rel.Height},
+                .ColorArgb = Settings.DefaultColorArgb,
+                .Opacity = Settings.DefaultOpacity,
+                .TitleColorArgb = Settings.DefaultTitleColorArgb,
+                .LabelColorArgb = Settings.DefaultLabelColorArgb,
+                .FitWidth = Settings.DefaultFitWidth,
+                .LabelFontSize = Settings.DefaultLabelFontSize
+            }, Color.FromArgb(Settings.DefaultColorArgb))
+            _fences.Add(f)
+            CreateWindow(f)
+            SaveNow()
+            Poll()
+            RaiseEvent StateChanged()
+            Return f
+        End Function
+
+        ''' <summary>Elimina il contenitore: i suoi file tornano visibili sul desktop, nell'area che occupava.</summary>
+        Public Sub DeleteFence(f As Fence)
+            Dim items = f.Items.ToList()
+            For Each id In items
+                Unhide(id)
+            Next
+            f.Items.Clear()
+            f.Dispose()
+            _fences.Remove(f)
+            PlaceInArea(items, f.Bounds)
+            SaveNow()
+            RaiseEvent StateChanged()
+        End Sub
+
+        ''' <summary>Lingua cambiata: ridisegna i contenitori (es. il suggerimento "Trascina qui le icone").</summary>
+        Public Sub RefreshTexts()
+            For Each f In _fences
+                f.Window?.Render()
+            Next
+        End Sub
+
+        Public Sub UpdateFenceAppearance(f As Fence)
+            f.Window?.Render()
+            ScheduleSave()
+        End Sub
+
+        Public Sub SortFenceByName(f As Fence)
+            If f.Frozen Then Return
+            f.Items.Sort(Function(a, b) String.Compare(DisplayName(a), DisplayName(b), StringComparison.CurrentCultureIgnoreCase))
+            f.Window?.ItemsChanged()
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>Ordina le icone per data di creazione del file (a parità di data, per nome).</summary>
+        Public Sub SortFenceByCreation(f As Fence, newestFirst As Boolean)
+            If f.Frozen Then Return
+            Dim dates As New Dictionary(Of String, DateTime)(StringComparer.OrdinalIgnoreCase)
+            For Each id In f.Items
+                dates(id) = CreationTime(id)
+            Next
+            f.Items.Sort(Function(a, b)
+                             Dim c As Integer = DateTime.Compare(dates(a), dates(b))
+                             If newestFirst Then c = -c
+                             Return If(c <> 0, c, String.Compare(DisplayName(a), DisplayName(b), StringComparison.CurrentCultureIgnoreCase))
+                         End Function)
+            f.Window?.ItemsChanged()
+            ScheduleSave()
+        End Sub
+
+        Private Shared Function CreationTime(path As String) As DateTime
+            Try
+                Return If(Directory.Exists(path), Directory.GetCreationTime(path), File.GetCreationTime(path))
+            Catch
+                Return DateTime.MinValue
+            End Try
+        End Function
+
+        ''' <summary>Opzioni che cambiano la dimensione del contenitore: larghezza adattata e dimensione del testo.</summary>
+        Public Sub SetFenceLayout(f As Fence, fitWidth As Boolean, labelFontSize As Double)
+            labelFontSize = Fence.ClampFontSize(labelFontSize)
+            If f.FitWidth = fitWidth AndAlso f.LabelFontSize = labelFontSize Then Return
+            f.FitWidth = fitWidth
+            f.LabelFontSize = labelFontSize
+            f.Reconstrain()
+            f.Window?.SyncBounds()
+            ScheduleSave()
+            Poll() ' sposta le icone rimaste coperte
+        End Sub
+
+        Public Sub SetLocked(locked As Boolean)
+            Settings.Locked = locked
+            For Each f In _fences
+                f.Window?.Render()
+            Next
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>
+        ''' Cambia la griglia dei contenitori (passo a 96 DPI, 0 = disattivata; dimensioni a multipli o no)
+        ''' e riallinea subito tutti i contenitori.
+        ''' </summary>
+        Public Sub SetGrid(size As Integer, snapSize As Boolean)
+            size = Math.Clamp(size, 0, 200)
+            If size = Settings.GridSize AndAlso snapSize = Settings.GridSnapSize Then Return
+            Settings.GridSize = size
+            Settings.GridSnapSize = snapSize
+            Fence.GridSize = size
+            Fence.GridSnapSize = snapSize
+            Log.Info($"Griglia dei contenitori: {If(size = 0, "disattivata", size & " px")}{If(snapSize AndAlso size > 0, ", dimensioni a multipli", "")}")
+            For Each f In _fences
+                f.ReanchorToMonitor()
+                f.Window?.SyncBounds()
+            Next
+            ScheduleSave()
+            Poll() ' sposta le icone rimaste coperte
+        End Sub
+
+        Public Sub SetDoubleClickToHide(enabled As Boolean)
+            Settings.DoubleClickToHide = enabled
+            _hook.Enabled = enabled
+            ScheduleSave()
+        End Sub
+
+        Public Sub ToggleHidden()
+            SetHidden(Not _hidden)
+        End Sub
+
+        ''' <summary>Nasconde/mostra icone e contenitori con la funzione di Windows "Mostra icone del desktop".</summary>
+        Private Sub SetHidden(hidden As Boolean)
+            _hidden = hidden
+            Dim lv = _shell.ListViewHwnd
+            If lv <> IntPtr.Zero AndAlso _shell.DefViewHwnd <> IntPtr.Zero AndAlso IsWindowVisible(lv) = hidden Then
+                Dim result As IntPtr
+                SendMessageTimeout(_shell.DefViewHwnd, &H111UI, New IntPtr(&H7402), IntPtr.Zero,
+                    SMTO_NORMAL Or SMTO_ABORTIFHUNG, 2000UI, result) ' WM_COMMAND
+            End If
+            For Each f In _fences
+                f.Window?.SetVisible(Not hidden OrElse f.AlwaysVisible)
+            Next
+            If hidden AndAlso _fences.Any(Function(f) f.AlwaysVisible) AndAlso _shell.DefViewHwnd <> IntPtr.Zero AndAlso Not IsWindowVisible(_shell.DefViewHwnd) Then
+                Log.Info("Attenzione: con le icone nascoste anche SHELLDLL_DefView risulta nascosta; i contenitori sempre visibili potrebbero non vedersi")
+            End If
+            RaiseEvent StateChanged()
+        End Sub
+
+        ''' <summary>
+        ''' Congela/scongela il contenuto. Congelando si bloccano anche posizione e dimensione (ricordando
+        ''' com'erano); scongelando tornano com'erano prima, se nel frattempo non sono stati cambiati a mano.
+        ''' </summary>
+        Public Sub SetFrozen(f As Fence, value As Boolean)
+            If f.Frozen = value Then Return
+            f.Frozen = value
+            If value Then
+                f.LockPositionBeforeFreeze = f.LockPosition
+                f.LockSizeBeforeFreeze = f.LockSize
+                f.LockPosition = True
+                f.LockSize = True
+            Else
+                If f.LockPositionBeforeFreeze.HasValue Then f.LockPosition = f.LockPositionBeforeFreeze.Value
+                If f.LockSizeBeforeFreeze.HasValue Then f.LockSize = f.LockSizeBeforeFreeze.Value
+                f.LockPositionBeforeFreeze = Nothing
+                f.LockSizeBeforeFreeze = Nothing
+            End If
+            f.Window?.Render()
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>Blocca/sblocca la posizione del contenitore. Una scelta manuale non viene annullata dallo scongelamento.</summary>
+        Public Sub SetLockPosition(f As Fence, value As Boolean)
+            f.LockPosition = value
+            f.LockPositionBeforeFreeze = Nothing
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>Blocca/sblocca la dimensione del contenitore. Una scelta manuale non viene annullata dallo scongelamento.</summary>
+        Public Sub SetLockSize(f As Fence, value As Boolean)
+            f.LockSize = value
+            f.LockSizeBeforeFreeze = Nothing
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>Imposta se il contenitore resta visibile con "Nascondi icone e contenitori".</summary>
+        Public Sub SetAlwaysVisible(f As Fence, value As Boolean)
+            f.AlwaysVisible = value
+            f.Window?.SetVisible(Not _hidden OrElse value)
+            f.Window?.Render()
+            ScheduleSave()
+        End Sub
+
+        Private Sub OnDoubleClick(p As Point)
+            If Not Settings.DoubleClickToHide OrElse Not IsConnected Then Return
+            Dim hwnd = WindowFromPoint(New WinPoint(p.X, p.Y))
+            If hwnd = IntPtr.Zero Then Return
+            If _hidden Then
+                Select Case GetClassName(hwnd)
+                    Case "SHELLDLL_DefView", "WorkerW", "Progman", "SysListView32"
+                        SetHidden(False)
+                End Select
+                Return
+            End If
+            If hwnd <> _shell.ListViewHwnd Then Return ' non sul desktop (per esempio su un contenitore)
+            For Each pos In _visible.Values
+                If New Rectangle(pos, _spacing).Contains(p) Then Return ' su un'icona: la apre Windows
+            Next
+            SetHidden(True)
+        End Sub
+
+        ' =====================================================================
+        ' Istantanee e salvataggio
+        ' =====================================================================
+
+        Public Function CaptureLayout() As LayoutData
+            Dim layout As New LayoutData()
+            For Each f In _fences
+                layout.Fences.Add(f.ToData())
+            Next
+            For Each kv In _looseRel
+                layout.Icons(kv.Key) = New IconPosition With {.Monitor = kv.Value.Monitor, .X = kv.Value.X, .Y = kv.Value.Y}
+            Next
+            For Each kv In _customIcons
+                layout.CustomIcons(kv.Key) = kv.Value
+            Next
+            For Each kv In _customNames
+                layout.CustomNames(kv.Key) = kv.Value
+            Next
+            Return layout
+        End Function
+
+        Public Function CreateSnapshot(name As String) As Snapshot
+            Return New Snapshot With {
+                .Name = name,
+                .Created = DateTime.Now,
+                .Monitors = MonitorHelper.Describe(),
+                .Layout = CaptureLayout()
+            }
+        End Function
+
+        Public Function RestoreSnapshot(s As Snapshot) As Boolean
+            Log.Info($"Ripristino istantanea ""{s.Name}""")
+            _interacting = False
+            Dim ok As Boolean = FullRebuild(s.Layout, restoreLoose:=True)
+            If Not ok Then RequestRecovery(Function() FullRebuild(s.Layout, restoreLoose:=True), delayed:=True)
+            RaiseEvent StateChanged()
+            Return ok
+        End Function
+
+        ''' <summary>
+        ''' Se la disposizione è cambiata rispetto all'ultimo salvataggio, fa ripartire l'attesa
+        ''' del salvataggio automatico: scatterà solo quando le modifiche si fermano.
+        ''' </summary>
+        Private Sub NoteLayoutChange(layout As LayoutData)
+            Dim fp = Storage.Fingerprint(layout)
+            If _lastSavedFingerprint Is Nothing Then ' primo salvataggio dopo l'avvio
+                _lastSavedFingerprint = fp
+                Return
+            End If
+            If String.Equals(fp, _lastSavedFingerprint) Then Return
+            _lastSavedFingerprint = fp
+            If Not _ready Then Return
+            _autoSnapshotTimer.Stop()
+            _autoSnapshotTimer.Interval = Math.Clamp(Settings.AutoSnapshotDelaySeconds, 5, 3600) * 1000
+            _autoSnapshotTimer.Start()
+        End Sub
+
+        ''' <summary>Crea il salvataggio automatico, se la disposizione è diversa dall'ultimo.</summary>
+        Private Sub CreateAutoSnapshot()
+            If SavingDisabled Then Return
+            Try
+                If Not _ready AndAlso _fences.Count = 0 Then Return
+                Dim layout = CaptureLayout()
+                Dim fp = Storage.Fingerprint(layout)
+                If String.Equals(fp, _lastAutoFingerprint) Then Return
+                Dim now = DateTime.Now
+                Dim s As New Snapshot With {
+                    .Name = L.F("snapshot.autoName", now),
+                    .Created = now,
+                    .Monitors = MonitorHelper.Describe(),
+                    .Layout = layout
+                }
+                Using image = DesktopCapture.Capture()
+                    Storage.SaveAutoSnapshot(s, Settings.AutoSnapshotKeep, image)
+                End Using
+                _lastAutoFingerprint = fp
+                Log.Info($"Salvataggio automatico creato: {s.FilePath}")
+            Catch ex As Exception
+                Log.Error("Salvataggio automatico", ex)
+            End Try
+        End Sub
+
+        ''' <summary>Impostazioni dei salvataggi automatici cambiate: applica il nuovo limite.</summary>
+        Public Sub ApplyAutoSnapshotSettings()
+            Settings.AutoSnapshotDelaySeconds = Math.Clamp(Settings.AutoSnapshotDelaySeconds, 5, 3600)
+            Settings.AutoSnapshotKeep = Math.Clamp(Settings.AutoSnapshotKeep, 1, 200)
+            Try
+                Storage.PruneAutoSnapshots(Settings.AutoSnapshotKeep)
+            Catch ex As Exception
+                Log.Error("Pulizia dei salvataggi automatici", ex)
+            End Try
+        End Sub
+
+        Public Sub ScheduleSave()
+            _saveTimer.Stop()
+            _saveTimer.Start()
+        End Sub
+
+        ''' <summary>
+        ''' Niente più salvataggi (stato e salvataggi automatici): usato prima di un riavvio che deve
+        ''' leggere dati diversi da quelli in memoria (cartella dati con dati già presenti).
+        ''' </summary>
+        Public Property SavingDisabled As Boolean
+
+        Public Sub SaveNow()
+            If SavingDisabled Then Return
+            Try
+                If _ready OrElse _fences.Count > 0 Then
+                    _state.Current = CaptureLayout()
+                    NoteLayoutChange(_state.Current)
+                End If
+                _state.HiddenByApp = _hiddenByApp.ToList()
+                Storage.SaveState(_state)
+            Catch ex As Exception
+                Log.Error("Salvataggio non riuscito", ex)
+            End Try
+        End Sub
+
+        ' =====================================================================
+        ' Chiusura
+        ' =====================================================================
+
+        ''' <summary>
+        ''' Rende di nuovo visibili tutti i file nascosti dal programma e li dispone nell'area di ogni contenitore,
+        ''' così il desktop resta ordinato anche a programma chiuso. L'appartenenza ai contenitori resta salvata.
+        ''' </summary>
+        Private Sub RevealAllForExit(Optional waitForPlacement As Boolean = True)
+            For Each f In _fences
+                Dim items = f.Items.Where(Function(id) _hiddenByApp.Contains(id) AndAlso ShellItems.Exists(id)).ToList()
+                For Each id In items
+                    Unhide(id)
+                Next
+                PlaceInArea(items, f.Bounds)
+            Next
+            For Each id In _hiddenByApp.ToList()
+                Unhide(id) ' eventuali residui
+            Next
+
+            If Not _shell.IsConnected OrElse Not waitForPlacement Then
+                _pending.Clear()
+                Return
+            End If
+            ' attesa che Esplora risorse mostri le icone, poi le sposta (al massimo qualche secondo)
+            Dim untilTime = Environment.TickCount64 + 5000
+            While _pending.Count > 0 AndAlso Environment.TickCount64 < untilTime
+                Thread.Sleep(250)
+                Try
+                    Dim targets As New List(Of (Id As String, Screen As Point))()
+                    For Each it In _shell.GetItems()
+                        Dim p As (Target As Point, Until As Long) = Nothing
+                        If _pending.TryGetValue(it.Id, p) Then targets.Add((it.Id, p.Target))
+                    Next
+                    SafeSetPositions(targets)
+                    For Each t In targets
+                        _pending.Remove(t.Id)
+                    Next
+                Catch ex As Exception
+                    Log.Error("Riposizionamento in chiusura", ex)
+                    Exit While
+                End Try
+            End While
+            _pending.Clear()
+        End Sub
+
+        Private Shared Function ToIconPosition(abs As Point) As IconPosition
+            Dim relative = MonitorHelper.ToRelative(abs)
+            Return New IconPosition With {.Monitor = relative.Monitor, .X = relative.Relative.X, .Y = relative.Relative.Y}
+        End Function
+
+        Private Shared Function ScreenSignature() As String
+            Return $"{GetSystemMetrics(76)},{GetSystemMetrics(77)},{GetSystemMetrics(78)},{GetSystemMetrics(79)},{GetSystemMetrics(80)}"
+        End Function
+
+        ''' <summary>
+        ''' Chiusura rapida per lo spegnimento o la disconnessione di Windows: rende visibili i file
+        ''' e ripristina "Elementi nascosti" senza attendere il riposizionamento delle icone.
+        ''' </summary>
+        Public Sub ShutdownForSessionEnd()
+            If _shutDown Then Return
+            _shutDown = True
+            _pollTimer.Stop()
+            _placeTimer.Stop()
+            _recoverTimer.Stop()
+            _saveTimer.Stop()
+            _ready = False
+            Try
+                RevealAllForExit(waitForPlacement:=False)
+                RestoreShowHiddenOnExit()
+            Catch ex As Exception
+                Log.Error("Chiusura per fine sessione", ex)
+            End Try
+            SaveNow()
+            Log.Info("Chiusura per fine sessione di Windows")
+        End Sub
+
+        Public Sub Dispose() Implements IDisposable.Dispose
+            If _shutDown Then Return
+            _shutDown = True
+            If _autoSnapshotTimer.Enabled Then
+                _autoSnapshotTimer.Stop()
+                CreateAutoSnapshot()
+            End If
+            _autoSnapshotTimer.Dispose()
+            _newFilesTimer.Stop()
+            _pollTimer.Stop()
+            _placeTimer.Stop()
+            _recoverTimer.Stop()
+            _saveTimer.Stop()
+            _hook.Dispose()
+            For Each w In _watchers
+                w.Dispose()
+            Next
+            _watchers.Clear()
+            _ready = False
+            Try
+                If _hidden AndAlso _shell.IsConnected Then SetHidden(False) ' non lasciare il desktop senza icone
+                RevealAllForExit()
+                RestoreShowHiddenOnExit()
+            Catch ex As Exception
+                Log.Error("Chiusura", ex)
+            End Try
+            SaveNow()
+            For Each f In _fences
+                f.Dispose()
+            Next
+            _fences.Clear()
+            _shell.Dispose()
+            _pollTimer.Dispose()
+            _placeTimer.Dispose()
+            _saveTimer.Dispose()
+            _recoverTimer.Dispose()
+        End Sub
+
+    End Class
+
+End Namespace

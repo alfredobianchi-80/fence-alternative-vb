@@ -1,0 +1,47 @@
+Imports System.Collections.Generic
+Imports System.Drawing
+Imports System.Runtime.InteropServices.ComTypes
+
+Namespace Fences
+
+    ''' <summary>Operazioni che la finestra di un contenitore chiede al gestore.</summary>
+    Friend Interface IFenceHost
+        ''' <summary>Dimensione delle icone del desktop a 96 DPI.</summary>
+        ReadOnly Property DesktopIconSize As Integer
+        ReadOnly Property Locked As Boolean
+
+        Sub OpenItems(fence As Fence, items As IReadOnlyList(Of String))
+        Sub DeleteItems(fence As Fence, items As IReadOnlyList(Of String))
+        ''' <summary>Chiede il nome da mostrare nel contenitore (il file non viene rinominato).</summary>
+        Sub RenameItem(fence As Fence, item As String)
+
+        ''' <summary>Nome mostrato: quello scelto con "Rinomina", altrimenti quello di Windows.</summary>
+        Function DisplayName(item As String) As String
+        Function HasCustomName(item As String) As Boolean
+        Sub ResetCustomNames(fence As Fence, items As IReadOnlyList(Of String))
+        Sub RemoveFromFence(fence As Fence, items As IReadOnlyList(Of String))
+        Sub BeginDragOut(fence As Fence, items As IReadOnlyList(Of String))
+
+        ''' <summary>Effetto da mostrare mentre si trascina qualcosa sul contenitore (DROPEFFECT_*).</summary>
+        Function QueryDrop(fence As Fence, data As IDataObject, keyState As UInteger) As UInteger
+        Sub Drop(fence As Fence, data As IDataObject, keyState As UInteger, insertIndex As Integer)
+
+        ''' <summary>Icona personalizzata dell'elemento alla dimensione richiesta, o null se non ne ha.</summary>
+        Function CustomIcon(item As String, sizePx As Integer) As Bitmap
+        Function HasCustomIcon(item As String) As Boolean
+        Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction)
+
+        Sub ShowFenceMenu(fence As Fence, screen As Point)
+        Sub RenameFence(fence As Fence)
+        Sub MoveSizeStarted(fence As Fence)
+        Sub MoveSizeEnded(fence As Fence, bounds As Rectangle)
+    End Interface
+
+    ''' <summary>Richiesta dal menu di un'icona: scegliere un'icona, un'immagine o tornare all'originale.</summary>
+    Friend Enum CustomIconAction
+        FromIconFile
+        FromImage
+        Reset
+    End Enum
+
+End Namespace

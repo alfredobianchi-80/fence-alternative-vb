@@ -1,0 +1,109 @@
+Imports System
+Imports System.IO
+
+Namespace Util
+
+    ''' <summary>Registro diagnostico semplice: registro.log nella cartella dati.</summary>
+    Friend NotInheritable Class Log
+
+        Private Sub New()
+        End Sub
+
+        ''' <summary>Blocco del registro: chi sposta la cartella dati lo tiene per non scrivere a metà spostamento.</summary>
+        Friend Shared ReadOnly Gate As New Object()
+        Private Const MaxBytes As Long = 1_000_000
+
+        Public Shared ReadOnly Property FilePath As String
+            Get
+                Return Path.Combine(AppPaths.DataDir, "registro.log")
+            End Get
+        End Property
+
+        Public Shared Sub Info(message As String)
+            Write("INFO", message)
+        End Sub
+
+        Public Shared Sub [Error](message As String, Optional ex As Exception = Nothing)
+            Write("ERRORE", If(ex Is Nothing, message, $"{message}: {ex.GetType().Name}: {ex.Message}"))
+        End Sub
+
+        Private Shared Sub Write(level As String, message As String)
+            Try
+                SyncLock Gate
+                    Directory.CreateDirectory(AppPaths.DataDir)
+                    Dim fi As New FileInfo(FilePath)
+                    If fi.Exists AndAlso fi.Length > MaxBytes Then
+                        Dim old = FilePath & ".1"
+                        If File.Exists(old) Then File.Delete(old)
+                        File.Move(FilePath, old)
+                    End If
+                    File.AppendAllText(FilePath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{level}] {message}{Environment.NewLine}")
+                End SyncLock
+            Catch
+                ' il registro non deve mai bloccare il programma
+            End Try
+        End Sub
+
+    End Class
+
+    Friend NotInheritable Class AppPaths
+
+        Private Sub New()
+        End Sub
+
+        ''' <summary>Cartella dati normale: %AppData%\FenceAlternativeVB.</summary>
+        Public Shared ReadOnly Property RoamingDataDir As String =
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FenceAlternativeVB")
+
+        ''' <summary>Cartella dati "portatile": Dati accanto all'exe. Se esiste, viene usata al posto di quella normale.</summary>
+        Public Shared ReadOnly Property PortableDataDir As String = Path.Combine(AppContext.BaseDirectory, "Dati")
+
+        Private Shared _dataDir As String = If(Directory.Exists(PortableDataDir), PortableDataDir, RoamingDataDir)
+
+        Public Shared Property DataDir As String
+            Get
+                Return _dataDir
+            End Get
+            Private Set(value As String)
+                _dataDir = value
+            End Set
+        End Property
+
+        Public Shared ReadOnly Property IsPortable As Boolean
+            Get
+                Return String.Equals(Path.GetFullPath(DataDir), Path.GetFullPath(PortableDataDir), StringComparison.OrdinalIgnoreCase)
+            End Get
+        End Property
+
+        ''' <summary>Cambia la cartella dati in uso (dopo che i file sono stati spostati).</summary>
+        Public Shared Sub SetDataDir(dir As String)
+            DataDir = dir
+        End Sub
+
+        Public Shared ReadOnly Property StateFile As String
+            Get
+                Return Path.Combine(DataDir, "stato.json")
+            End Get
+        End Property
+
+        Public Shared ReadOnly Property SnapshotsDir As String
+            Get
+                Return Path.Combine(DataDir, "Istantanee")
+            End Get
+        End Property
+
+        Public Shared ReadOnly Property AutoSnapshotsDir As String
+            Get
+                Return Path.Combine(SnapshotsDir, "Automatiche")
+            End Get
+        End Property
+
+        Public Shared ReadOnly Property IconsDir As String
+            Get
+                Return Path.Combine(DataDir, "Icone")
+            End Get
+        End Property
+
+    End Class
+
+End Namespace

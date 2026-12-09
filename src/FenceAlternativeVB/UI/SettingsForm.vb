@@ -1,0 +1,265 @@
+Imports System
+Imports System.Collections.Generic
+Imports System.Drawing
+Imports System.Windows.Forms
+Imports FenceAlternative.Fences
+Imports FenceAlternative.Localization
+Imports FenceAlternative.Model
+Imports FenceAlternative.Util
+
+Namespace UI
+
+    ''' <summary>Impostazioni generali.</summary>
+    ''' <remarks>Controlli e disposizione in SettingsForm.Designer.vb (modificabile con l'editor grafico).</remarks>
+    Friend NotInheritable Class SettingsForm
+
+        Private ReadOnly _languageCodes As New List(Of String)()
+        Private ReadOnly _newFilesFences As New List(Of Fence)()
+        Private _chosen As Color
+        Private _chosenTitle As Color
+        Private _chosenLabel As Color
+
+        Public Sub New(s As AppSettings, fences As IReadOnlyList(Of Fence), newFilesFence As Fence)
+            InitializeComponent()
+            ApplyTexts()
+            Icon = AppIcon.Get(SystemInformation.SmallIconSize)
+
+            doubleClickCheckBox.Checked = s.DoubleClickToHide
+            restoreLooseCheckBox.Checked = s.RestoreLooseIconsAtStartup
+            _chosen = Color.FromArgb(s.DefaultColorArgb)
+            defaultColorButton.BackColor = _chosen
+            defaultColorButton.ForeColor = If(_chosen.GetBrightness() < 0.5F, Color.White, Color.Black)
+            opacityUpDown.Value = CDec(Math.Clamp(Math.Round(s.DefaultOpacity * 100), 5.0, 100.0))
+
+            ' i pulsanti dei colori del testo mostrano il testo nel colore scelto, sul colore di sfondo predefinito
+            _chosenTitle = Color.FromArgb(s.DefaultTitleColorArgb)
+            _chosenLabel = Color.FromArgb(s.DefaultLabelColorArgb)
+            titleColorButton.BackColor = _chosen
+            titleColorButton.ForeColor = _chosenTitle
+            labelColorButton.BackColor = _chosen
+            labelColorButton.ForeColor = _chosenLabel
+
+            ' lingua: automatica (Windows) oppure una di quelle disponibili
+            languageComboBox.Items.Add(L.T("menu.languageAuto"))
+            _languageCodes.Add(L.Auto)
+            For Each lang In L.Available()
+                languageComboBox.Items.Add(lang.Name)
+                _languageCodes.Add(lang.Code)
+            Next
+            Dim li As Integer = _languageCodes.FindIndex(Function(c) String.Equals(c, If(s.Language, ""), StringComparison.OrdinalIgnoreCase))
+            languageComboBox.SelectedIndex = If(li < 0, 0, li)
+
+            ' avvio con Windows e cartella dati
+            autostartCheckBox.Checked = Autostart.IsEnabled
+            trayVisibleCheckBox.Checked = s.TrayIconAlwaysVisible
+            desktopMenuCheckBox.Checked = s.DesktopMenuEnabled
+            portableCheckBox.Checked = AppPaths.IsPortable
+            dataPathLabel.Text = L.F("settings.dataPathNow", AppPaths.DataDir)
+
+            ' contenitore che riceve i nuovi file del desktop
+            newFilesComboBox.Items.Add(L.T("settings.newFilesNone"))
+            _newFilesFences.Add(Nothing)
+            For Each f In fences
+                newFilesComboBox.Items.Add(f.Title)
+                _newFilesFences.Add(f)
+            Next
+            Dim nf As Integer = If(newFilesFence Is Nothing, 0, _newFilesFences.IndexOf(newFilesFence))
+            newFilesComboBox.SelectedIndex = If(nf < 0, 0, nf)
+
+            fontSizeUpDown.Value = CDec(Fence.ClampFontSize(s.DefaultLabelFontSize))
+            fitWidthCheckBox.Checked = s.DefaultFitWidth
+            gridUpDown.Value = Math.Clamp(s.GridSize, 0, 200)
+            gridSnapSizeCheckBox.Checked = s.GridSnapSize
+            autoDelayUpDown.Value = Math.Clamp(s.AutoSnapshotDelaySeconds, 5, 3600)
+            autoKeepUpDown.Value = Math.Clamp(s.AutoSnapshotKeep, 1, 200)
+
+            showHiddenComboBox.Items.AddRange(New Object() {L.T("settings.showHiddenAsk"), L.T("settings.showHiddenDisable"), L.T("settings.showHiddenKeep")})
+            showHiddenComboBox.SelectedIndex = Math.Clamp(s.ShowHiddenAtStartup, 0, 2)
+            restoreShowHiddenCheckBox.Checked = s.RestoreShowHiddenOnExit
+        End Sub
+
+        ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova).</summary>
+        Private Sub ApplyTexts()
+            Text = L.T("settings.title")
+            tabGeneral.Text = L.T("settings.tabGeneral")
+            tabFences.Text = L.T("settings.tabFences")
+            tabSnapshots.Text = L.T("settings.tabSnapshots")
+            tabAdvanced.Text = L.T("settings.tabAdvanced")
+            newFencesHeader.Text = L.T("settings.newFencesHeader")
+            fontSizeLabel.Text = L.T("fenceSettings.fontSize")
+            fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
+            languageLabel.Text = L.T("settings.language")
+            autostartCheckBox.Text = L.T("settings.autostart")
+            trayVisibleCheckBox.Text = L.T("settings.trayAlwaysVisible")
+            desktopMenuCheckBox.Text = L.T("settings.desktopMenu")
+            portableCheckBox.Text = L.T("settings.portableData")
+            newFilesLabel.Text = L.T("settings.newFilesFence")
+            doubleClickCheckBox.Text = L.T("settings.doubleClick")
+            restoreLooseCheckBox.Text = L.T("settings.restoreLoose")
+            defaultColorButton.Text = L.T("fence.colorBackground")
+            titleColorButton.Text = L.T("fence.colorTitle")
+            labelColorButton.Text = L.T("fence.colorLabels")
+            opacityLabel.Text = L.T("fenceSettings.opacity")
+            gridLabel.Text = L.T("settings.gridSize")
+            gridSnapSizeCheckBox.Text = L.T("settings.gridSnapSize")
+            autoDelayLabel.Text = L.T("settings.autoDelay")
+            autoKeepLabel.Text = L.T("settings.autoKeep")
+            showHiddenLabel.Text = L.T("settings.showHiddenStartup")
+            restoreShowHiddenCheckBox.Text = L.T("settings.restoreShowHidden")
+            buttonOk.Text = L.T("common.ok")
+            buttonCancel.Text = L.T("common.cancel")
+        End Sub
+
+        Private Sub defaultColorButton_Click(sender As Object, e As EventArgs) Handles defaultColorButton.Click
+            Using cd As New ColorDialog With {.Color = _chosen, .FullOpen = True}
+                If cd.ShowDialog(Me) = DialogResult.OK Then
+                    _chosen = cd.Color
+                    labelColorButton.BackColor = _chosen
+                    titleColorButton.BackColor = _chosen
+                    defaultColorButton.BackColor = _chosen
+                    defaultColorButton.ForeColor = If(_chosen.GetBrightness() < 0.5F, Color.White, Color.Black)
+                End If
+            End Using
+        End Sub
+
+        Private Sub titleColorButton_Click(sender As Object, e As EventArgs) Handles titleColorButton.Click
+            Using cd As New ColorDialog With {.Color = _chosenTitle, .FullOpen = True}
+                If cd.ShowDialog(Me) = DialogResult.OK Then
+                    _chosenTitle = cd.Color
+                    titleColorButton.ForeColor = cd.Color
+                End If
+            End Using
+        End Sub
+
+        Private Sub labelColorButton_Click(sender As Object, e As EventArgs) Handles labelColorButton.Click
+            Using cd As New ColorDialog With {.Color = _chosenLabel, .FullOpen = True}
+                If cd.ShowDialog(Me) = DialogResult.OK Then
+                    _chosenLabel = cd.Color
+                    labelColorButton.ForeColor = cd.Color
+                End If
+            End Using
+        End Sub
+
+        Public ReadOnly Property DoubleClickToHide As Boolean
+            Get
+                Return doubleClickCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property RestoreLoose As Boolean
+            Get
+                Return restoreLooseCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultColor As Color
+            Get
+                Return _chosen
+            End Get
+        End Property
+
+        Public ReadOnly Property Language As String
+            Get
+                Return If(languageComboBox.SelectedIndex >= 0, _languageCodes(languageComboBox.SelectedIndex), L.Auto)
+            End Get
+        End Property
+
+        Public ReadOnly Property ShowHiddenAtStartup As Integer
+            Get
+                Return showHiddenComboBox.SelectedIndex
+            End Get
+        End Property
+
+        Public ReadOnly Property RestoreShowHiddenOnExit As Boolean
+            Get
+                Return restoreShowHiddenCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultTitleColor As Color
+            Get
+                Return _chosenTitle
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultLabelColor As Color
+            Get
+                Return _chosenLabel
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultOpacity As Double
+            Get
+                Return CDbl(opacityUpDown.Value) / 100.0
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultLabelFontSize As Double
+            Get
+                Return CDbl(fontSizeUpDown.Value)
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultFitWidth As Boolean
+            Get
+                Return fitWidthCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property GridSize As Integer
+            Get
+                Return CInt(Math.Truncate(gridUpDown.Value))
+            End Get
+        End Property
+
+        Public ReadOnly Property GridSnapSize As Boolean
+            Get
+                Return gridSnapSizeCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property AutoSnapshotDelaySeconds As Integer
+            Get
+                Return CInt(Math.Truncate(autoDelayUpDown.Value))
+            End Get
+        End Property
+
+        Public ReadOnly Property AutoSnapshotKeep As Integer
+            Get
+                Return CInt(Math.Truncate(autoKeepUpDown.Value))
+            End Get
+        End Property
+
+        Public ReadOnly Property StartWithWindows As Boolean
+            Get
+                Return autostartCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property TrayIconAlwaysVisible As Boolean
+            Get
+                Return trayVisibleCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property DesktopMenuEnabled As Boolean
+            Get
+                Return desktopMenuCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property PortableData As Boolean
+            Get
+                Return portableCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property NewFilesFence As Fence
+            Get
+                Return If(newFilesComboBox.SelectedIndex >= 0, _newFilesFences(newFilesComboBox.SelectedIndex), Nothing)
+            End Get
+        End Property
+
+    End Class
+
+End Namespace

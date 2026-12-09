@@ -1,0 +1,411 @@
+# DECISIONI
+
+Registro delle modifiche e delle decisioni del progetto **Fence Alternative VB** (versione VB.NET; la storia precedente viene dalla versione C#). È la fonte di verità del progetto.
+Le voci nuove vanno in cima. Le voci più vecchie (dal 15/11 a "Contenuto congelato e icone personalizzate" del 16/11)
+sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto riassume tutte le decisioni ancora in vigore.
+
+---
+
+## Riepilogo delle decisioni in vigore (aggiornato al 2026-12-09)
+
+- **Tecnologia:** VB.NET con .NET 8 e WinForms, x64, PerMonitorV2 (convertito dalla versione C# il 16/11/2026; lo sviluppo continua solo in VB). `Option Strict On`, aritmetica intera senza controllo di overflow come in C#. Il programma vive nell'area di notifica; può girare una sola copia (mutex) e non parte se è aperta la versione C#.
+- **Approccio B** (l'approccio A, icone vere spostate, è abbandonato): i contenitori disegnano da sé icone e nomi dei file; gli originali sono nascosti con l'attributo "nascosto" (solo quelli nascosti dal programma, elenco `HiddenByApp`). Alla chiusura tornano visibili nell'area del proprio contenitore, all'avvio vengono nascosti di nuovo; chiusura rapida allo spegnimento di Windows.
+- **Finestre dei contenitori:** figlie di `SHELLDLL_DefView`, con trasparenza per pixel; restano visibili con "Nascondi" se hanno la puntina.
+- **Icone libere:** all'avvio si disattivano "Disponi automaticamente" e "Allinea alla griglia" e non vengono riattivati alla chiusura (richiesta n. 5 annullata).
+- **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
+- **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
+- **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
+- **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; dimensione del testo delle icone (7–16 punti); larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno.
+- **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore, Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
+- **Contenitori sempre dentro lo schermo:** mai fuori dall'area di lavoro del monitor (senza la barra delle applicazioni), anche mentre si trascinano o ridimensionano; trascinandoli si passa al monitor sotto il mouse.
+- **Per singola icona in un contenitore:** icona personalizzata e nome mostrato ("Rinomina" non rinomina il file), solo visualizzati, legati al file e salvati nelle istantanee.
+- **Finestre e menu:** modificabili con l'editor grafico di Visual Studio (un file `.vb` + `.Designer.vb` per finestra; Impostazioni generali in 4 schede: Generale, Contenitori, Istantanee, Avanzate; i due menu dell'icona in `TrayMenus`, finestra mai mostrata). Nell'editor i testi sono di prova: quelli veri li mette `ApplyTexts()` dai file di lingua.
+- **Lingue:** italiano incluso nell'exe; inglese e altre lingue come file JSON nella cartella `Lingue` (accanto all'exe o nella cartella dati).
+- **Dati:** in `%AppData%\FenceAlternativeVB`, oppure in `Dati` accanto all'exe (modalità portatile, riconosciuta dalla presenza della cartella); `stato.json`, `Istantanee`, `Icone`, `Lingue`, `registro.log`.
+- **Istantanee:** con un nome, automatiche dopo un periodo senza modifiche (30 s, ne restano 20), copia automatica prima di ogni ripristino; ognuna con l'immagine del desktop in `.jpg`, mostrata in "Gestisci istantanee".
+- **Integrazione con Windows:** avvio con Windows (`HKCU\…\Run`); icona sempre visibile accanto all'orologio (`IsPromoted`, Windows 11); voce "Fence Alternative VB" nel menu del clic destro sul desktop (comandi passati alla copia aperta con `WM_COPYDATA`); icona del programma `app.ico`.
+- **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
+- **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
+
+---
+
+## 2026-12-09 — Cursore del mouse nei contenitori
+
+### Cosa è stato fatto
+- Il contenitore sceglie da sé il cursore (messaggio `WM_SETCURSOR`, nuovo `FenceWindow.CursorFor`): frecce di ridimensionamento sui bordi e agli angoli ridimensionabili, freccia normale sulla barra del titolo e all'interno. Nuova costante `WM_SETCURSOR` in `Win32`.
+
+### Perché
+- Problema segnalato dall'utente: entrando nel contenitore dal bordo sinistro o da quello inferiore restavano le frecce di ridimensionamento, anche selezionando e spostando le icone. Causa: la gestione predefinita di `WM_SETCURSOR` chiede prima alla finestra madre (`SHELLDLL_DefView` di Esplora file), che nella parte interna non rimette la freccia normale; durante la selezione e il trascinamento il mouse è catturato e il cursore non viene più aggiornato.
+- Con i blocchi (generale o del contenitore) i bordi non sono ridimensionabili e il cursore resta la freccia normale, come la zona calcolata da `NcHitTest`.
+
+### File coinvolti
+- `Fences\FenceWindow.vb`, `Native\Win32.vb`, `DECISIONI.md`.
+
+### Verifica fatta
+- Compilazione senza errori nel codice nuovo. Da provare su Windows: entrare nel contenitore da ogni bordo, selezionare e trascinare icone, ridimensionare dai bordi e dagli angoli.
+
+---
+
+## 2026-12-09 — Configurazione del singolo contenitore, larghezza adattata, testo, schermo, schede, ordinamento per data
+
+### Cosa è stato fatto
+1. **Contenitori sempre dentro lo schermo.** Il calcolo di posizione e dimensione è ora tutto in `Fence.Constrain` (sostituisce `AlignToGrid`): area di lavoro del monitor, griglia, larghezza adattata, dimensione minima. Si applica durante il trascinamento e il ridimensionamento (`FenceWindow.ConstrainBounds`, ex `SnapToGrid`, anche con la griglia disattivata), a fine trascinamento (`CommitBounds`) e all'avvio, nei ripristini e ai cambi di monitor (`ReanchorToMonitor`). Spostando, il monitor è quello sotto il mouse (così si può passare da un monitor all'altro); ridimensionando, quello in cui si trova il contenitore.
+2. **"Impostazioni del programma…"** nel menu del contenitore: apre la stessa finestra delle Impostazioni.
+3. **Larghezza adattata alle icone**, per contenitore (`FenceData.FitWidth`) con predefinito nelle Impostazioni (`AppSettings.DefaultFitWidth`, spento): la larghezza è sempre quella di un numero intero di colonne (margini e posto della barra di scorrimento compresi); ridimensionando scatta alla colonna più vicina. Si ricalcola quando cambiano dimensione delle icone del desktop, testo o scala dello schermo, anche con "Blocca dimensione" (il blocco riguarda il mouse). Misure delle celle in un solo punto: `Fence.CellWidthAt`, `HorizontalChromeAt`, `LineHeightAt` (usate anche da `FenceWindow`). Il gestore copia la dimensione delle icone del desktop in `Fence.DesktopIconSize`.
+4. **Dimensione del testo dei nomi delle icone**, per contenitore (`FenceData.LabelFontSize`, 7–16 punti) con predefinito (`AppSettings.DefaultLabelFontSize`, 9 come prima). Cambia il disegno e l'altezza delle celle. I contenitori salvati prima valgono 9.
+5. **Finestra "Configura contenitore…"** (`UI\FenceSettingsForm.vb` + `.Designer.vb`): titolo, colori (con ripristino ai predefiniti), opacità, testo, larghezza adattata, resta visibile, riceve i nuovi file, congela, blocca posizione, blocca dimensione. Pulsanti OK, Annulla, Applica (applica e lascia la finestra aperta); le scelte le applica `TrayApp.ApplyFenceSettings`. Congelando nella finestra si spuntano anche i due blocchi, togliendo il congelamento tornano come prima (stessa regola del menu).
+   - Menu del contenitore (`TrayMenus`) ridotto a: Configura contenitore…, Ordina ▸, Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore, Elimina contenitore. Tolte: Rinomina, Colori, Opacità, Resta visibile, Ricevi i nuovi file (ora nella finestra). I blocchi restano anche nel menu (richiesta dell'utente).
+6. **Impostazioni generali in 4 schede** (`TabControl` in `SettingsForm`): Generale (lingua, avvio con Windows, icona accanto all'orologio, menu del desktop, doppio clic, icone libere all'avvio); Contenitori (nuovi file, griglia, valori predefiniti dei nuovi contenitori: colori, opacità, testo, larghezza adattata); Istantanee (salvataggi automatici); Avanzate ("Elementi nascosti", cartella dati portatile).
+7. **Ordinamento per data di creazione** (`FenceManager.SortFenceByCreation`), dal più recente o dal meno recente; a parità di data, per nome. Data di creazione del file o della cartella sul desktop (per i collegamenti, quella del collegamento). Come per il nome, è un ordinamento fatto una volta.
+
+### Perché
+- Richieste dell'utente (elenco del 9/12), con le scelte proposte e approvate:
+  - con la larghezza adattata la larghezza la decidono le colonne e non la griglia (l'angolo resta sulla griglia, l'altezza segue l'opzione "dimensioni a multipli");
+  - con poche icone il contenitore non si stringe da solo (eviterebbe salti di larghezza a ogni icona aggiunta o tolta);
+  - "Rinomina…" tolta dal menu: resta il doppio clic sul titolo e il campo nella finestra;
+  - ordinamento per data in entrambi i versi.
+- Un'unica funzione per tutti i vincoli, perché griglia, schermo e larghezza adattata devono dare lo stesso risultato durante il trascinamento e a ogni ricalcolo.
+
+### File coinvolti
+- `Model\Models.vb`, `Fences\Fence.vb`, `Fences\FenceWindow.vb`, `Fences\FenceManager.vb`, `UI\TrayApp.vb`, `UI\TrayMenus.vb`, `UI\TrayMenus.Designer.vb`, `UI\SettingsForm.vb`, `UI\SettingsForm.Designer.vb`, nuovi `UI\FenceSettingsForm.vb` e `UI\FenceSettingsForm.Designer.vb`, `FenceAlternativeVB.vbproj.user`, `Localization\it.json`, `Lingue\en.json`, `DECISIONI.md`.
+- Testi nuovi: `fence.configure`, `fence.sort`, `fence.sortName`, `fence.sortDateNewest`, `fence.sortDateOldest`, `fence.programSettings`, `fenceSettings.*`, `settings.tab*`, `settings.newFencesHeader`.
+
+### Verifica fatta
+- Compilazione con il compilatore VB di .NET 8 e le stesse opzioni del progetto: nessun errore nel codice nuovo (restano i 3 errori noti di quell'ambiente); compila anche con gli `Imports` globali.
+- Da provare su Windows: trascinare un contenitore verso i bordi e su un altro monitor; ridimensionare con e senza larghezza adattata; cambiare testo e opzioni dalla finestra (anche con Applica); le 4 schede delle Impostazioni; ordinamento per data; apertura delle finestre nuove e modificate nell'editor grafico.
+
+### Questioni aperte
+- I file `SettingsForm.resx` e `TrayMenus.resx` creati da Visual Studio sono rimasti: non contengono nulla che il codice usi.
+- Chiusa la questione aperta della voce "Griglia di allineamento" (contenitori in parte fuori dallo schermo durante il trascinamento).
+
+---
+
+## 2026-11-30 — Griglia di allineamento dei contenitori
+
+### Cosa è stato fatto
+- Nuove impostazioni in `AppSettings` (salvate in `stato.json`):
+  - `GridSize` (intero, predefinito **20**, da 0 a 200; **0 = griglia disattivata**): passo della griglia in pixel a 96 DPI, scalato con il DPI del monitor (20 a 150% = 30 pixel).
+  - `GridSnapSize` (predefinito spento): anche larghezza e altezza a multipli del passo (mai sotto la dimensione minima del contenitore).
+- **Regola:** l'angolo in alto a sinistra di ogni contenitore sta sempre su un punto della griglia; i punti partono dall'angolo in alto a sinistra di ogni monitor (la stessa origine usata per salvare le posizioni).
+- Calcolo in un solo punto: `Fence.AlignToGrid` (con `SnapAxis` per ciascuna direzione). Il gestore copia le impostazioni in `Fence.GridSize` / `Fence.GridSnapSize` all'avvio e quando cambiano.
+- Dove si applica:
+  - **mentre si trascina o ridimensiona** (`FenceWindow`, messaggio `WM_WINDOWPOSCHANGING`, nuovo metodo `SnapToGrid`): il contenitore scatta di punto in punto; ridimensionando dal bordo sinistro o superiore quel bordo segue la griglia e quello opposto resta fermo;
+  - **a fine trascinamento** (`Fence.CommitBounds`) e **all'avvio, nei ripristini, al cambio dei monitor e alla creazione** (`Fence.ReanchorToMonitor`): qui si scelgono solo punti con il contenitore dentro l'area di lavoro (se il punto più vicino cade sotto la barra delle applicazioni, si usa il più vicino all'interno);
+  - **cambiando la griglia nelle Impostazioni** (`FenceManager.SetGrid`): tutti i contenitori si riallineano subito e le icone rimaste coperte vengono spostate.
+- Impostazioni: nuova riga "Griglia dei contenitori (pixel, 0 = disattivata)" e casella "Anche la dimensione dei contenitori a multipli della griglia", aggiunte in `SettingsForm.Designer.vb` dopo l'opacità; testi `settings.gridSize` e `settings.gridSnapSize` in `it.json` ed `en.json`.
+
+### Perché
+- Richiesta dell'utente: contenitori sempre allineati a una griglia configurabile, con un'opzione per avere anche le dimensioni a multipli.
+- Griglia scalata con il DPI e predefinita a 20 (scelte dell'utente): stessa grandezza a vista su monitor con scale diverse, come le altre misure dei contenitori. Alternativa scartata: pixel fissi.
+- Origine nell'angolo del monitor invece che dell'area di lavoro: è l'origine delle posizioni salvate, e non cambia se si sposta o ridimensiona la barra delle applicazioni.
+
+### Effetto sulle disposizioni esistenti
+- Al primo avvio con questa versione i contenitori già presenti si spostano di pochi pixel per allinearsi alla griglia (e la disposizione allineata viene salvata). Anche le istantanee ripristinate si allineano alla griglia in uso; i file delle istantanee non vengono modificati.
+
+### File coinvolti
+- `Model\Models.vb`, `Fences\Fence.vb`, `Fences\FenceWindow.vb`, `Fences\FenceManager.vb`, `UI\SettingsForm.vb`, `UI\SettingsForm.Designer.vb`, `UI\TrayApp.vb`, `Localization\it.json`, `Lingue\en.json`, `DECISIONI.md`.
+
+### Verifica fatta
+- Compilazione con il compilatore VB di .NET 8 e le stesse opzioni del progetto: nessun errore nel codice nuovo (restano i 3 errori noti di quell'ambiente). Da provare su Windows: trascinamento e ridimensionamento con la griglia, cambio del valore nelle Impostazioni, griglia a 0, opzione delle dimensioni, monitor con scale diverse.
+
+### Questioni aperte
+- Durante il trascinamento il contenitore può ancora uscire in parte dallo schermo, come prima; viene riportato dentro (su un punto della griglia) solo al successivo avvio o cambio dei monitor.
+
+---
+
+## 2026-11-30 — Finestre e menu modificabili con l'editor grafico di Visual Studio
+
+### Cosa è stato fatto
+- Le 5 finestre, prima tutte in `UI\Dialogs.vb` e costruite nel costruttore, ora hanno ognuna due file, nello schema di Visual Studio: `InputDialog`, `ShowHiddenDialog`, `SettingsForm`, `SnapshotsForm`, `AboutForm` (`.vb` + `.Designer.vb`). `Dialogs.vb` è stato eliminato.
+  - **`.Designer.vb`** (`InitializeComponent`): controlli, pannelli, dimensioni, margini, pulsanti, colonne. Controlli come campi `Friend WithEvents`, eventi collegati con `Handles` nel file `.vb`.
+  - **`.vb`**: il costruttore chiama `InitializeComponent()` e poi `ApplyTexts()` (testi nella lingua scelta con `L.T`) e la parte che dipende dai dati (elenco lingue, contenitori, istantanee, versione, colori delle impostazioni, icona).
+- **Menu dell'icona vicino all'orologio** (principale e del contenitore): nuovi file `UI\TrayMenus.vb` + `TrayMenus.Designer.vb`, una finestra che non viene mai mostrata e che contiene solo i due `ContextMenuStrip` (`TrayMenu`, `FenceMenu`) con tutte le voci. `TrayApp` collega le voci ai comandi (`WireMainMenu`, `WireFenceMenu`, una volta sola all'avvio) e al cambio di lingua chiama `_menus.ApplyTexts()` invece di ricostruire i menu. Restano create nel codice solo le voci che cambiano: sottomenu Lingua e Ripristina istantanea.
+- Anteprima dell'istantanea: l'etichetta "Seleziona un'istantanea…" non sta più dentro la `PictureBox` (l'editor grafico non lo permette) ma insieme a lei in un pannello (`previewHost`) con bordo e sfondo; l'aspetto è lo stesso.
+- `FenceAlternativeVB.vbproj.user`: le 6 finestre segnate come `Form`, così Visual Studio le apre con l'editor grafico.
+
+### Perché
+- Richiesta dell'utente: modificare finestre e menu con l'editor grafico.
+- **Testi con `ApplyTexts()` e i file JSON** (scelta dell'utente) invece della localizzazione di Visual Studio (`Localizable` e un `.resx` per lingua): le lingue restano un solo sistema e continuano a funzionare i file in `Lingue\`. L'editor non sa interpretare `L.T(...)` dentro `InitializeComponent`, quindi lì ci sono testi italiani di prova.
+- **Menu in una finestra mai mostrata** invece di un componente: solo sulla superficie di una finestra Visual Studio permette di modificare i menu "a vista" (voci, ordine, separatori); in un componente si potrebbe solo dall'elenco delle proprietà. La finestra non viene creata in Windows (nessun handle), quindi non costa nulla.
+
+### Differenza di comportamento (voluta)
+- Le dimensioni fisse impostate nell'editor (larghezza della casella di testo, delle caselle a discesa, dei pulsanti delle istantanee, dell'anteprima…) ora si adattano alla scala dello schermo (`AutoScaleDimensions` = 96 DPI con `AutoScaleMode.Dpi`); prima restavano in pixel e a 150% risultavano più piccole del testo.
+
+### File coinvolti
+- Nuovi: `UI\InputDialog.vb`, `UI\InputDialog.Designer.vb`, `UI\ShowHiddenDialog.vb`, `UI\ShowHiddenDialog.Designer.vb`, `UI\SettingsForm.vb`, `UI\SettingsForm.Designer.vb`, `UI\SnapshotsForm.vb`, `UI\SnapshotsForm.Designer.vb`, `UI\AboutForm.vb`, `UI\AboutForm.Designer.vb`, `UI\TrayMenus.vb`, `UI\TrayMenus.Designer.vb`.
+- Modificati: `UI\TrayApp.vb`, `FenceAlternativeVB.vbproj.user`, `DECISIONI.md`. Eliminato: `UI\Dialogs.vb`.
+
+### Regole per le modifiche future
+- Un testo nuovo in una finestra o in un menu: aggiungerlo a `Localization\it.json` e `Lingue\en.json` e impostarlo in `ApplyTexts()`; nell'editor grafico basta un testo di prova.
+- Una voce nuova nei menu dell'icona: aggiungerla in `TrayMenus` con l'editor e collegarla in `TrayApp.WireMainMenu` / `WireFenceMenu`.
+- Non scrivere a mano in `InitializeComponent` chiamate a metodi del programma (es. `L.T`, `AppIcon`): l'editor le toglierebbe.
+
+### Verifica fatta
+- Compilazione con il compilatore VB di .NET 8 e le stesse opzioni del progetto: nessun errore nel codice nuovo (restano i 3 errori noti di quell'ambiente su `SetHighDpiMode` e `LogicalToDeviceUnits`, che non ci sono con .NET 8 su Windows); compila anche con gli `Imports` globali.
+- Da verificare su Windows: apertura di ogni finestra e di `TrayMenus` nell'editor grafico, compilazione con `build.cmd`, aspetto delle finestre e funzionamento dei menu.
+
+### Questioni aperte
+- Visual Studio potrebbe riscrivere i file `.Designer.vb` al primo salvataggio (ordine delle righe, posizioni): è normale.
+
+---
+
+## 2026-11-16 — Conversione del progetto da C# a VB.NET
+
+### Cosa è stato fatto
+- Nuovo progetto `fence-alternative-vb`, traduzione fedele della versione C# 0.4.0 (29 file, circa 7.600 righe). Stesse funzioni, stessa struttura di cartelle e di classi, stessi commenti.
+- Progetto `src\FenceAlternativeVB\FenceAlternativeVB.vbproj`: net8.0-windows, WinForms, x64, `RootNamespace` = `FenceAlternative` (i file dichiarano `Namespace Util`, `Namespace Fences`…, quindi gli spazi dei nomi restano quelli della versione C#), `MyType` = `Empty` (niente "application framework" di VB: si parte da `Program.Main`), `Option Strict/Explicit/Infer On`, `RemoveIntegerChecks` = true, nessun `Imports` globale (ogni file ha i suoi, come con `ImplicitUsings` disattivato in C#).
+- **Nomi separati** dalla versione C#, così le due non si confondono: exe `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` per l'avvio con Windows e per il menu del desktop, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB" (costante `Program.DisplayName`, usata in tutte le finestre e i messaggi; testi delle lingue aggiornati).
+- **Aggiunta:** all'avvio, se è aperta la versione C# (suo mutex `Local\FenceAlternative.SingleInstance`), la versione VB mostra un messaggio e non parte (nuovo testo `app.otherVersionRunning` in it.json ed en.json).
+- Adattamenti dovuti a VB (stesso comportamento):
+  - i due `record` (`DesktopItem`, `ShowHiddenChoice`) e il `record struct` `ShellContextMenu.Result` sono classi/strutture immutabili; le proprietà `required`/`init` di `DragContext` sono proprietà normali;
+  - VB non distingue maiuscole e minuscole: le strutture Win32 `POINT`, `SIZE` e `TRACKMOUSEEVENT` si chiamano `WinPoint`, `WinSize` e `TRACKMOUSEEVENTDATA` (si confondevano con `Point`, `Size` e con la funzione `TrackMouseEvent`); rinominate alcune variabili locali che avevano lo stesso nome di proprietà o tipi (`cell`/`Cell`, `color`/`Color`, `text`/`Text`…) e il parametro `removeVerbs` di `ShellContextMenu.Show` (ora `verbsToRemove`);
+  - divisioni intere con `\`, troncamenti con `Math.Truncate` (in VB `CInt` arrotonda), `(short)` dei messaggi del mouse con una funzione dedicata (`SignedLoWord`);
+  - espressioni `switch` e `case … when` diventate `Select Case`; tuple decomposte sostituite da campi con nome; funzioni locali diventate lambda o metodi privati.
+- Non convertiti (scelta dell'utente): la sonda `probe\Probe.cs` e la cartella `_da_eliminare`. Non copiate: `release`, `bin`, `obj`, `.vs`.
+
+### Perché
+- Richiesta dell'utente: progetto in VB.NET. Lo sviluppo continua **solo** sulla versione VB; la versione C# resta com'è, come riferimento.
+- Nomi separati invece degli stessi nomi: scelta dell'utente. Con gli stessi nomi le due versioni avrebbero condiviso dati, avvio automatico e voce del menu; separandole si possono tenere entrambe installate senza conflitti. Il controllo del mutex della versione C# evita che due programmi nascondano e spostino le stesse icone del desktop contemporaneamente.
+- Conversione a mano invece di uno strumento automatico: gli strumenti di conversione non erano raggiungibili, e una traduzione rivista riga per riga evita le differenze silenziose fra i due linguaggi (divisioni, arrotondamenti, nomi che differiscono solo per maiuscole).
+
+### File coinvolti
+- Tutti i file in `src\FenceAlternativeVB\` (nuovi, `.vb` al posto dei `.cs`), `FenceAlternativeVB.vbproj`, `app.manifest` (nome `FenceAlternativeVB.app`), `Localization\it.json`, `Lingue\en.json`, `build.cmd`, `README.md`, `README.en.md`, `Lingue\LEGGIMI.txt`, `tools\genera-icona.py`, `DECISIONI.md`.
+
+### Verifica fatta
+- Il codice VB è stato compilato con il compilatore VB di .NET 8 (stesse opzioni del `.vbproj`) contro le librerie di WinForms disponibili nell'ambiente di lavoro: nessun errore e nessun avviso, a parte 4 righe (`Application.SetHighDpiMode` e `LogicalToDeviceUnits`) che danno errore anche al codice C# originale, perché quelle librerie di WinForms sono più vecchie di quelle di .NET 8. Compila anche con gli `Imports` globali che Visual Studio aggiunge di solito.
+- Non è stato possibile compilare con `build.cmd` né avviare il programma: va fatto su Windows.
+
+### Questioni aperte
+- Primo avvio su Windows da provare per intero (vedi i passi in README): contenitori, trascinamento dentro e fuori, menu di Windows, istantanee con immagine, menu del desktop, avvio con Windows, cartella dati portatile.
+- Se si vogliono portare contenitori e istantanee dalla versione C#: copiare `%AppData%\FenceAlternative` in `%AppData%\FenceAlternativeVB` con entrambe le versioni chiuse.
+- Le icone fissate accanto all'orologio e il permesso sul desktop comune vanno riattivati per il nuovo exe (Windows li lega al percorso dell'exe; il permesso sul desktop comune vale per l'utente e resta valido).
+
+---
+
+## 2026-11-16 — Archiviazione delle voci più vecchie di DECISIONI.md
+
+### Cosa è stato fatto
+- Le voci dal 15/11 a "Contenuto congelato e icone personalizzate" (16/11) sono state spostate, senza modifiche, in `DECISIONI-archivio.md`.
+- In cima a `DECISIONI.md` c'è ora un **riepilogo delle decisioni in vigore**, da aggiornare quando una decisione cambia.
+
+### Perché
+- Il file era arrivato a circa 670 righe: troppo lungo da consultare e da sincronizzare con la copia nel progetto su claude.ai (che non si aggiornava più). Approvato dall'utente.
+
+### File coinvolti
+- `DECISIONI.md`, nuovo `DECISIONI-archivio.md`
+
+### Questioni aperte
+- Quando `DECISIONI.md` torna a crescere troppo, archiviare allo stesso modo le voci più vecchie.
+
+---
+
+## 2026-11-16 — Immagine del desktop nelle istantanee
+
+### Cosa è stato fatto
+- **Ogni istantanea salva un'immagine del desktop** (tutti i monitor in un'unica immagine, nella loro disposizione): istantanee con un nome, "Automatica – prima del ripristino" e salvataggi automatici.
+  - **Cattura** (`Desktop/DesktopCapture.cs`): prima solo la finestra del desktop con `PrintWindow` e `PW_RENDERFULLCONTENT` (sfondo, icone, contenitori, senza le finestre aperte), provando la finestra che contiene `SHELLDLL_DefView` e poi quella della shell; se il risultato è quasi tutto nero (cattura non riuscita) usa la foto dell'intero schermo. Il registro dice quale dei due è stato usato.
+  - **File:** JPEG qualità 85 a piena risoluzione, accanto al file dell'istantanea con lo stesso nome (`Snapshot.ImagePath`).
+  - Eliminata con l'istantanea (anche dal limite dei salvataggi automatici); esportata come `.jpg` con lo stesso nome accanto al `.json`; importata se si trova accanto al file importato (`Storage.ImportSnapshot`). Rinominare non tocca l'immagine (cambia solo il nome mostrato).
+- **Gestisci istantanee:** riquadro di anteprima a destra dell'elenco (320×200, proporzioni mantenute), aggiornato alla selezione; pulsante **Apri immagine** e doppio clic sull'anteprima per aprirla con il visualizzatore di Windows; "Nessuna immagine" per le istantanee senza immagine (quelle salvate prima). L'immagine viene letta senza tenere bloccato il file.
+- Nuovi testi (147 chiavi).
+
+### Perché
+- Scelte consigliate e approvate: cattura del solo desktop con riserva sulla foto dello schermo (scartati la sola foto dello schermo, che include le finestre aperte, e il "mostra desktop" momentaneo, che fa sfarfallare e non sempre ripristina le finestre); immagine anche per i salvataggi automatici; JPEG a piena risoluzione (PNG troppo pesante); anteprima a destra; esportazione e importazione dell'immagine.
+- Il controllo sul nero (e non su "un solo colore") evita di scartare catture buone con uno sfondo a tinta unita.
+
+### File coinvolti
+- Nuovo `Desktop/DesktopCapture.cs`; `Model/Models.cs` (`ImagePath`), `Model/Storage.cs` (salvataggio, eliminazione, esportazione, importazione), `Fences/FenceManager.cs` (salvataggi automatici), `UI/TrayApp.cs` (salva istantanea, copia prima del ripristino), `UI/Dialogs.cs` (`SnapshotsForm`: anteprima, apertura, importazione)
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- **Da verificare sul PC reale:** che la cattura del solo desktop includa sfondo e contenitori (finestre semitrasparenti figlie del desktop). Se nel registro compare sempre "schermo intero", l'immagine conterrà le finestre aperte: in quel caso si può valutare di ricomporre sfondo + icone in altro modo.
+- Spazio: circa 0,5–1,5 MB per immagine (20 salvataggi automatici ≈ 20–30 MB).
+- Con la foto dello schermo intero l'immagine può contenere ciò che era visibile in quel momento (anche dati personali).
+
+---
+
+## 2026-11-16 — Icona del programma, finestra Info, menu del desktop (versione 0.4.0)
+
+### Cosa è stato fatto
+- **Icona del programma** (disegno "A": contenitore blu con barra del titolo scura, bordo bianco e quattro icone):
+  - `src/FenceAlternative/app.ico` con 10 dimensioni (16–256 px), ognuna disegnata direttamente per restare nitida in piccolo; generata da `tools/genera-icona.py` (Pillow), con anteprima `tools/anteprima-icona.png`;
+  - collegata all'exe (`ApplicationIcon`) e inclusa come risorsa (`App.ico`) per l'icona accanto all'orologio e le finestre (`Util/AppIcon.cs`); sostituisce l'icona disegnata dal codice.
+- **Finestra Info** (`AboutForm`), dalla nuova voce **Informazioni…** del menu del programma e dal menu del desktop: icona, nome, versione, data di compilazione (dalla versione "0.4.0+aaaammgghhmm", `SourceRevisionId` nel progetto), ambiente .NET, descrizione, cartella dati con pulsante **Apri**.
+- **Menu del clic destro sul desktop** (`Util/DesktopContextMenu.cs`): voce **Fence Alternative** con sottomenu **Nuovo contenitore**, **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…** (separatori dopo il primo e prima del quarto).
+  - Scritta in `HKCU\Software\Classes\DesktopBackground\Shell\FenceAlternative`, senza diritti di amministratore; riscritta a ogni avvio e al cambio di lingua (testi e percorso dell'exe); attiva in partenza, si toglie dalle Impostazioni (`AppSettings.DesktopMenuEnabled`).
+  - Ogni voce avvia `FenceAlternative.exe --comando <nome>`. Se il programma è aperto, il comando arriva alla copia in esecuzione con `WM_COPYDATA` alla finestra nascosta "FenceAlternative.Messages" e il nuovo processo si chiude (`Util/CommandRelay.cs`); se è in avvio si riprova per 10 secondi; se non è aperto si avvia ed esegue il comando.
+  - **Nuovo contenitore** viene creato dove si è fatto clic destro (ultimo clic destro registrato dall'hook del mouse negli ultimi 2 minuti), altrimenti dove si trova il mouse. Dal menu dell'icona resta al centro dello schermo.
+- **Versione 0.4.0.** Nuovi testi (144 chiavi).
+
+### Perché
+- Scelte consigliate e approvate: icona A (leggibile a 16 px, coerente con quella precedente; scartate B, simile a un calendario, e C, poco leggibile in piccolo); solo il menu del desktop; menu classico su Windows 11 (il menu moderno richiederebbe un pacchetto MSIX firmato e un componente COM); avvio automatico se il programma è chiuso; voce disattivabile; contenitore nel punto del clic; contenuto della finestra Info e versione 0.4.0.
+
+### File coinvolti
+- **Nuovi:** `src/FenceAlternative/app.ico`, `tools/genera-icona.py`, `tools/anteprima-icona.png`, `Util/AppIcon.cs`, `Util/CommandRelay.cs`, `Util/DesktopContextMenu.cs`.
+- **Modificati:** `FenceAlternative.csproj` (icona, risorsa, 0.4.0, `SourceRevisionId`), `Program.cs` (`--comando`), `Desktop/DoubleClickHook.cs` (ultimo clic destro), `Fences/FenceManager.cs` (`CreateFence(at)`, `RecentRightClick`), `UI/TrayApp.cs` (icona, comandi, Info, voce del desktop), `UI/Dialogs.cs` (`AboutForm`, casella, icone delle finestre), `Model/Models.cs`, `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`.
+
+### Questioni aperte
+- **Su Windows 11** la voce è solo nel menu classico ("Mostra altre opzioni").
+- Il punto del clic destro si conosce solo se l'hook del mouse è attivo (impostazione "doppio clic per nascondere"); altrimenti si usa la posizione del mouse al momento della scelta.
+- La voce del desktop punta all'exe che l'ha scritta per ultimo (come l'avvio con Windows).
+- Da verificare sul PC reale: voci e icona nel menu del desktop, passaggio del comando alla copia aperta, finestre in primo piano.
+
+---
+
+## 2026-11-16 — Icona sempre visibile accanto all'orologio
+
+### Cosa è stato fatto
+- Nuova opzione **Icona sempre visibile accanto all'orologio**, nel menu del programma e nelle Impostazioni (`AppSettings.TrayIconAlwaysVisible`).
+- **Windows 11 (22H2+):** il programma cerca in `HKCU\Control Panel\NotifyIconSettings` le voci il cui `ExecutablePath` è il proprio exe (anche nella forma `{GUID cartella nota}\…`) e scrive `IsPromoted` = 1 (sempre visibile) o 0 (nella freccia). Nessun diritto di amministratore né riavvio di Esplora risorse (`Util/TrayIconPromotion.cs`).
+- **Riapplicazione a ogni avvio** se l'opzione è attiva: Windows crea la voce solo dopo che l'icona è comparsa, quindi si riprova ogni 5 secondi per al massimo 30 secondi, senza mostrare finestre.
+- **Windows 10, o voce non trovata:** quando l'utente cambia l'opzione compare un messaggio e si apre `ms-settings:taskbar`, dove attivarla o disattivarla a mano.
+- Nuovi testi (135 chiavi).
+
+### Perché
+- Scelte consigliate e approvate: proposta 1 (automatico su Windows 11 con riserva sulle impostazioni di Windows); scartati il solo collegamento alle impostazioni (non automatico) e la modifica di `IconStreams` su Windows 10 (fragile, richiede il riavvio di Esplora risorse). Opzione in menu e Impostazioni; riapplicata a ogni avvio (vale anche dopo uno spostamento dell'exe).
+- `IsPromoted` non è documentato da Microsoft ma è la stessa impostazione scritta dal pannello di Windows.
+
+### File coinvolti
+- Nuovo `Util/TrayIconPromotion.cs`; `Model/Models.cs`, `UI/TrayApp.cs`, `UI/Dialogs.cs`, `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- Da verificare sul PC reale (versione di Windows non nota): che l'icona passi subito sulla barra.
+- Se l'icona viene nascosta dal pannello di Windows con l'opzione attiva, al prossimo avvio torna visibile (scelta consapevole: per evitarlo si toglie la spunta nel programma).
+- Una copia dell'exe avviata da un'altra cartella è per Windows un'icona diversa: l'opzione vale per l'exe in uso.
+- Un futuro aggiornamento di Windows potrebbe cambiare `NotifyIconSettings`: in quel caso resta la riserva delle impostazioni di Windows.
+
+---
+
+## 2026-11-16 — Simbolo del contenitore che riceve i nuovi file
+
+### Cosa è stato fatto
+- Nel titolo del contenitore con **Ricevi i nuovi file del desktop** compare un **vassoio con una freccia che scende** (simbolo "posta in arrivo"), disegnato nel colore del titolo e adattato al DPI.
+- Sta nel gruppo di simboli a sinistra, nell'ordine puntina → lucchetto → vassoio; il margine del titolo tiene conto di tutti e tre.
+- Se il contenitore è congelato (quindi i nuovi file restano sul desktop) il vassoio è semitrasparente.
+- `SetNewFilesFence` ridisegna il contenitore che perde l'opzione e quello che la riceve, sia dal menu del titolo sia dalle Impostazioni.
+
+### Perché
+- Chiude la questione aperta della versione 0.3.0 ("nessun segno distintivo nel titolo").
+- Scelte consigliate: vassoio con freccia (scartate freccia sola e stella), stesso gruppo degli altri simboli (scartato il lato destro), semitrasparente quando congelato. L'utente ha confermato il punto 1; per i punti 2 e 3 sono state assunte le scelte consigliate.
+
+### File coinvolti
+- `Fences/FenceWindow.cs`, `Fences/FenceManager.cs`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- Da verificare sul PC reale la leggibilità del simbolo alle varie scale DPI.
+
+---
+
+## 2026-11-16 — Blocco di posizione e dimensione per singolo contenitore
+
+### Cosa è stato fatto
+- **Due nuove voci con spunta** nel menu del titolo, sotto **Congela il contenuto**: **Blocca posizione** (il titolo non trascina più il contenitore) e **Blocca dimensione** (i bordi non ridimensionano più). Salvate in `FenceData.LockPosition` / `LockSize`, anche nelle istantanee.
+- **Congelamento:** congelando il contenuto si attivano anche i due blocchi. Questo **modifica** la voce "Contenuto congelato e icone personalizzate", dove il congelamento lasciava posizione e dimensione modificabili.
+  - Lo stato dei due blocchi prima del congelamento viene ricordato (`LockPositionBeforeFreeze`, `LockSizeBeforeFreeze`); scongelando tornano com'erano.
+  - Ogni blocco si può togliere (o rimettere) singolarmente anche con il contenuto congelato; una scelta fatta a mano non viene più annullata dallo scongelamento.
+- **Combinazione con "Blocca contenitori"** (blocco generale): prevale sui blocchi singoli. I bordi ridimensionano solo senza blocco generale né **Blocca dimensione**; il titolo trascina solo senza blocco generale né **Blocca posizione**.
+- Restano possibili anche da bloccato: menu del titolo, doppio clic per rinominare il contenitore, le regolazioni del programma (cambio di monitor o DPI, ripristino di un'istantanea).
+- Nuovi testi `fence.lockPosition`, `fence.lockSize` (131 chiavi).
+
+### Perché
+- Richiesta dell'utente; scelte consigliate e approvate: ripristino dello stato precedente allo scongelamento (scartati "toglie sempre entrambi" e "lascia come sono"), tre voci una sotto l'altra invece di un sottomenu, nessun segno in più nel titolo (il lucchetto resta per il contenuto; i bordi bloccati non cambiano più il cursore).
+
+### File coinvolti
+- `Model/Models.cs`, `Fences/Fence.cs`, `Fences/FenceWindow.cs` (`NcHitTest`, `OnLeftDown`), `Fences/FenceManager.cs` (`SetFrozen`, `SetLockPosition`, `SetLockSize`), `UI/TrayApp.cs`
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- Da verificare sul PC reale: i contenitori congelati prima di questa versione hanno i due blocchi spenti (vengono attivati solo al prossimo congelamento).
+
+---
+
+## 2026-11-16 — Icone allineate a sinistra nei contenitori
+
+### Cosa è stato fatto
+- La griglia delle icone di ogni contenitore parte sempre dal bordo sinistro dell'area interna; lo spazio che avanza resta tutto a destra. Prima la griglia era centrata nella larghezza del contenitore.
+- Vale per tutti i contenitori, senza opzione. Icona e nome restano centrati dentro la propria cella, come sul desktop di Windows.
+- Disegno, clic, selezione e punto di inserimento nel trascinamento usano lo stesso calcolo (`FenceWindow.Grid()`), quindi restano coerenti.
+
+### Perché
+- Richiesta dell'utente ("sempre a sinistra"). Scartata un'opzione per contenitore (sinistra/centro): non richiesta.
+
+### File coinvolti
+- `Fences/FenceWindow.cs`
+
+### Questioni aperte
+- Nessuna.
+
+---
+
+## 2026-11-16 — Richiesta n. 5 tolta dalle sospese
+
+### Cosa è stato deciso
+- La richiesta n. 5 del 15/11 (ripristinare "Allinea alla griglia" alla chiusura del programma) **non è più sospesa: è annullata**, su indicazione dell'utente.
+- Il comportamento resta quello attuale: all'avvio il programma disattiva "Disponi automaticamente" e "Allinea alla griglia" (servono disattivati per le icone libere) e alla chiusura non li riattiva.
+
+### Perché
+- Decisione dell'utente.
+
+### File coinvolti
+- `DECISIONI.md`
+
+### Questioni aperte
+- Resta sospesa solo la richiesta n. 3 (riduzione del contenitore alla sola barra del titolo).
+
+---
+
+## 2026-11-16 — Nomi mostrati, inglese esterno, avvio con Windows, cartella dati portatile, contenitore per i nuovi file (versione 0.3.0)
+
+### Cosa è stato fatto
+- **Rinomina solo del nome mostrato.** Questo **sostituisce** il comportamento registrato il 15/11 (approccio B), dove F2 e "Rinomina" cambiavano il nome del file.
+  - F2, "Rinomina" del programma e "Rinomina" del menu di Windows aprono la stessa finestra: il nome scelto si vede solo nel contenitore.
+  - Il nome è legato al file (`LayoutData.CustomNames`): segue il file fra contenitori e nelle rinomine fatte da Esplora file, sparisce se il file viene eliminato, fa parte delle istantanee e dell'impronta dei salvataggi automatici.
+  - Campo vuoto o la nuova voce **Ripristina nome originale** riportano al nome del file. "Ordina per nome" usa il nome mostrato.
+  - Con il contenuto congelato non si può cambiare.
+- **Inglese fuori dall'eseguibile.** Questo **modifica** la voce "Gestione delle lingue", dove entrambe le lingue erano incluse.
+  - `en.json` ora è `Lingue/en.json`, copiato accanto all'exe; `it.json` resta incluso come rete di sicurezza.
+  - Ordine di riserva per un testo: lingua scelta → inglese (se il file c'è) → italiano incluso → chiave. Senza `en.json` l'inglese sparisce dal menu Lingua.
+  - Aggiornato `Lingue/LEGGIMI.txt`.
+- **Avvio con Windows** (richiesta sospesa n. 4, ora fatta):
+  - voce `FenceAlternative` in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, senza diritti di amministratore;
+  - si attiva dal menu del programma (**Avvia con Windows**) e dalle Impostazioni; la fonte di verità è il registro;
+  - all'avvio, se la voce c'è ma punta a un altro percorso (exe spostato), viene aggiornata (`Autostart.RefreshPath`).
+- **Cartella dati portatile:**
+  - se accanto all'exe esiste la cartella `Dati`, i dati stanno lì; altrimenti in `%AppData%\FenceAlternative` (`AppPaths.DataDir` non è più fisso);
+  - cambio dalle Impostazioni ("Cartella dati nella cartella del programma"): salvataggio, prova di scrittura, spostamento di tutto il contenuto (anche fra dischi diversi), passaggio alla nuova cartella senza riavvio, ricaricamento delle lingue aggiunte;
+  - se la destinazione contiene già dati: Sì = vincono i dati attuali (quelli presenti vanno in `Backup aaaammgg-hhmmss`), No = vincono quelli presenti (gli attuali vanno in `Backup …` e il programma si riavvia senza salvare, con l'argomento `--riavvio` che attende la chiusura della copia precedente), Annulla;
+  - tornando ad `%AppData%` la cartella `Dati` viene tolta, o rinominata se non è vuota, perché la sua presenza indica la modalità portatile;
+  - cartella non scrivibile (es. Programmi): messaggio, nessuna modifica.
+- **Contenitore per i nuovi file** (richiesta sospesa n. 6, ora fatta):
+  - **Ricevi i nuovi file del desktop** nel menu del titolo e nelle Impostazioni; al massimo un contenitore (`FenceData.ReceivesNewFiles`);
+  - raccoglie i file e le cartelle che compaiono sul desktop mentre il programma è in esecuzione (evento `Created`, oppure un file temporaneo rinominato col nome definitivo), circa 2 secondi dopo, aspettando fino a 30 secondi che la dimensione smetta di cambiare;
+  - esclusi: nomi temporanei (`~…`, `.tmp`, `.crdownload`, `.part`…, `desktop.ini`), file nascosti o di sistema, rinomine, file appena eliminati e ricreati (salvataggio "sicuro"), file già in un contenitore;
+  - desktop comune solo se il permesso è concesso; contenitore congelato: i nuovi file restano sul desktop.
+- **Versione 0.3.0.** Nuovi testi: 129 chiavi in `it.json` ed `en.json`; tolta `item.renameFailed`.
+
+### Perché
+- Tutte le scelte sono quelle consigliate e approvate dall'utente ("procedi come consigliato").
+- **Nome mostrato** anziché rinomina del file: richiesta esplicita; stesso schema delle icone personalizzate. Scartata una voce separata "Rinomina il file…": per quello c'è Esplora file.
+- **`it.json` incluso:** senza cartella `Lingue` l'interfaccia resterebbe comunque leggibile.
+- **Registro `Run`:** semplice, visibile in Gestione attività. Scartati il collegamento in Esecuzione automatica (più fragile) e l'Utilità di pianificazione (più complessa; il programma ritenta già da solo se il desktop non è pronto).
+- **Cartella `Dati` come segnale della modalità:** la scelta non può stare in `stato.json`, che è dentro la cartella da trovare; funziona anche copiando la cartella del programma.
+- **Backup invece di sovrascrivere:** nessun dato va perso in caso di conflitto.
+- **Riavvio senza salvare** quando vincono i dati già presenti: all'uscita i file dei contenitori tornano visibili con lo stato in memoria, poi la nuova copia li nasconde secondo i dati letti.
+- **Solo i file nuovi durante l'esecuzione:** raccogliere anche quelli comparsi a programma chiuso catturerebbe file sistemati apposta sul desktop.
+
+### File coinvolti
+- **Nuovi:** `Util/Autostart.cs`, `Util/DataFolder.cs`, `Lingue/en.json` (spostato da `Localization/`).
+- **Modificati:** `Program.cs` (`--riavvio`, mutex con attesa), `Util/Log.cs` (`AppPaths` variabile), `Localization/L.cs` (riserva, `Reload`), `Model/Models.cs`, `Model/Storage.cs`, `Fences/Fence.cs`, `Fences/IFenceHost.cs`, `Fences/FenceWindow.cs`, `Fences/FenceManager.cs` (nomi, nuovi file, `SavingDisabled`), `UI/TrayApp.cs`, `UI/Dialogs.cs`, `Localization/it.json`, `FenceAlternative.csproj` (0.3.0), `Lingue/LEGGIMI.txt`, `README.md`, `README.en.md`.
+
+### Questioni aperte
+- **Da verificare sul PC reale:**
+  - spostamento della cartella dati nei due sensi e riavvio con dati già presenti;
+  - avvio con Windows (comparsa in Gestione attività, avvio dopo l'accesso);
+  - raccolta dei nuovi file con programmi diversi (Word/Excel, browser, copia da Esplora file, installatori sul desktop comune).
+- Un'altra copia del programma avviata da un percorso diverso (es. una cartella di prova) riscrive il percorso dell'avvio automatico.
+- Il contenitore che riceve i nuovi file non ha un segno distintivo nel titolo: si può aggiungere se serve.
+- `FileOps.Rename` non è più usato dall'interfaccia; resta nel codice.
+- Restano sospese le richieste n. 3 (riduzione alla barra del titolo) e n. 5 (ripristino di "Allinea alla griglia" alla chiusura). *(La n. 5 è stata poi annullata: vedi la voce più recente, in cima.)*
+
+---
+

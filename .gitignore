@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+
+# eseguibili compilati da build.cmd (e la cartella Dati della modalità portatile, con i dati personali)
+release/
+Dati/

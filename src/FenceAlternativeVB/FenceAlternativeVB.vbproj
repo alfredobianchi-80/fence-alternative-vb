@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>FenceAlternativeVB</AssemblyName>
+    <!-- gli spazi dei nomi nei file sono relativi a questo (es. "Namespace Util" = FenceAlternative.Util) -->
+    <RootNamespace>FenceAlternative</RootNamespace>
+    <StartupObject>FenceAlternative.Program</StartupObject>
+    <!-- niente "application framework" di VB: il programma parte da Program.Main, come la versione C# -->
+    <MyType>Empty</MyType>
+    <!-- controlli del compilatore il più vicini possibile a quelli di C# -->
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+    <OptionCompare>Binary</OptionCompare>
+    <!-- aritmetica intera senza controllo di overflow, come in C# (handle, tempi del mouse, conversioni Win32) -->
+    <RemoveIntegerChecks>true</RemoveIntegerChecks>
+    <!-- ogni file dichiara i suoi Imports, come la versione C# (ImplicitUsings disattivato) -->
+    <DisableImplicitNamespaceImports>true</DisableImplicitNamespaceImports>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>0.4.0</Version>
+    <!-- data e ora della compilazione, mostrate nella finestra Info (versione "0.4.0+aaaammgghhmm") -->
+    <SourceRevisionId>$([System.DateTime]::Now.ToString("yyyyMMddHHmm"))</SourceRevisionId>
+    <Product>Fence Alternative VB</Product>
+    <Description>Contenitori per raggruppare e posizionare le icone del desktop di Windows (versione VB.NET)</Description>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Import Remove="@(Import)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- lingua inclusa nel programma (italiano, sempre disponibile) -->
+    <EmbeddedResource Include="Localization\*.json" LogicalName="Lang.%(Filename)%(Extension)" />
+    <!-- icona del programma, letta anche per l'area di notifica e le finestre -->
+    <EmbeddedResource Include="app.ico" LogicalName="App.ico" />
+    <!-- cartella delle lingue (inglese e aggiuntive), copiata accanto all'exe -->
+    <None Include="..\..\Lingue\**" Link="Lingue\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

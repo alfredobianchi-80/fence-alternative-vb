@@ -1,0 +1,208 @@
+Imports System
+Imports System.Collections.Generic
+
+' Dati salvati su disco in JSON. Tutte le posizioni sono relative all'angolo del monitor indicato.
+
+Namespace Model
+
+    Public NotInheritable Class AppSettings
+        ''' <summary>Lingua dell'interfaccia: "" = quella di Windows (se disponibile), altrimenti un codice come "it" o "en".</summary>
+        Public Property Language As String = ""
+
+        ''' <summary>Doppio clic su un punto vuoto del desktop: nasconde/mostra icone e contenitori.</summary>
+        Public Property DoubleClickToHide As Boolean = True
+
+        ''' <summary>All'avvio rimette anche le icone fuori dai contenitori dove erano.</summary>
+        Public Property RestoreLooseIconsAtStartup As Boolean = True
+
+        ''' <summary>Contenitori bloccati: non si possono spostare né ridimensionare.</summary>
+        Public Property Locked As Boolean
+
+        Public Property DefaultColorArgb As Integer = &HFF2B3A55
+
+        ''' <summary>Colori predefiniti del testo del titolo e dei nomi delle icone per i nuovi contenitori.</summary>
+        Public Property DefaultTitleColorArgb As Integer = &HFFFFFFFF
+        Public Property DefaultLabelColorArgb As Integer = &HFFFFFFFF
+        Public Property DefaultOpacity As Double = 0.35
+
+        ''' <summary>
+        ''' Griglia su cui si allinea l'angolo in alto a sinistra dei contenitori, in pixel a 96 DPI
+        ''' (scalata con il DPI del monitor; 0 = disattivata, massimo 200). I punti partono dall'angolo del monitor.
+        ''' </summary>
+        Public Property GridSize As Integer = 20
+
+        ''' <summary>Anche larghezza e altezza dei contenitori a multipli della griglia.</summary>
+        Public Property GridSnapSize As Boolean
+
+        ''' <summary>Larghezza adattata alle icone per i nuovi contenitori.</summary>
+        Public Property DefaultFitWidth As Boolean
+
+        ''' <summary>Dimensione del testo dei nomi delle icone per i nuovi contenitori, in punti (7–16).</summary>
+        Public Property DefaultLabelFontSize As Double = 9.0
+
+        ''' <summary>Secondi senza modifiche dopo i quali viene creato un salvataggio automatico (5–3600).</summary>
+        Public Property AutoSnapshotDelaySeconds As Integer = 30
+
+        ''' <summary>Numero di salvataggi automatici da conservare (1–200); i più vecchi vengono cancellati.</summary>
+        Public Property AutoSnapshotKeep As Integer = 20
+
+        ''' <summary>Messaggio sulle impostazioni del desktop già mostrato.</summary>
+        Public Property FirstRunNoticeShown As Boolean
+
+        ''' <summary>
+        ''' All'avvio, se in Esplora file è attivo "Elementi nascosti":
+        ''' 0 = chiedi, 1 = disattivalo senza chiedere, 2 = non modificarlo.
+        ''' </summary>
+        Public Property ShowHiddenAtStartup As Integer
+
+        ''' <summary>Riattiva "Elementi nascosti" alla chiusura, se l'aveva disattivato il programma.</summary>
+        Public Property RestoreShowHiddenOnExit As Boolean = True
+
+        ''' <summary>Icona accanto all'orologio sempre visibile (riapplicata a ogni avvio).</summary>
+        Public Property TrayIconAlwaysVisible As Boolean
+
+        ''' <summary>Voce "Fence Alternative VB" nel menu del clic destro sul desktop.</summary>
+        Public Property DesktopMenuEnabled As Boolean = True
+
+        ''' <summary>Avviso sulla sincronizzazione del desktop con OneDrive già mostrato.</summary>
+        Public Property OneDriveNoticeShown As Boolean
+    End Class
+
+    Public NotInheritable Class RectData
+        Public Property X As Integer
+        Public Property Y As Integer
+        Public Property Width As Integer
+        Public Property Height As Integer
+    End Class
+
+    Public NotInheritable Class FenceData
+        Public Property Id As Guid = Guid.NewGuid()
+        Public Property Title As String = "Nuovo contenitore"
+        Public Property Monitor As String = ""
+        Public Property Bounds As RectData = New RectData()
+        Public Property ColorArgb As Integer
+        Public Property Opacity As Double = 0.35
+
+        ''' <summary>Colore del testo del titolo (0 = bianco, predefinito).</summary>
+        Public Property TitleColorArgb As Integer
+
+        ''' <summary>Colore dei nomi delle icone (0 = bianco, predefinito).</summary>
+        Public Property LabelColorArgb As Integer
+
+        ''' <summary>Resta visibile quando si usa "Nascondi icone e contenitori".</summary>
+        Public Property AlwaysVisible As Boolean
+
+        ''' <summary>
+        ''' Contenuto congelato: non si possono aggiungere, togliere, riordinare, rinominare o eliminare
+        ''' icone dal contenitore (posizione e dimensione restano modificabili).
+        ''' </summary>
+        Public Property Frozen As Boolean
+
+        ''' <summary>Posizione bloccata: il contenitore non si può trascinare.</summary>
+        Public Property LockPosition As Boolean
+
+        ''' <summary>Dimensione bloccata: il contenitore non si può ridimensionare dai bordi.</summary>
+        Public Property LockSize As Boolean
+
+        ''' <summary>
+        ''' Stato dei due blocchi prima del congelamento (null = da non ripristinare): allo scongelamento
+        ''' tornano com'erano, salvo che l'utente li abbia cambiati a mano nel frattempo.
+        ''' </summary>
+        Public Property LockPositionBeforeFreeze As Boolean?
+        Public Property LockSizeBeforeFreeze As Boolean?
+
+        ''' <summary>Riceve i nuovi file che compaiono sul desktop (al massimo un contenitore).</summary>
+        Public Property ReceivesNewFiles As Boolean
+
+        ''' <summary>Larghezza adattata alle icone: sempre un numero intero di colonne, nessuno spazio a destra dell'ultima.</summary>
+        Public Property FitWidth As Boolean
+
+        ''' <summary>Dimensione del testo dei nomi delle icone, in punti (7–16; i contenitori salvati prima valgono 9).</summary>
+        Public Property LabelFontSize As Double = 9.0
+
+        ''' <summary>File contenuti (percorso completo sul desktop dell'utente), nell'ordine in cui sono mostrati.</summary>
+        Public Property Items As List(Of String) = New List(Of String)()
+    End Class
+
+    Public NotInheritable Class IconPosition
+        Public Property Monitor As String = ""
+        Public Property X As Integer
+        Public Property Y As Integer
+    End Class
+
+    Public NotInheritable Class LayoutData
+        Public Property Fences As List(Of FenceData) = New List(Of FenceData)()
+
+        ''' <summary>Posizione di ogni icona (chiave: percorso completo).</summary>
+        Public Property Icons As Dictionary(Of String, IconPosition) = New Dictionary(Of String, IconPosition)(StringComparer.OrdinalIgnoreCase)
+
+        ''' <summary>
+        ''' Icone personalizzate mostrate nei contenitori (chiave: percorso completo del file; valore: nome
+        ''' del file immagine nella cartella Icone). Il file vero non viene modificato.
+        ''' </summary>
+        Public Property CustomIcons As Dictionary(Of String, String) = New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+        ''' <summary>
+        ''' Nomi mostrati nei contenitori al posto del nome del file (chiave: percorso completo).
+        ''' "Rinomina" cambia solo questo: il file vero mantiene il suo nome.
+        ''' </summary>
+        Public Property CustomNames As Dictionary(Of String, String) = New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+    End Class
+
+    Public NotInheritable Class AppState
+        Public Property Version As Integer = 1
+        Public Property Settings As AppSettings = New AppSettings()
+        Public Property Current As LayoutData = New LayoutData()
+
+        ''' <summary>
+        ''' File a cui il programma ha messo l'attributo "nascosto". Solo questi vengono resi di nuovo visibili:
+        ''' i file che l'utente aveva nascosto per conto suo non vengono mai toccati.
+        ''' </summary>
+        Public Property HiddenByApp As List(Of String) = New List(Of String)()
+
+        ''' <summary>
+        ''' "Elementi nascosti" è stato disattivato dal programma: va riattivato alla chiusura (se richiesto),
+        ''' anche dopo una chiusura improvvisa.
+        ''' </summary>
+        Public Property ShowHiddenDisabledByApp As Boolean
+    End Class
+
+    ''' <summary>Risposta alla domanda su "Elementi nascosti" all'avvio.</summary>
+    ''' <remarks>In C# era un record; VB non ha i record, quindi è una classe immutabile.</remarks>
+    Public NotInheritable Class ShowHiddenChoice
+        Public Sub New(disable As Boolean, restoreOnExit As Boolean, remember As Boolean)
+            Me.Disable = disable
+            Me.RestoreOnExit = restoreOnExit
+            Me.Remember = remember
+        End Sub
+
+        Public ReadOnly Property Disable As Boolean
+        Public ReadOnly Property RestoreOnExit As Boolean
+        Public ReadOnly Property Remember As Boolean
+    End Class
+
+    Public NotInheritable Class Snapshot
+        Public Property Version As Integer = 1
+        Public Property Name As String = ""
+        Public Property Created As DateTime = DateTime.Now
+        Public Property Monitors As String = ""
+        Public Property Layout As LayoutData = New LayoutData()
+
+        ''' <summary>Salvataggio automatico (sta nella cartella Istantanee\Automatiche; non salvato nel file).</summary>
+        <System.Text.Json.Serialization.JsonIgnore>
+        Public Property IsAutomatic As Boolean
+
+        ''' <summary>File da cui è stata letta (non salvato).</summary>
+        <System.Text.Json.Serialization.JsonIgnore>
+        Public Property FilePath As String
+
+        ''' <summary>Immagine del desktop salvata con l'istantanea: stesso nome del file, estensione .jpg (non salvato).</summary>
+        <System.Text.Json.Serialization.JsonIgnore>
+        Public ReadOnly Property ImagePath As String
+            Get
+                Return If(FilePath Is Nothing, Nothing, System.IO.Path.ChangeExtension(FilePath, ".jpg"))
+            End Get
+        End Property
+    End Class
+
+End Namespace

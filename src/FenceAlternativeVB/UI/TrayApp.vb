@@ -62,6 +62,8 @@ Namespace UI
             AddHandler _manager.ItemRenameRequested, AddressOf RenameItem
             AddHandler _manager.ProgramEditRequested, Sub(f, id) ShowLinkItemForm(f, id)
             AddHandler _manager.SearchRequested, AddressOf ShowSearch
+            AddHandler _manager.FenceDrawing, AddressOf OnFenceDrawing
+            AddHandler _manager.FenceDrawn, AddressOf OnFenceDrawn
             AddHandler _manager.CustomIconRequested, AddressOf ChangeCustomIcon
             AddHandler _manager.PublicAccessRequested, Sub(f, items, index)
                                                            If GrantPublicAccess(askFirst:=True) Then _manager.AddItems(f, items, index)
@@ -280,6 +282,15 @@ Namespace UI
             AddHandler m.fmNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
             AddHandler m.fmNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
             AddHandler m.fmNewFolderFence.Click, Sub(s, e) NewFence(FenceKind.Folder)
+            ' menu del rettangolo disegnato col tasto destro
+            AddHandler m.dmDesktop.Click, Sub(s, e) CreateDrawnFence(FenceKind.Desktop)
+            AddHandler m.dmLinks.Click, Sub(s, e) CreateDrawnFence(FenceKind.Links)
+            AddHandler m.dmFolder.Click, Sub(s, e) CreateDrawnFence(FenceKind.Folder)
+            AddHandler m.DrawMenu.Closed, Sub(s, e)
+                                              ' chiuso senza scegliere un tipo (Annulla, Esc, clic altrove): niente contenitore
+                                              If e.CloseReason <> ToolStripDropDownCloseReason.ItemClicked Then EndDraw()
+                                          End Sub
+            AddHandler m.dmCancel.Click, Sub(s, e) EndDraw()
             AddHandler m.fmSortByNameDesc.Click, Sub(s, e)
                                                      If _menuFence IsNot Nothing Then _manager.SortFenceByNameDescending(_menuFence)
                                                  End Sub
@@ -326,6 +337,48 @@ Namespace UI
             Dim name = InputDialog.Ask(L.T("item.renameTitle"), L.F("item.renamePrompt", _manager.OriginalName(path)), current, allowEmpty:=True)
             If name Is Nothing OrElse String.Equals(name, current) Then Return
             _manager.SetCustomName(f, path, name)
+        End Sub
+
+        ' ---------------------------------------------------------------- Contenitore disegnato col tasto destro
+
+        Private _drawOverlay As DrawRectangleOverlay
+        Private _drawnRect As Rectangle?
+
+        ''' <summary>Rettangolo in corso: lo mostra; null = finito o annullato (con Esc).</summary>
+        Private Sub OnFenceDrawing(r As Rectangle?)
+            If r.HasValue Then
+                If _drawOverlay Is Nothing OrElse _drawOverlay.IsDisposed Then _drawOverlay = New DrawRectangleOverlay(Color.FromArgb(_manager.Settings.DefaultColorArgb))
+                _drawOverlay.ShowAt(r.Value)
+            ElseIf Not _drawnRect.HasValue Then
+                _drawOverlay?.Hide()
+            End If
+        End Sub
+
+        ''' <summary>Rettangolo completato: resta visibile mentre il menu chiede il tipo del contenitore.</summary>
+        Private Sub OnFenceDrawn(r As Rectangle)
+            _drawnRect = r
+            OnFenceDrawing(r)
+            SetForegroundWindow(_messages.Handle) ' altrimenti il menu non si chiude cliccando altrove
+            _menus.DrawMenu.Show(Cursor.Position)
+        End Sub
+
+        Private Sub EndDraw()
+            _drawnRect = Nothing
+            _drawOverlay?.Hide()
+        End Sub
+
+        Private Sub CreateDrawnFence(kind As FenceKind)
+            Dim r = _drawnRect
+            EndDraw()
+            If Not r.HasValue Then Return
+            Dim folder As String = Nothing
+            If kind = FenceKind.Folder Then
+                folder = AskFolder()
+                If folder Is Nothing Then Return
+            End If
+            If _manager.CreateFence(r.Value.Location, kind, folder, r.Value.Size) Is Nothing Then
+                MessageBox.Show(L.T("desktop.notResponding"), Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            End If
         End Sub
 
         ''' <summary>Ricerca in un contenitore Cartella: il contenuto si filtra mentre si scrive.</summary>
@@ -558,6 +611,7 @@ Namespace UI
                 s.AutoSnapshotKeep = form.AutoSnapshotKeep
                 _manager.ApplyAutoSnapshotSettings()
                 _manager.SetDoubleClickToHide(form.DoubleClickToHide)
+                _manager.SetDrawToCreateFence(form.DrawToCreateFence)
                 _manager.SetGrid(form.GridSize, form.GridSnapSize)
                 If form.NewFilesFence IsNot _manager.NewFilesFence Then _manager.SetNewFilesFence(form.NewFilesFence)
                 If form.StartWithWindows <> Autostart.IsEnabled Then SetAutostart(form.StartWithWindows)

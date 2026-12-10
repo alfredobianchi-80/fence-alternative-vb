@@ -26,6 +26,7 @@ Namespace UI
             Icon = AppIcon.Get(SystemInformation.SmallIconSize)
 
             doubleClickCheckBox.Checked = s.DoubleClickToHide
+            drawFenceCheckBox.Checked = s.DrawToCreateFence
             restoreLooseCheckBox.Checked = s.RestoreLooseIconsAtStartup
             _chosen = Color.FromArgb(s.DefaultColorArgb)
             defaultColorButton.BackColor = _chosen
@@ -102,6 +103,7 @@ Namespace UI
             portableCheckBox.Text = L.T("settings.portableData")
             newFilesLabel.Text = L.T("settings.newFilesFence")
             doubleClickCheckBox.Text = L.T("settings.doubleClick")
+            drawFenceCheckBox.Text = L.T("settings.drawFence")
             restoreLooseCheckBox.Text = L.T("settings.restoreLoose")
             defaultColorLabel.Text = L.T("fenceSettings.colorBackground")
             titleColorLabel.Text = L.T("fenceSettings.colorTitle")
@@ -155,6 +157,12 @@ Namespace UI
             Dim pct As Integer
             If Integer.TryParse(DirectCast(sender, Button).Text, pct) Then opacityUpDown.Value = Math.Clamp(pct, 5, 100)
         End Sub
+
+        Public ReadOnly Property DrawToCreateFence As Boolean
+            Get
+                Return drawFenceCheckBox.Checked
+            End Get
+        End Property
 
         Public ReadOnly Property DoubleClickToHide As Boolean
             Get

@@ -189,6 +189,12 @@ Namespace Fences
         Public Event FreePositioningChanged As Action
         Public Event FenceMenuRequested As Action(Of Fence, Point)
 
+        ''' <summary>Rettangolo di un nuovo contenitore in corso di disegno col tasto destro (null = finito o annullato).</summary>
+        Public Event FenceDrawing As Action(Of Rectangle?)
+
+        ''' <summary>Rettangolo disegnato col tasto destro: chi lo riceve chiede il tipo e crea il contenitore.</summary>
+        Public Event FenceDrawn As Action(Of Rectangle)
+
         ''' <summary>"Modifica collegamento…" su un programma di un contenitore di collegamenti.</summary>
         Public Event ProgramEditRequested As Action(Of Fence, String)
 
@@ -285,6 +291,8 @@ Namespace Fences
                                               Next
                                           End Sub
             AddHandler _hook.DoubleClick, AddressOf OnDoubleClick
+            AddHandler _hook.DrawProgress, Sub(r) RaiseEvent FenceDrawing(r)
+            AddHandler _hook.DrawCompleted, Sub(r) RaiseEvent FenceDrawn(r)
         End Sub
 
         ' =====================================================================
@@ -310,7 +318,9 @@ Namespace Fences
             CleanupCustomIcons()
             CleanupLinkCopies()
             _screenSignature = ScreenSignature()
-            _hook.Enabled = Settings.DoubleClickToHide
+            _hook.CanStartDraw = AddressOf CanStartDraw
+            _hook.DoubleClickEnabled = Settings.DoubleClickToHide
+            _hook.DrawEnabled = Settings.DrawToCreateFence
 
             If DesktopFolders.IsDesktopOnOneDrive() AndAlso Not Settings.OneDriveNoticeShown Then
                 Settings.OneDriveNoticeShown = True
@@ -1999,12 +2009,14 @@ Namespace Fences
         ''' <param name="at">Punto dello schermo (angolo in alto a sinistra) o null per il centro del monitor principale.</param>
         ''' <param name="kind">Tipo del nuovo contenitore (icone del desktop o collegamenti).</param>
         ''' <param name="folderPath">Contenitori Cartella: cartella da mostrare.</param>
-        Public Function CreateFence(Optional at As Point? = Nothing, Optional kind As FenceKind = FenceKind.Desktop, Optional folderPath As String = Nothing) As Fence
+        ''' <param name="size">Dimensione (pixel dello schermo), per un contenitore disegnato col mouse; null = quella predefinita.</param>
+        Public Function CreateFence(Optional at As Point? = Nothing, Optional kind As FenceKind = FenceKind.Desktop, Optional folderPath As String = Nothing,
+                                    Optional size As Size? = Nothing) As Fence
             If Not IsConnected Then Return Nothing
             Dim scr = If(at.HasValue, Screen.FromPoint(at.Value), If(Screen.PrimaryScreen, Screen.AllScreens(0)))
             Dim wa = scr.WorkingArea
             Dim dpi As Integer = If(at.HasValue, DpiAt(at.Value.X, at.Value.Y), DpiAt(wa.Left + wa.Width \ 2, wa.Top + wa.Height \ 2))
-            Dim w As Integer = 340 * dpi \ 96, h As Integer = 240 * dpi \ 96
+            Dim w As Integer = If(size.HasValue, size.Value.Width, 340 * dpi \ 96), h As Integer = If(size.HasValue, size.Value.Height, 240 * dpi \ 96)
             Dim offset As Integer = (_fences.Count Mod 8) * 32
             Dim abs = MonitorHelper.ClampTo(If(at.HasValue,
                 New Rectangle(at.Value.X, at.Value.Y, w, h),
@@ -2169,9 +2181,21 @@ Namespace Fences
 
         Public Sub SetDoubleClickToHide(enabled As Boolean)
             Settings.DoubleClickToHide = enabled
-            _hook.Enabled = enabled
+            _hook.DoubleClickEnabled = enabled
             ScheduleSave()
         End Sub
+
+        ''' <summary>Crea un contenitore disegnando un rettangolo col tasto destro sul desktop (attiva o no).</summary>
+        Public Sub SetDrawToCreateFence(enabled As Boolean)
+            Settings.DrawToCreateFence = enabled
+            _hook.DrawEnabled = enabled
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>Il tasto destro premuto qui può iniziare il rettangolo di un nuovo contenitore: punto vuoto del desktop, programma pronto.</summary>
+        Private Function CanStartDraw(p As Point) As Boolean
+            Return _ready AndAlso Not _interacting AndAlso _drag Is Nothing AndAlso _shell.IsConnected AndAlso IsEmptyDesktopPoint(p)
+        End Function
 
         Public Sub ToggleHidden()
             SetHidden(Not _hidden)

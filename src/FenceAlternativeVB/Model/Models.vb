@@ -12,6 +12,9 @@ Namespace Model
         ''' <summary>Doppio clic su un punto vuoto del desktop: nasconde/mostra icone e contenitori.</summary>
         Public Property DoubleClickToHide As Boolean = True
 
+        ''' <summary>Tasto destro premuto e trascinato su un punto vuoto del desktop: disegna un nuovo contenitore.</summary>
+        Public Property DrawToCreateFence As Boolean = True
+
         ''' <summary>All'avvio rimette anche le icone fuori dai contenitori dove erano.</summary>
         Public Property RestoreLooseIconsAtStartup As Boolean = True
 

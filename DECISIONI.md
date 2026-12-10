@@ -19,6 +19,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro sono copiati nella cartella dati `Collegamenti` (copie inutilizzate cancellate all'avvio, tenendo conto delle istantanee). Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `stato.json` → `Programs`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; i programmi si cambiano con **Modifica collegamento…**. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data o tipo; ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti, Cartella…), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
+- **Nuovo contenitore disegnato:** tasto destro premuto e trascinato su un punto vuoto del desktop → rettangolo, poi menu del tipo; il clic destro senza trascinamento viene rimandato a Windows (menu del desktop invariato). Si spegne nelle Impostazioni (Generale).
 - **Contenitori sempre dentro lo schermo:** mai fuori dall'area di lavoro del monitor (senza la barra delle applicazioni), anche mentre si trascinano o ridimensionano; trascinandoli si passa al monitor sotto il mouse.
 - **Per singola icona in un contenitore:** icona personalizzata e nome mostrato ("Rinomina" non rinomina il file), solo visualizzati, legati al file e salvati nelle istantanee.
 - **Finestre e menu:** modificabili con l'editor grafico di Visual Studio (un file `.vb` + `.Designer.vb` per finestra; Impostazioni generali in 4 schede: Generale, Contenitori, Istantanee, Avanzate; i due menu dell'icona in `TrayMenus`, finestra mai mostrata). Nell'editor i testi sono di prova: quelli veri li mette `ApplyTexts()` dai file di lingua.
@@ -48,13 +49,38 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
    - posizione di contenitori e icone sullo schermo principale della sessione RDP;
    - gestione dei contenitori che di solito stanno sul secondo schermo, assente in RDP.
 5. **Carattere:** tipo e dimensione del carattere, per singolo contenitore, sia per il titolo sia per i nomi delle icone. **→ Realizzata nella 0.7.0 (11/12), con anche grassetto, corsivo, sottolineato.**
-6. **Nuovo contenitore disegnato col mouse:** creare un contenitore disegnando un rettangolo sul desktop tenendo premuto il tasto destro.
+6. **Nuovo contenitore disegnato col mouse:** creare un contenitore disegnando un rettangolo sul desktop tenendo premuto il tasto destro. **→ Realizzata l'11/12 (versione 0.7.0).**
 7. **Funzione "Privacy":**
    - una modalità che maschera icona e nome dei collegamenti e ne impedisce l'apertura;
    - per uscirne serve una password prestabilita oppure l'autenticazione di Windows (richiesta e verifica della password dell'utente). Il modo di uscita si sceglie nelle Impostazioni del programma;
    - da valutare: modi di uscita diversi per ciascun contenitore;
    - un'icona sulla barra del titolo del contenitore quando la modalità è attiva;
    - per ogni contenitore, l'impostazione "Includi in Gestione Privacy".
+
+---
+
+## 2026-12-11 — Nuovo contenitore disegnato col tasto destro sul desktop
+
+### Cosa è stato fatto
+- Tenendo premuto il tasto destro su un punto vuoto del desktop e trascinando si disegna un rettangolo (semitrasparente, nel colore predefinito dei contenitori; Esc annulla). Al rilascio un piccolo menu chiede il tipo (**Nuovo contenitore di icone del desktop / di collegamenti / di una cartella…**, **Annulla**) e il contenitore nasce in quel rettangolo (con i vincoli di sempre: dentro lo schermo, griglia, dimensione minima).
+- Un clic destro senza trascinamento (sotto la soglia di trascinamento di Windows) apre il menu del desktop come sempre: la pressione del tasto destro sui punti vuoti viene trattenuta dall'intercettazione del mouse e, se il mouse non si è mosso, il clic viene rimandato a Windows con `SendInput` (gli eventi rimandati sono riconosciuti dal flag `LLMHF_INJECTED` e passano).
+- `Desktop/DoubleClickHook.vb` gestisce ora entrambi i gesti (`DoubleClickEnabled`, `DrawEnabled`; l'intercettazione è attiva se serve almeno uno dei due); nuovo `Desktop/DrawRectangleOverlay.vb`; `SendInput`/`GetAsyncKeyState` in `Native/Win32.vb`; `CreateFence` accetta la dimensione; menu `DrawMenu` in `TrayMenus`.
+- Impostazioni, scheda Generale: casella **Crea un contenitore disegnando un rettangolo col tasto destro sul desktop** (`AppSettings.DrawToCreateFence`, attiva).
+- Versione invariata (0.7.0), come chiesto.
+
+### Perché
+- Richiesta in attesa n. 6, ripresa dall'utente l'11/12. Scelte: menu del tipo al rilascio, funzione attiva con casella per spegnerla, rettangolo troppo piccolo ingrandito alla dimensione minima, versione 0.7.0.
+- Clic trattenuto e rimandato: Esplora file apre il menu al rilascio del tasto destro e con il tasto premuto disegna un suo rettangolo di selezione; lasciargli la pressione e togliergli solo il rilascio lo lascerebbe in uno stato incoerente.
+
+### File coinvolti
+- `Desktop/DoubleClickHook.vb`, `Desktop/DrawRectangleOverlay.vb` (nuovo), `Native/Win32.vb`
+- `Model/Models.vb`, `Fences/FenceManager.vb`
+- `UI/TrayMenus.Designer.vb`, `UI/TrayMenus.vb`, `UI/TrayApp.vb`, `UI/SettingsForm.vb`, `UI/SettingsForm.Designer.vb`
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- Da provare su Windows: clic destro normale sul desktop (menu, anche con Maiusc), trascinamento su più monitor e con DPI diversi, Esc durante il disegno.
+- Se il clic destro rimandato desse problemi con qualche programma, si spegne la funzione nelle Impostazioni.
 
 ---
 

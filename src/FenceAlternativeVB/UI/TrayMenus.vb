@@ -57,6 +57,12 @@ Namespace UI
             fmNewLinksFence.Text = L.T("menu.newLinksFence")
             fmNewFolderFence.Text = L.T("menu.newFolderFence")
             fmDelete.Text = L.T("fence.delete")
+
+            ' menu del rettangolo disegnato col tasto destro
+            dmDesktop.Text = L.T("draw.desktop")
+            dmLinks.Text = L.T("draw.links")
+            dmFolder.Text = L.T("draw.folder")
+            dmCancel.Text = L.T("common.cancel")
         End Sub
 
     End Class

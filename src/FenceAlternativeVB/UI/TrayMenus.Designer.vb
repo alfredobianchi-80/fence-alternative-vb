@@ -48,6 +48,12 @@ Namespace UI
             Me.sepMain3 = New System.Windows.Forms.ToolStripSeparator()
             Me.miExit = New System.Windows.Forms.ToolStripMenuItem()
             Me.FenceMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
+            Me.DrawMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
+            Me.dmDesktop = New System.Windows.Forms.ToolStripMenuItem()
+            Me.dmLinks = New System.Windows.Forms.ToolStripMenuItem()
+            Me.dmFolder = New System.Windows.Forms.ToolStripMenuItem()
+            Me.sepDraw1 = New System.Windows.Forms.ToolStripSeparator()
+            Me.dmCancel = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmConfigure = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSort = New System.Windows.Forms.ToolStripMenuItem()
             Me.sepFence1 = New System.Windows.Forms.ToolStripSeparator()
@@ -70,6 +76,7 @@ Namespace UI
             Me.fmSortByNameDesc = New System.Windows.Forms.ToolStripMenuItem()
             Me.TrayMenu.SuspendLayout()
             Me.FenceMenu.SuspendLayout()
+            Me.DrawMenu.SuspendLayout()
             Me.SuspendLayout()
             '
             'TrayMenu
@@ -195,6 +202,41 @@ Namespace UI
             Me.miExit.Name = "miExit"
             Me.miExit.Size = New System.Drawing.Size(299, 22)
             Me.miExit.Text = "Esci"
+            '
+            'DrawMenu
+            '
+            Me.DrawMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.dmDesktop, Me.dmLinks, Me.dmFolder, Me.sepDraw1, Me.dmCancel})
+            Me.DrawMenu.Name = "DrawMenu"
+            Me.DrawMenu.Size = New System.Drawing.Size(221, 98)
+            '
+            'dmDesktop
+            '
+            Me.dmDesktop.Name = "dmDesktop"
+            Me.dmDesktop.Size = New System.Drawing.Size(220, 22)
+            Me.dmDesktop.Text = "Nuovo contenitore di icone del desktop"
+            '
+            'dmLinks
+            '
+            Me.dmLinks.Name = "dmLinks"
+            Me.dmLinks.Size = New System.Drawing.Size(220, 22)
+            Me.dmLinks.Text = "Nuovo contenitore di collegamenti"
+            '
+            'dmFolder
+            '
+            Me.dmFolder.Name = "dmFolder"
+            Me.dmFolder.Size = New System.Drawing.Size(220, 22)
+            Me.dmFolder.Text = "Nuovo contenitore di una cartella…"
+            '
+            'sepDraw1
+            '
+            Me.sepDraw1.Name = "sepDraw1"
+            Me.sepDraw1.Size = New System.Drawing.Size(217, 6)
+            '
+            'dmCancel
+            '
+            Me.dmCancel.Name = "dmCancel"
+            Me.dmCancel.Size = New System.Drawing.Size(220, 22)
+            Me.dmCancel.Text = "Annulla"
             '
             'FenceMenu
             '
@@ -331,12 +373,19 @@ Namespace UI
             Me.Text = "Menu dell'icona vicino all'orologio (finestra mai mostrata)"
             Me.TrayMenu.ResumeLayout(False)
             Me.FenceMenu.ResumeLayout(False)
+            Me.DrawMenu.ResumeLayout(False)
             Me.ResumeLayout(False)
 
         End Sub
 
         Friend WithEvents TrayMenu As System.Windows.Forms.ContextMenuStrip
         Friend WithEvents FenceMenu As System.Windows.Forms.ContextMenuStrip
+        Friend WithEvents DrawMenu As System.Windows.Forms.ContextMenuStrip
+        Friend WithEvents dmDesktop As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents dmLinks As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents dmFolder As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents sepDraw1 As System.Windows.Forms.ToolStripSeparator
+        Friend WithEvents dmCancel As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miNewFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miNewDesktopFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miNewLinksFence As System.Windows.Forms.ToolStripMenuItem

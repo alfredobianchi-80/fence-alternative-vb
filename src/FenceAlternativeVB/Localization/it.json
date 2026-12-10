@@ -249,5 +249,9 @@
   "search.close": "Chiudi",
   "search.clear": "Cancella ricerca",
   "search.found": "({0} trovati)",
-  "search.none": "Nessun nome contiene \"{0}\""
+  "search.none": "Nessun nome contiene \"{0}\"",
+  "settings.drawFence": "Crea un contenitore disegnando un rettangolo col tasto destro sul desktop",
+  "draw.desktop": "Nuovo contenitore di icone del desktop",
+  "draw.links": "Nuovo contenitore di collegamenti",
+  "draw.folder": "Nuovo contenitore di una cartella…"
 }

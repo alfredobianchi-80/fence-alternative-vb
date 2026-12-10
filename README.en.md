@@ -22,7 +22,7 @@ Run `release\FenceAlternativeVB.exe`. An icon appears next to the clock. On firs
 
 | Action | How |
 |---|---|
-| New fence | Tray icon menu → **New fence** → **Desktop icons**, **Links** or **Folder…** (see below), or right-click a fence title |
+| New fence | Tray icon menu → **New fence** → **Desktop icons**, **Links** or **Folder…** (see below), or right-click a fence title, or draw a rectangle on the desktop holding the right mouse button (choose the kind on release; Esc cancels; can be turned off in **Settings**) |
 | Put files in a fence | Drag them onto it, from the desktop or a folder (same drive: moved to the desktop; other drive: copied; Ctrl = copy, Shift = move) |
 | Move between fences or reorder | Drag them to the desired spot |
 | Take them out | Drag them onto the desktop, or right-click → **Remove from fence** |

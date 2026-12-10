@@ -58,6 +58,39 @@ Namespace Native
             Public rgbReserved As Byte()
         End Structure
 
+        ''' <summary>MSLLHOOKSTRUCT.flags: evento generato da un programma (SendInput), non dal mouse.</summary>
+        Public Const LLMHF_INJECTED As UInteger = &H1UI
+
+        ' ---- SendInput (solo mouse) ----
+        <StructLayout(LayoutKind.Sequential)>
+        Public Structure MOUSEINPUT
+            Public dx As Integer
+            Public dy As Integer
+            Public mouseData As UInteger
+            Public dwFlags As UInteger
+            Public time As UInteger
+            Public dwExtraInfo As IntPtr
+        End Structure
+
+        ''' <summary>INPUT con il solo ramo del mouse (stessa dimensione e allineamento della struttura di Windows).</summary>
+        <StructLayout(LayoutKind.Sequential)>
+        Public Structure MOUSEINPUTRECORD
+            Public type As UInteger
+            Public mi As MOUSEINPUT
+        End Structure
+
+        Public Const INPUT_MOUSE As UInteger = 0UI
+        Public Const MOUSEEVENTF_RIGHTDOWN As UInteger = &H8UI
+        Public Const MOUSEEVENTF_RIGHTUP As UInteger = &H10UI
+
+        <DllImport("user32.dll", SetLastError:=True)>
+        Public Shared Function SendInput(nInputs As UInteger, <MarshalAs(UnmanagedType.LPArray)> inputs As MOUSEINPUTRECORD(), cbSize As Integer) As UInteger
+        End Function
+
+        <DllImport("user32.dll")>
+        Public Shared Function GetAsyncKeyState(vKey As Integer) As Short
+        End Function
+
         <StructLayout(LayoutKind.Sequential)>
         Public Structure MSLLHOOKSTRUCT
             Public pt As WinPoint

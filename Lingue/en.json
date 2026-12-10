@@ -249,5 +249,9 @@
   "search.close": "Close",
   "search.clear": "Clear search",
   "search.found": "({0} found)",
-  "search.none": "No name contains \"{0}\""
+  "search.none": "No name contains \"{0}\"",
+  "settings.drawFence": "Create a fence by drawing a rectangle with the right mouse button on the desktop",
+  "draw.desktop": "New desktop icons fence",
+  "draw.links": "New links fence",
+  "draw.folder": "New folder fence…"
 }

@@ -25,7 +25,7 @@ e "Allinea alla griglia" del desktop, necessari per posizionare le icone.
 
 | Azione | Come |
 |---|---|
-| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore** → **Icone del desktop**, **Collegamenti** oppure **Cartella…** (vedi sotto), oppure clic destro sul titolo di un contenitore |
+| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore** → **Icone del desktop**, **Collegamenti** oppure **Cartella…** (vedi sotto), oppure clic destro sul titolo di un contenitore, oppure disegnando un rettangolo sul desktop col tasto destro premuto (al rilascio si sceglie il tipo; Esc annulla; si disattiva in **Impostazioni**) |
 | Mettere file in un contenitore | Trascinarli sopra, dal desktop o da una cartella (dallo stesso disco vengono spostati sul desktop, da un altro disco copiati; Ctrl = copia, Maiusc = sposta) |
 | Spostarli fra contenitori o riordinarli | Trascinarli nel punto voluto |
 | Toglierli da un contenitore | Trascinarli sul desktop, oppure clic destro → **Togli dal contenitore** |

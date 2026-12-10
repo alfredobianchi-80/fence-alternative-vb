@@ -34,6 +34,7 @@ Namespace UI
             Me.trayVisibleCheckBox = New System.Windows.Forms.CheckBox()
             Me.desktopMenuCheckBox = New System.Windows.Forms.CheckBox()
             Me.doubleClickCheckBox = New System.Windows.Forms.CheckBox()
+            Me.drawFenceCheckBox = New System.Windows.Forms.CheckBox()
             Me.restoreLooseCheckBox = New System.Windows.Forms.CheckBox()
             Me.tabFences = New System.Windows.Forms.TabPage()
             Me.fencesPanel = New System.Windows.Forms.TableLayoutPanel()
@@ -152,11 +153,13 @@ Namespace UI
             Me.generalPanel.Controls.Add(Me.trayVisibleCheckBox, 0, 2)
             Me.generalPanel.Controls.Add(Me.desktopMenuCheckBox, 0, 3)
             Me.generalPanel.Controls.Add(Me.doubleClickCheckBox, 0, 4)
-            Me.generalPanel.Controls.Add(Me.restoreLooseCheckBox, 0, 5)
+            Me.generalPanel.Controls.Add(Me.drawFenceCheckBox, 0, 5)
+            Me.generalPanel.Controls.Add(Me.restoreLooseCheckBox, 0, 6)
             Me.generalPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.generalPanel.Location = New System.Drawing.Point(10, 10)
             Me.generalPanel.Name = "generalPanel"
-            Me.generalPanel.RowCount = 6
+            Me.generalPanel.RowCount = 7
+            Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.generalPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -234,13 +237,23 @@ Namespace UI
             Me.doubleClickCheckBox.Text = "Doppio clic su un punto vuoto del desktop: nascondi/mostra icone e contenitori"
             Me.doubleClickCheckBox.UseVisualStyleBackColor = True
             '
+            'drawFenceCheckBox
+            '
+            Me.drawFenceCheckBox.AutoSize = True
+            Me.drawFenceCheckBox.Location = New System.Drawing.Point(3, 153)
+            Me.drawFenceCheckBox.Name = "drawFenceCheckBox"
+            Me.drawFenceCheckBox.Size = New System.Drawing.Size(400, 19)
+            Me.drawFenceCheckBox.TabIndex = 5
+            Me.drawFenceCheckBox.Text = "Crea un contenitore disegnando un rettangolo col tasto destro sul desktop"
+            Me.drawFenceCheckBox.UseVisualStyleBackColor = True
+            '
             'restoreLooseCheckBox
             '
             Me.restoreLooseCheckBox.AutoSize = True
-            Me.restoreLooseCheckBox.Location = New System.Drawing.Point(3, 153)
+            Me.restoreLooseCheckBox.Location = New System.Drawing.Point(3, 183)
             Me.restoreLooseCheckBox.Name = "restoreLooseCheckBox"
             Me.restoreLooseCheckBox.Size = New System.Drawing.Size(400, 19)
-            Me.restoreLooseCheckBox.TabIndex = 5
+            Me.restoreLooseCheckBox.TabIndex = 6
             Me.restoreLooseCheckBox.Text = "All'avvio rimetti al loro posto anche le icone fuori dai contenitori"
             Me.restoreLooseCheckBox.UseVisualStyleBackColor = True
             '
@@ -912,6 +925,7 @@ Namespace UI
         Friend WithEvents trayVisibleCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents desktopMenuCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents doubleClickCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents drawFenceCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents restoreLooseCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents tabFences As System.Windows.Forms.TabPage
         Friend WithEvents fencesPanel As System.Windows.Forms.TableLayoutPanel

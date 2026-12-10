@@ -45,6 +45,12 @@ Run `release\FenceAlternativeVB.exe`. An icon appears next to the clock. On firs
 
 Loose desktop icons that end up under a fence are moved to a free spot.
 
+### Fonts
+
+In **Configure fence** (and, for new fences, in **Settings → Fences**) the **Title font** and **Icon name font** buttons open
+the Windows "Font" dialog: family, size (title 7–20 pt, names 7–16), bold, italic, underline, strikeout. The title bar grows
+with the font.
+
 ### Links fences
 
 Since version 0.5 there are two kinds of fence, chosen when creating it (**New fence** → **Desktop icons** or **Links**;
@@ -92,8 +98,13 @@ title. It is **view-only**:
 - hidden and system files are not shown; folders come before files; at most a set number of items is shown
   (500 unless you change it; the title shows "(500 of N)" when there are more).
 
-**Configure fence** lets you change the folder, the sort order (by name, by creation date, by type, also from the **Sort**
-menu), an optional name filter (e.g. `*.pdf; *.docx`) and the number of items shown (10 to 2000; the value for new
+**Search:** the magnifier on the right of the title (or a key pressed with the fence selected) opens the **Search** window:
+while you type, the fence shows only names containing the text, searching the whole folder; the title shows how many were
+found and the magnifier stays filled while the search is active. **Close** keeps the search, **Clear search** removes it,
+**Cancel** goes back to the previous one. The search is not saved when the program closes.
+
+**Configure fence** lets you change the folder, the sort order (by name, by name descending, by creation date, by type,
+also from the **Sort** menu), an optional name filter (e.g. `*.pdf; *.docx`) and the number of items shown (10 to 2000; the value for new
 folder fences is set in **Settings → Fences**). If the folder cannot be reached the fence says so and retries
 on its own. The desktop cannot be used as the folder.
 

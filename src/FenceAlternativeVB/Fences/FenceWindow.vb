@@ -154,6 +154,12 @@ Namespace Fences
             If IsAlive Then ShowWindow(Handle, If(visible, SW_SHOWNA, SW_HIDE))
         End Sub
 
+        ''' <summary>Zona della lente, a destra nella barra del titolo dei contenitori Cartella (coordinate della finestra).</summary>
+        Private Function LensRect() As Rectangle
+            Dim w As Integer = ScreenBounds().Width
+            Return New Rectangle(w - S(30), 0, S(24), _fence.HeaderHeight)
+        End Function
+
         Private Function ScreenBounds() As Rectangle
             Dim r As RECT
             GetWindowRect(Handle, r)
@@ -388,7 +394,7 @@ Namespace Fences
                 Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center, .Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
                     Using titleBrush As New SolidBrush(_fence.TitleColor)
                         ' margine simmetrico: il titolo resta centrato e non copre puntina, lucchetto e vassoio
-                        Dim glyphs As Integer = If(_fence.AlwaysVisible, 1, 0) + If(_fence.Frozen, 1, 0) + If(_fence.ReceivesNewFiles, 1, 0) + If(_fence.IsDesktop, 0, 1)
+                        Dim glyphs As Integer = If(_fence.AlwaysVisible, 1, 0) + If(_fence.Frozen, 1, 0) + If(_fence.ReceivesNewFiles, 1, 0) + If(_fence.IsDesktop, 0, 1) + If(_fence.IsFolder, 1, 0)
                         Dim inset As Single = If(glyphs = 0, S(8), S(10) + glyphs * S(15))
                         g.DrawString(_fence.Title & _host.TitleSuffix(_fence), titleFont, titleBrush, New RectangleF(inset, 0, Math.Max(1.0F, area.Width - 2 * inset), _fence.HeaderHeight), sf)
                     End Using
@@ -465,6 +471,23 @@ Namespace Fences
                     g.DrawLines(linkPen, New PointF() {New PointF(cx + S(1), mid - h - S(1)), New PointF(cx + h + S(1), mid - h - S(1)), New PointF(cx + h + S(1), mid - S(1))})
                 End Using
                 glyphX += S(15)
+            End If
+
+            ' lente (contenitori Cartella): apre la ricerca; piena quando una ricerca è attiva
+            If _fence.IsFolder Then
+                Dim lens = LensRect()
+                Dim cx As Single = lens.X + lens.Width / 2.0F - S(1), cy As Single = lens.Y + lens.Height / 2.0F - S(1), r As Single = S(5)
+                Dim active As Boolean = Not String.IsNullOrWhiteSpace(_fence.SearchText)
+                Using lensPen As New Pen(_fence.TitleColor, Math.Max(1.5F, S(2) * 0.8F)) With {.StartCap = LineCap.Round, .EndCap = LineCap.Round}
+                    If active Then
+                        Using fill As New SolidBrush(Color.FromArgb(_fence.TitleColor.A * 55 \ 100, _fence.TitleColor))
+                            g.FillEllipse(fill, cx - r, cy - r, 2 * r, 2 * r)
+                        End Using
+                    End If
+                    g.DrawEllipse(lensPen, cx - r, cy - r, 2 * r, 2 * r)
+                    Dim d As Single = r * 0.7071F
+                    g.DrawLine(lensPen, cx + d, cy + d, cx + d + S(4), cy + d + S(4))
+                End Using
             End If
 
             ' bordo (più evidente mentre si trascina qualcosa sopra)
@@ -723,6 +746,14 @@ Namespace Fences
                     OnKeyDown(CInt(m.WParam.ToInt64()))
                     Return
 
+                Case WM_CHAR
+                    ' contenitori Cartella: un carattere scritto apre la ricerca con quel carattere
+                    Dim ch As Integer = CInt(m.WParam.ToInt64() And &HFFFF)
+                    If _fence.IsFolder AndAlso ch >= 32 AndAlso ch <> 127 AndAlso Not KeyDown(&H11) Then
+                        _host.RequestSearch(_fence, Convert.ToChar(ch).ToString())
+                        Return
+                    End If
+
                 Case WM_DESTROY
                     If _dropRegistered Then
                         ShellNative.RevokeDragDrop(m.HWnd)
@@ -794,6 +825,8 @@ Namespace Fences
                 If top Then Return HTTOP
                 If bottom Then Return HTBOTTOM
             End If
+            ' la lente si clicca: non sposta il contenitore
+            If _fence.IsFolder AndAlso LensRect().Contains(x, y) Then Return HTCLIENT
             If canMove AndAlso y < _fence.HeaderHeight Then Return HTCAPTION
             ' bloccato: nessuno spostamento; il clic destro sul titolo apre comunque il menu (WM_RBUTTONUP)
             Return HTCLIENT
@@ -809,6 +842,10 @@ Namespace Fences
 
         Private Sub OnLeftDown(p As Point)
             SetFocus(Handle)
+            If _fence.IsFolder AndAlso LensRect().Contains(p) Then
+                _host.RequestSearch(_fence, "")
+                Return
+            End If
             SetCapture(Handle)
             _downPoint = p
 

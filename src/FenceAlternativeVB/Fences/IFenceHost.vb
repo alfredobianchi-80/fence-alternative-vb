@@ -48,6 +48,9 @@ Namespace Fences
         ''' <summary>Aggiunta al titolo (es. "(500 di 1234)" per una cartella con troppi elementi), o vuoto.</summary>
         Function TitleSuffix(fence As Fence) As String
 
+        ''' <summary>Apre la ricerca di un contenitore Cartella, con il testo iniziale indicato (tasto premuto) o vuoto.</summary>
+        Sub RequestSearch(fence As Fence, initialText As String)
+
         ''' <summary>Apre la finestra "Modifica collegamento" per un programma.</summary>
         Sub EditProgram(fence As Fence, item As String)
         Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction)

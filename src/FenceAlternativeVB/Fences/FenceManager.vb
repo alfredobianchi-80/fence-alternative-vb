@@ -142,6 +142,10 @@ Namespace Fences
             Public Loaded As Boolean
             Public Unreachable As Boolean
             Public Total As Integer
+            ''' <summary>Elementi letti dalla cartella (dopo il filtro, ordinati, senza limite): la ricerca si applica a questi.</summary>
+            Public All As New List(Of String)()
+            ''' <summary>Elementi che corrispondono alla ricerca (prima del limite).</summary>
+            Public Matches As Integer
         End Class
         Private ReadOnly _folders As New Dictionary(Of Fence, FolderView)()
         Private ReadOnly _folderDirty As New HashSet(Of Fence)()
@@ -187,6 +191,9 @@ Namespace Fences
 
         ''' <summary>"Modifica collegamento…" su un programma di un contenitore di collegamenti.</summary>
         Public Event ProgramEditRequested As Action(Of Fence, String)
+
+        ''' <summary>Ricerca in un contenitore Cartella (lente nel titolo o tasto premuto): testo iniziale, eventualmente vuoto.</summary>
+        Public Event SearchRequested As Action(Of Fence, String)
         Public Event FenceRenameRequested As Action(Of Fence)
         Public Event ItemRenameRequested As Action(Of Fence, String)
         Public Event CustomIconRequested As Action(Of Fence, IReadOnlyList(Of String), CustomIconAction)
@@ -1627,10 +1634,10 @@ Namespace Fences
             End If
             v.Loading = True
             Dim folder = Environment.ExpandEnvironmentVariables(f.FolderPath)
-            Dim filter = f.FolderFilter, sort = f.FolderSort, max = f.FolderMaxItems
+            Dim filter = f.FolderFilter, sort = f.FolderSort
             Dim needWatcher As Boolean = v.Watcher Is Nothing OrElse Not String.Equals(v.WatchedPath, folder, StringComparison.OrdinalIgnoreCase)
             Task.Run(Function()
-                         Dim r = FolderItems.Read(folder, filter, sort, max)
+                         Dim r = FolderItems.Read(folder, filter, sort)
                          Dim w As FileSystemWatcher = Nothing
                          If Not r.Unreachable AndAlso needWatcher Then w = CreateFolderWatcher(f, folder)
                          Return (Result:=r, Watcher:=w)
@@ -1665,20 +1672,56 @@ Namespace Fences
             v.Unreachable = r.Unreachable
             v.Total = r.Total
             v.Loaded = True
-            If Not f.Items.SequenceEqual(r.Items, StringComparer.OrdinalIgnoreCase) Then
-                For Each p In r.Items.Except(f.Items, StringComparer.OrdinalIgnoreCase)
-                    ShellItems.InvalidateIcon(p) ' file nuovo o rinominato: icona e nome letti di nuovo
-                Next
-                f.Items.Clear()
-                f.Items.AddRange(r.Items)
-                f.Window?.ItemsChanged()
-            ElseIf titleChanged Then
-                f.Window?.Render()
-            End If
+            Dim previous As New HashSet(Of String)(v.All, StringComparer.OrdinalIgnoreCase)
+            For Each p In r.Items
+                If Not previous.Contains(p) Then ShellItems.InvalidateIcon(p) ' file nuovo o rinominato: icona e nome letti di nuovo
+            Next
+            v.All = r.Items
+            ApplyFolderItems(f, v, titleChanged)
             If v.Pending Then
                 v.Pending = False
                 RefreshFolder(f)
             End If
+        End Sub
+
+        ''' <summary>
+        ''' Elementi mostrati: quelli letti dalla cartella che corrispondono alla ricerca (nome mostrato o nome del file
+        ''' che contiene il testo, senza distinguere maiuscole e minuscole), fino al numero massimo del contenitore.
+        ''' </summary>
+        Private Sub ApplyFolderItems(f As Fence, v As FolderView, forceRender As Boolean)
+            Dim search = If(f.SearchText, "").Trim()
+            Dim matches As IEnumerable(Of String) = v.All
+            If search.Length > 0 Then
+                matches = v.All.Where(Function(p)
+                                          Dim custom As String = Nothing
+                                          If _customNames.TryGetValue(p, custom) AndAlso custom.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0 Then Return True
+                                          Return LinkItems.FallbackName(p).IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0
+                                      End Function)
+            End If
+            Dim list = matches.ToList()
+            Dim changedCount As Boolean = v.Matches <> list.Count
+            v.Matches = list.Count
+            Dim shown = list.Take(f.FolderMaxItems).ToList()
+            If Not f.Items.SequenceEqual(shown, StringComparer.OrdinalIgnoreCase) Then
+                f.Items.Clear()
+                f.Items.AddRange(shown)
+                f.Window?.ItemsChanged()
+            ElseIf forceRender OrElse changedCount Then
+                f.Window?.Render()
+            End If
+        End Sub
+
+        ''' <summary>Imposta il testo cercato in un contenitore Cartella e aggiorna subito gli elementi mostrati (senza rileggere la cartella).</summary>
+        Public Sub SetSearch(f As Fence, text As String)
+            If Not f.IsFolder OrElse Not _fences.Contains(f) Then Return
+            text = If(text, "")
+            If String.Equals(f.SearchText, text, StringComparison.Ordinal) Then Return
+            f.SearchText = text
+            ApplyFolderItems(f, FolderViewOf(f), forceRender:=True)
+        End Sub
+
+        Public Sub RequestSearch(fence As Fence, initialText As String) Implements IFenceHost.RequestSearch
+            If fence.IsFolder Then _ui.Post(Sub(state) RaiseEvent SearchRequested(fence, initialText), Nothing)
         End Sub
 
         ''' <summary>Osservazione della cartella (nel thread della lettura): ogni modifica fa rileggere il contenitore.</summary>
@@ -1773,13 +1816,21 @@ Namespace Fences
             Dim v As FolderView = Nothing
             If Not _folders.TryGetValue(fence, v) OrElse Not v.Loaded Then Return L.T("folder.loading")
             If v.Unreachable Then Return L.F("folder.unreachable", fence.FolderPath)
+            If Not String.IsNullOrWhiteSpace(fence.SearchText) Then Return L.F("search.none", fence.SearchText.Trim())
             Return L.T(If(String.IsNullOrWhiteSpace(fence.FolderFilter), "folder.empty", "folder.emptyFiltered"))
         End Function
 
-        ''' <summary>Aggiunta al titolo: per una cartella con più elementi di quelli mostrati, "(500 di 1234)".</summary>
+        ''' <summary>
+        ''' Aggiunta al titolo di una cartella: con una ricerca il numero di elementi trovati, "(12 trovati)";
+        ''' con più elementi di quelli mostrati, "(500 di 1234)".
+        ''' </summary>
         Public Function TitleSuffix(fence As Fence) As String Implements IFenceHost.TitleSuffix
             Dim v As FolderView = Nothing
-            If Not fence.IsFolder OrElse Not _folders.TryGetValue(fence, v) OrElse v.Total <= fence.Items.Count Then Return ""
+            If Not fence.IsFolder OrElse Not _folders.TryGetValue(fence, v) OrElse Not v.Loaded Then Return ""
+            If Not String.IsNullOrWhiteSpace(fence.SearchText) Then
+                Return " " & If(v.Matches > fence.Items.Count, L.F("folder.partial", fence.Items.Count, v.Matches), L.F("search.found", v.Matches))
+            End If
+            If v.Total <= fence.Items.Count Then Return ""
             Return " " & L.F("folder.partial", fence.Items.Count, v.Total)
         End Function
 

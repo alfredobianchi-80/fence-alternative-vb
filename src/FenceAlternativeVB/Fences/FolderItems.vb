@@ -13,10 +13,10 @@ Namespace Fences
         ''' <summary>La cartella non esiste o non è raggiungibile (es. rete non disponibile).</summary>
         Public Property Unreachable As Boolean
 
-        ''' <summary>Elementi da mostrare (percorsi completi), già ordinati e al massimo quanti richiesto.</summary>
+        ''' <summary>Elementi che passano il filtro (percorsi completi), già ordinati: tutti, il limite si applica dopo la ricerca.</summary>
         Public Property Items As New List(Of String)()
 
-        ''' <summary>Numero di elementi che passano il filtro (anche oltre il limite).</summary>
+        ''' <summary>Numero di elementi che passano il filtro.</summary>
         Public Property Total As Integer
     End Class
 
@@ -40,7 +40,7 @@ Namespace Fences
             Return If(value <= 0, DefaultMaxItems, Math.Clamp(value, MinMaxItems, MaxMaxItems))
         End Function
 
-        Public Shared Function Read(folder As String, filter As String, sort As Integer, max As Integer) As FolderReadResult
+        Public Shared Function Read(folder As String, filter As String, sort As Integer) As FolderReadResult
             Dim result As New FolderReadResult()
             Try
                 Dim dir As New DirectoryInfo(Environment.ExpandEnvironmentVariables(If(folder, "")))
@@ -71,7 +71,7 @@ Namespace Fences
                                  End Select
                                  Return If(c <> 0, c, byName(a, b))
                              End Function)
-                result.Items.AddRange(entries.Take(max).Select(Function(e) e.FullName))
+                result.Items.AddRange(entries.Select(Function(e) e.FullName))
             Catch ex As Exception
                 ' cartella non leggibile (permessi, rete caduta durante la lettura…)
                 Log.Info($"Lettura della cartella {folder} non riuscita: {ex.GetType().Name}: {ex.Message}")

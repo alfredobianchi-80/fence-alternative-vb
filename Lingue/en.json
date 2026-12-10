@@ -243,5 +243,11 @@
   "font.bold": "bold",
   "font.italic": "italic",
   "font.underline": "underline",
-  "font.strikeout": "strikeout"
+  "font.strikeout": "strikeout",
+  "search.title": "Search in \"{0}\"",
+  "search.label": "Show only names containing:",
+  "search.close": "Close",
+  "search.clear": "Clear search",
+  "search.found": "({0} found)",
+  "search.none": "No name contains \"{0}\""
 }

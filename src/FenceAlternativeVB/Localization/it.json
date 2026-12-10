@@ -243,5 +243,11 @@
   "font.bold": "grassetto",
   "font.italic": "corsivo",
   "font.underline": "sottolineato",
-  "font.strikeout": "barrato"
+  "font.strikeout": "barrato",
+  "search.title": "Cerca in \"{0}\"",
+  "search.label": "Mostra solo i nomi che contengono:",
+  "search.close": "Chiudi",
+  "search.clear": "Cancella ricerca",
+  "search.found": "({0} trovati)",
+  "search.none": "Nessun nome contiene \"{0}\""
 }

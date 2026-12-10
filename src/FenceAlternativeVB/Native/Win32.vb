@@ -291,6 +291,7 @@ Namespace Native
         Public Const WM_WINDOWPOSCHANGED As Integer = &H47
         Public Const WM_GETDLGCODE As Integer = &H87
         Public Const WM_KEYDOWN As Integer = &H100
+        Public Const WM_CHAR As Integer = &H102
         Public Const WM_INITMENUPOPUP As Integer = &H117
         Public Const WM_MENUCHAR As Integer = &H120
         Public Const WM_MOUSEMOVE As Integer = &H200

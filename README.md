@@ -48,6 +48,10 @@ e "Allinea alla griglia" del desktop, necessari per posizionare le icone.
 
 Le icone libere del desktop che finiscono sotto un contenitore vengono spostate in un punto libero.
 
+**Carattere:** in **Configura contenitore** (e, per i nuovi contenitori, in **Impostazioni → Contenitori**) i pulsanti
+**Carattere del titolo** e **Carattere dei nomi delle icone** aprono la finestra "Carattere" di Windows: tipo, dimensione
+(titolo 7–20 punti, nomi 7–16), grassetto, corsivo, sottolineato, barrato. La barra del titolo si alza con il carattere.
+
 Ogni contenitore ha due colori di testo indipendenti: uno per il titolo e uno per i nomi delle icone
 (clic destro sul titolo → **Colori**). L'ombra dei nomi si adatta da sola: scura per i testi chiari, chiara per quelli scuri.
 I colori predefiniti dei nuovi contenitori si scelgono in **Impostazioni**.
@@ -105,8 +109,13 @@ compare una piccola cartella. È in **sola visualizzazione**:
 - file nascosti e di sistema non compaiono; le cartelle vengono prima dei file; si mostra al massimo un certo numero di
   elementi (500 se non lo cambi; il titolo indica "(500 di N)" se sono di più).
 
-In **Configura contenitore** si cambiano la cartella, l'ordinamento (per nome, per data di creazione, per tipo, anche dal
-menu **Ordina**), un filtro facoltativo sui nomi (es. `*.pdf; *.docx`) e il numero di elementi mostrati (da 10 a 2000;
+**Ricerca:** la lente a destra nel titolo (o un tasto premuto con il contenitore selezionato) apre la finestra **Cerca**:
+mentre scrivi, il contenitore mostra solo i nomi che contengono il testo, cercando in tutta la cartella; il titolo indica
+quanti sono stati trovati e la lente resta piena finché la ricerca è attiva. **Chiudi** lascia la ricerca, **Cancella ricerca**
+la toglie, **Annulla** torna a quella di prima. La ricerca non viene salvata alla chiusura del programma.
+
+In **Configura contenitore** si cambiano la cartella, l'ordinamento (per nome, per nome decrescente, per data di creazione,
+per tipo, anche dal menu **Ordina**), un filtro facoltativo sui nomi (es. `*.pdf; *.docx`) e il numero di elementi mostrati (da 10 a 2000;
 il valore per i nuovi contenitori Cartella si sceglie in **Impostazioni → Contenitori**). Se la cartella non è raggiungibile il contenitore
 lo dice e riprova da solo. Il desktop non si può usare come cartella.
 

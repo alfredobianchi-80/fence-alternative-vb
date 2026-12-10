@@ -61,6 +61,7 @@ Namespace UI
             AddHandler _manager.FreePositioningChanged, AddressOf OnFreePositioningChanged
             AddHandler _manager.ItemRenameRequested, AddressOf RenameItem
             AddHandler _manager.ProgramEditRequested, Sub(f, id) ShowLinkItemForm(f, id)
+            AddHandler _manager.SearchRequested, AddressOf ShowSearch
             AddHandler _manager.CustomIconRequested, AddressOf ChangeCustomIcon
             AddHandler _manager.PublicAccessRequested, Sub(f, items, index)
                                                            If GrantPublicAccess(askFirst:=True) Then _manager.AddItems(f, items, index)
@@ -326,6 +327,22 @@ Namespace UI
             If name Is Nothing OrElse String.Equals(name, current) Then Return
             _manager.SetCustomName(f, path, name)
         End Sub
+
+        ''' <summary>Ricerca in un contenitore Cartella: il contenuto si filtra mentre si scrive.</summary>
+        Private Sub ShowSearch(f As Fence, initial As String)
+            If Not f.IsFolder OrElse Not _manager.Fences.Contains(f) OrElse _searchOpen Then Return
+            _searchOpen = True
+            Try
+                SetForegroundWindow(_messages.Handle)
+                Using form As New SearchForm(f.Title, f.SearchText, initial, Sub(t) _manager.SetSearch(f, t), f.Bounds)
+                    form.ShowDialog()
+                End Using
+            Finally
+                _searchOpen = False
+            End Try
+        End Sub
+
+        Private _searchOpen As Boolean
 
         ''' <summary>
         ''' Finestra "Nuovo collegamento" (programId null) o "Modifica collegamento" di un contenitore di collegamenti:

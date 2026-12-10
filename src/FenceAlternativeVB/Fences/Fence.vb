@@ -44,6 +44,9 @@ Namespace Fences
         Public Property FolderFilter As String = ""
         Public Property FolderMaxItems As Integer = FolderItems.DefaultMaxItems
 
+        ''' <summary>Contenitori Cartella: testo cercato (filtra i nomi mostrati; vale finché il programma è aperto, non viene salvato).</summary>
+        Public Property SearchText As String = ""
+
         Public Property Title As String
         Public Property Color As Color
         Public Property Opacity As Double

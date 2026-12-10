@@ -57,7 +57,9 @@ Namespace UI
             _labelColor = f.LabelColor
             UpdateColorButtons()
             opacityUpDown.Value = CDec(Math.Clamp(Math.Round(f.Opacity * 100), 5.0, 100.0))
-            fontSizeUpDown.Value = CDec(Fence.ClampFontSize(f.LabelFontSize))
+            _titleFont = f.TitleFont.Clone()
+            _labelFont = f.LabelFont.Clone()
+            UpdateFontButtons()
             fitWidthCheckBox.Checked = f.FitWidth
             alwaysVisibleCheckBox.Checked = f.AlwaysVisible
             receivesNewFilesCheckBox.Checked = f.ReceivesNewFiles
@@ -83,7 +85,8 @@ Namespace UI
             resetColorsButton.Text = L.T("fence.colorsReset")
             resetAppearanceButton.Text = L.T("fenceSettings.resetAll")
             opacityLabel.Text = L.T("fenceSettings.opacity")
-            fontSizeLabel.Text = L.T("fenceSettings.fontSize")
+            titleFontLabel.Text = L.T("font.title")
+            labelFontLabel.Text = L.T("font.labels")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
             behaviorHeader.Text = L.T("fenceSettings.behavior")
             folderHeader.Text = L.T("folder.header")
@@ -146,7 +149,9 @@ Namespace UI
         Private Sub resetAppearanceButton_Click(sender As Object, e As EventArgs) Handles resetAppearanceButton.Click
             resetColorsButton_Click(sender, e)
             opacityUpDown.Value = CDec(Math.Clamp(Math.Round(_defaults.DefaultOpacity * 100), 5.0, 100.0))
-            fontSizeUpDown.Value = CDec(Fence.ClampFontSize(_defaults.DefaultLabelFontSize))
+            _titleFont = New FontSpec(_defaults.DefaultTitleFontFamily, Fence.ClampTitleFontSize(_defaults.DefaultTitleFontSize), _defaults.DefaultTitleFontStyle)
+            _labelFont = New FontSpec(_defaults.DefaultLabelFontFamily, Fence.ClampFontSize(_defaults.DefaultLabelFontSize), _defaults.DefaultLabelFontStyle)
+            UpdateFontButtons()
             fitWidthCheckBox.Checked = _defaults.DefaultFitWidth
         End Sub
 
@@ -267,11 +272,40 @@ Namespace UI
             End Get
         End Property
 
-        Public ReadOnly Property LabelFontSize As Double
+        ''' <summary>Caratteri scelti per titolo e nomi delle icone.</summary>
+        Public ReadOnly Property TitleFontSpec As FontSpec
             Get
-                Return CDbl(fontSizeUpDown.Value)
+                Return _titleFont.Clone()
             End Get
         End Property
+
+        Public ReadOnly Property LabelFontSpec As FontSpec
+            Get
+                Return _labelFont.Clone()
+            End Get
+        End Property
+
+        Private _titleFont As New FontSpec(FontSpec.DefaultFamily, FontSpec.DefaultTitleSize, FontSpec.DefaultTitleStyle)
+        Private _labelFont As New FontSpec(FontSpec.DefaultFamily, 9.0, 0)
+
+        Private Sub UpdateFontButtons()
+            FontChooser.ShowOn(titleFontButton, _titleFont)
+            FontChooser.ShowOn(labelFontButton, _labelFont)
+        End Sub
+
+        Private Sub titleFontButton_Click(sender As Object, e As EventArgs) Handles titleFontButton.Click
+            Dim spec = FontChooser.Pick(Me, _titleFont, 7, 20)
+            If spec Is Nothing Then Return
+            _titleFont = spec
+            UpdateFontButtons()
+        End Sub
+
+        Private Sub labelFontButton_Click(sender As Object, e As EventArgs) Handles labelFontButton.Click
+            Dim spec = FontChooser.Pick(Me, _labelFont, 7, 16)
+            If spec Is Nothing Then Return
+            _labelFont = spec
+            UpdateFontButtons()
+        End Sub
 
         Public ReadOnly Property FitWidth As Boolean
             Get

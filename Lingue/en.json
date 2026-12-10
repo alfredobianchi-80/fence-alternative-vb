@@ -237,5 +237,11 @@
   "folder.partial": "({0} of {1})",
   "folder.maxItems": "Items shown:",
   "settings.defaultFolderMaxItems": "Items shown in folder fences:",
-  "fence.sortNameDesc": "By name (descending)"
+  "fence.sortNameDesc": "By name (descending)",
+  "font.title": "Title font:",
+  "font.labels": "Icon name font:",
+  "font.bold": "bold",
+  "font.italic": "italic",
+  "font.underline": "underline",
+  "font.strikeout": "strikeout"
 }

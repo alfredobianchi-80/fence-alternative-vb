@@ -62,9 +62,11 @@ Namespace UI
             Me.opacity65Button = New System.Windows.Forms.Button()
             Me.opacity80Button = New System.Windows.Forms.Button()
             Me.opacity100Button = New System.Windows.Forms.Button()
-            Me.fontSizePanel = New System.Windows.Forms.FlowLayoutPanel()
-            Me.fontSizeLabel = New System.Windows.Forms.Label()
-            Me.fontSizeUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.fontsGrid = New System.Windows.Forms.TableLayoutPanel()
+            Me.titleFontLabel = New System.Windows.Forms.Label()
+            Me.titleFontButton = New System.Windows.Forms.Button()
+            Me.labelFontLabel = New System.Windows.Forms.Label()
+            Me.labelFontButton = New System.Windows.Forms.Button()
             Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
             Me.folderMaxPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.folderMaxLabel = New System.Windows.Forms.Label()
@@ -98,7 +100,7 @@ Namespace UI
             Me.gridPanel.SuspendLayout()
             Me.colorsGrid.SuspendLayout()
             Me.opacityPanel.SuspendLayout()
-            Me.fontSizePanel.SuspendLayout()
+            Me.fontsGrid.SuspendLayout()
             Me.folderMaxPanel.SuspendLayout()
             Me.tabSnapshots.SuspendLayout()
             Me.snapshotsPanel.SuspendLayout()
@@ -110,7 +112,6 @@ Namespace UI
             Me.buttonsPanel.SuspendLayout()
             CType(Me.gridUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
-            CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.folderMaxUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.autoDelayUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.autoKeepUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -266,7 +267,7 @@ Namespace UI
             Me.fencesPanel.Controls.Add(Me.newFencesHeader, 0, 3)
             Me.fencesPanel.Controls.Add(Me.colorsGrid, 0, 4)
             Me.fencesPanel.Controls.Add(Me.opacityPanel, 0, 5)
-            Me.fencesPanel.Controls.Add(Me.fontSizePanel, 0, 6)
+            Me.fencesPanel.Controls.Add(Me.fontsGrid, 0, 6)
             Me.fencesPanel.Controls.Add(Me.fitWidthCheckBox, 0, 7)
             Me.fencesPanel.Controls.Add(Me.folderMaxPanel, 0, 8)
             Me.fencesPanel.Dock = System.Windows.Forms.DockStyle.Top
@@ -535,35 +536,58 @@ Namespace UI
             Me.opacity100Button.Text = "100"
             Me.opacity100Button.UseVisualStyleBackColor = True
             '
-            'fontSizePanel
+            'fontsGrid
             '
-            Me.fontSizePanel.AutoSize = True
-            Me.fontSizePanel.Controls.Add(Me.fontSizeLabel)
-            Me.fontSizePanel.Controls.Add(Me.fontSizeUpDown)
-            Me.fontSizePanel.Name = "fontSizePanel"
-            Me.fontSizePanel.Size = New System.Drawing.Size(400, 29)
-            Me.fontSizePanel.TabIndex = 6
+            Me.fontsGrid.AutoSize = True
+            Me.fontsGrid.ColumnCount = 2
+            Me.fontsGrid.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.fontsGrid.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
+            Me.fontsGrid.Controls.Add(Me.titleFontLabel, 0, 0)
+            Me.fontsGrid.Controls.Add(Me.titleFontButton, 1, 0)
+            Me.fontsGrid.Controls.Add(Me.labelFontLabel, 0, 1)
+            Me.fontsGrid.Controls.Add(Me.labelFontButton, 1, 1)
+            Me.fontsGrid.Name = "fontsGrid"
+            Me.fontsGrid.RowCount = 2
+            Me.fontsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fontsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fontsGrid.Size = New System.Drawing.Size(480, 62)
+            Me.fontsGrid.TabIndex = 6
             '
-            'fontSizeLabel
+            'titleFontLabel
             '
-            Me.fontSizeLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
-            Me.fontSizeLabel.AutoSize = True
-            Me.fontSizeLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
-            Me.fontSizeLabel.Name = "fontSizeLabel"
-            Me.fontSizeLabel.Size = New System.Drawing.Size(120, 15)
-            Me.fontSizeLabel.TabIndex = 0
-            Me.fontSizeLabel.Text = "Dimensione del testo delle icone (punti):"
+            Me.titleFontLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.titleFontLabel.AutoSize = True
+            Me.titleFontLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.titleFontLabel.Name = "titleFontLabel"
+            Me.titleFontLabel.Size = New System.Drawing.Size(100, 15)
+            Me.titleFontLabel.TabIndex = 0
+            Me.titleFontLabel.Text = "Carattere del titolo:"
             '
-            'fontSizeUpDown
+            'titleFontButton
             '
-            Me.fontSizeUpDown.DecimalPlaces = 1
-            Me.fontSizeUpDown.Increment = New Decimal(New Integer() {5, 0, 0, 65536})
-            Me.fontSizeUpDown.Maximum = New Decimal(New Integer() {16, 0, 0, 0})
-            Me.fontSizeUpDown.Minimum = New Decimal(New Integer() {7, 0, 0, 0})
-            Me.fontSizeUpDown.Name = "fontSizeUpDown"
-            Me.fontSizeUpDown.Size = New System.Drawing.Size(70, 23)
-            Me.fontSizeUpDown.TabIndex = 1
-            Me.fontSizeUpDown.Value = New Decimal(New Integer() {7, 0, 0, 0})
+            Me.titleFontButton.Name = "titleFontButton"
+            Me.titleFontButton.Size = New System.Drawing.Size(280, 27)
+            Me.titleFontButton.TabIndex = 1
+            Me.titleFontButton.Text = "Segoe UI, 9,5 pt, grassetto"
+            Me.titleFontButton.UseVisualStyleBackColor = True
+            '
+            'labelFontLabel
+            '
+            Me.labelFontLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.labelFontLabel.AutoSize = True
+            Me.labelFontLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.labelFontLabel.Name = "labelFontLabel"
+            Me.labelFontLabel.Size = New System.Drawing.Size(100, 15)
+            Me.labelFontLabel.TabIndex = 2
+            Me.labelFontLabel.Text = "Carattere dei nomi delle icone:"
+            '
+            'labelFontButton
+            '
+            Me.labelFontButton.Name = "labelFontButton"
+            Me.labelFontButton.Size = New System.Drawing.Size(280, 27)
+            Me.labelFontButton.TabIndex = 3
+            Me.labelFontButton.Text = "Segoe UI, 9 pt"
+            Me.labelFontButton.UseVisualStyleBackColor = True
             '
             'fitWidthCheckBox
             '
@@ -831,7 +855,6 @@ Namespace UI
             Me.TopMost = True
             CType(Me.gridUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).EndInit()
-            CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.folderMaxUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.autoDelayUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.autoKeepUpDown, System.ComponentModel.ISupportInitialize).EndInit()
@@ -854,8 +877,8 @@ Namespace UI
             Me.colorsGrid.PerformLayout()
             Me.opacityPanel.ResumeLayout(False)
             Me.opacityPanel.PerformLayout()
-            Me.fontSizePanel.ResumeLayout(False)
-            Me.fontSizePanel.PerformLayout()
+            Me.fontsGrid.ResumeLayout(False)
+            Me.fontsGrid.PerformLayout()
             Me.folderMaxPanel.ResumeLayout(False)
             Me.folderMaxPanel.PerformLayout()
             Me.tabSnapshots.ResumeLayout(False)
@@ -917,9 +940,11 @@ Namespace UI
         Friend WithEvents opacity65Button As System.Windows.Forms.Button
         Friend WithEvents opacity80Button As System.Windows.Forms.Button
         Friend WithEvents opacity100Button As System.Windows.Forms.Button
-        Friend WithEvents fontSizePanel As System.Windows.Forms.FlowLayoutPanel
-        Friend WithEvents fontSizeLabel As System.Windows.Forms.Label
-        Friend WithEvents fontSizeUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents fontsGrid As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents titleFontLabel As System.Windows.Forms.Label
+        Friend WithEvents titleFontButton As System.Windows.Forms.Button
+        Friend WithEvents labelFontLabel As System.Windows.Forms.Label
+        Friend WithEvents labelFontButton As System.Windows.Forms.Button
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents folderMaxPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents folderMaxLabel As System.Windows.Forms.Label

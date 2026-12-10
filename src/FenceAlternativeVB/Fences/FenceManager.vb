@@ -292,6 +292,7 @@ Namespace Fences
             Fence.GridSize = Settings.GridSize
             Fence.GridSnapSize = Settings.GridSnapSize
             Settings.DefaultLabelFontSize = Fence.ClampFontSize(Settings.DefaultLabelFontSize)
+            Settings.DefaultTitleFontSize = Fence.ClampTitleFontSize(Settings.DefaultTitleFontSize)
             CheckShowHiddenAtStartup(askShowHidden)
             _hiddenByApp.UnionWith(_state.HiddenByApp)
             Dim lastAuto = Storage.LoadAutoSnapshots().FirstOrDefault()
@@ -1972,7 +1973,12 @@ Namespace Fences
                 .TitleColorArgb = Settings.DefaultTitleColorArgb,
                 .LabelColorArgb = Settings.DefaultLabelColorArgb,
                 .FitWidth = Settings.DefaultFitWidth,
-                .LabelFontSize = Settings.DefaultLabelFontSize
+                .LabelFontSize = Settings.DefaultLabelFontSize,
+                .TitleFontFamily = Settings.DefaultTitleFontFamily,
+                .TitleFontSize = Settings.DefaultTitleFontSize,
+                .TitleFontStyle = Settings.DefaultTitleFontStyle,
+                .LabelFontFamily = Settings.DefaultLabelFontFamily,
+                .LabelFontStyle = Settings.DefaultLabelFontStyle
             }, Color.FromArgb(Settings.DefaultColorArgb))
             _fences.Add(f)
             CreateWindow(f)
@@ -2067,14 +2073,17 @@ Namespace Fences
             End Try
         End Function
 
-        ''' <summary>Opzioni che cambiano la dimensione del contenitore: larghezza adattata e dimensione del testo.</summary>
-        Public Sub SetFenceLayout(f As Fence, fitWidth As Boolean, labelFontSize As Double)
-            labelFontSize = Fence.ClampFontSize(labelFontSize)
-            If f.FitWidth = fitWidth AndAlso f.LabelFontSize = labelFontSize Then Return
+        ''' <summary>Opzioni che cambiano le misure del contenitore: larghezza adattata e caratteri di titolo e nomi.</summary>
+        Public Sub SetFenceLayout(f As Fence, fitWidth As Boolean, titleFont As FontSpec, labelFont As FontSpec)
+            Dim t As New FontSpec(titleFont.Family, Fence.ClampTitleFontSize(titleFont.Size), titleFont.Style)
+            Dim l As New FontSpec(labelFont.Family, Fence.ClampFontSize(labelFont.Size), labelFont.Style)
+            If f.FitWidth = fitWidth AndAlso f.TitleFont.Equals(t) AndAlso f.LabelFont.Equals(l) Then Return
             f.FitWidth = fitWidth
-            f.LabelFontSize = labelFontSize
+            f.TitleFont = t
+            f.LabelFont = l
             f.Reconstrain()
             f.Window?.SyncBounds()
+            f.Window?.Render()
             ScheduleSave()
             Poll() ' sposta le icone rimaste coperte
         End Sub

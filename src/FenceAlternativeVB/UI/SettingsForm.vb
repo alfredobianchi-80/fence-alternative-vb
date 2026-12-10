@@ -67,7 +67,10 @@ Namespace UI
             Dim nf As Integer = If(newFilesFence Is Nothing, 0, _newFilesFences.IndexOf(newFilesFence))
             newFilesComboBox.SelectedIndex = If(nf < 0, 0, nf)
 
-            fontSizeUpDown.Value = CDec(Fence.ClampFontSize(s.DefaultLabelFontSize))
+            _titleFont = New FontSpec(s.DefaultTitleFontFamily, Fence.ClampTitleFontSize(s.DefaultTitleFontSize), s.DefaultTitleFontStyle)
+            _labelFont = New FontSpec(s.DefaultLabelFontFamily, Fence.ClampFontSize(s.DefaultLabelFontSize), s.DefaultLabelFontStyle)
+            FontChooser.ShowOn(titleFontButton, _titleFont)
+            FontChooser.ShowOn(labelFontButton, _labelFont)
             folderMaxUpDown.Value = FolderItems.ClampMaxItems(s.DefaultFolderMaxItems)
             fitWidthCheckBox.Checked = s.DefaultFitWidth
             gridUpDown.Value = Math.Clamp(s.GridSize, 0, 200)
@@ -88,7 +91,8 @@ Namespace UI
             tabSnapshots.Text = L.T("settings.tabSnapshots")
             tabAdvanced.Text = L.T("settings.tabAdvanced")
             newFencesHeader.Text = L.T("settings.newFencesHeader")
-            fontSizeLabel.Text = L.T("fenceSettings.fontSize")
+            titleFontLabel.Text = L.T("font.title")
+            labelFontLabel.Text = L.T("font.labels")
             folderMaxLabel.Text = L.T("settings.defaultFolderMaxItems")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
             languageLabel.Text = L.T("settings.language")
@@ -213,11 +217,35 @@ Namespace UI
             End Get
         End Property
 
-        Public ReadOnly Property DefaultLabelFontSize As Double
+        ''' <summary>Caratteri predefiniti dei nuovi contenitori (titolo e nomi delle icone).</summary>
+        Public ReadOnly Property DefaultTitleFont As FontSpec
             Get
-                Return CDbl(fontSizeUpDown.Value)
+                Return _titleFont.Clone()
             End Get
         End Property
+
+        Public ReadOnly Property DefaultLabelFont As FontSpec
+            Get
+                Return _labelFont.Clone()
+            End Get
+        End Property
+
+        Private _titleFont As New FontSpec(FontSpec.DefaultFamily, FontSpec.DefaultTitleSize, FontSpec.DefaultTitleStyle)
+        Private _labelFont As New FontSpec(FontSpec.DefaultFamily, 9.0, 0)
+
+        Private Sub titleFontButton_Click(sender As Object, e As EventArgs) Handles titleFontButton.Click
+            Dim spec = FontChooser.Pick(Me, _titleFont, 7, 20)
+            If spec Is Nothing Then Return
+            _titleFont = spec
+            FontChooser.ShowOn(titleFontButton, _titleFont)
+        End Sub
+
+        Private Sub labelFontButton_Click(sender As Object, e As EventArgs) Handles labelFontButton.Click
+            Dim spec = FontChooser.Pick(Me, _labelFont, 7, 16)
+            If spec Is Nothing Then Return
+            _labelFont = spec
+            FontChooser.ShowOn(labelFontButton, _labelFont)
+        End Sub
 
         Public ReadOnly Property DefaultFitWidth As Boolean
             Get

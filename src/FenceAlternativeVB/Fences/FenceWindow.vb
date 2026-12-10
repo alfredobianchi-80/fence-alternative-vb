@@ -384,7 +384,7 @@ Namespace Fences
                     g.FillPath(hb, hp)
                 End Using
             End Using
-            Using titleFont As New Font("Segoe UI", 9.5F * _fence.Dpi / 72.0F, FontStyle.Bold, GraphicsUnit.Pixel)
+            Using titleFont As Font = _fence.CreateTitleFont(_fence.Dpi)
                 Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center, .Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
                     Using titleBrush As New SolidBrush(_fence.TitleColor)
                         ' margine simmetrico: il titolo resta centrato e non copre puntina, lucchetto e vassoio
@@ -478,7 +478,7 @@ Namespace Fences
             Dim content = ContentRect
             Dim state = g.Save()
             g.SetClip(content)
-            Using labelFont As New Font("Segoe UI", CSng(_fence.LabelFontSize * _fence.Dpi / 72.0), FontStyle.Regular, GraphicsUnit.Pixel)
+            Using labelFont As Font = _fence.CreateLabelFont(_fence.Dpi)
                 Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Near, .Trimming = StringTrimming.EllipsisWord}
                     Using textBrush As New SolidBrush(_fence.LabelColor)
                         Using shadowBrush As New SolidBrush(ShadowFor(_fence.LabelColor))

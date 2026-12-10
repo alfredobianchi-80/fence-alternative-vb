@@ -72,8 +72,19 @@ Namespace Fences
         ''' <summary>Larghezza adattata alle icone: sempre un numero intero di colonne, nessuno spazio a destra dell'ultima.</summary>
         Public Property FitWidth As Boolean
 
-        ''' <summary>Dimensione del testo dei nomi delle icone, in punti.</summary>
+        ''' <summary>Dimensione del testo dei nomi delle icone, in punti (è la dimensione di LabelFont).</summary>
         Public Property LabelFontSize As Double
+            Get
+                Return LabelFont.Size
+            End Get
+            Set(value As Double)
+                LabelFont.Size = value
+            End Set
+        End Property
+
+        ''' <summary>Carattere del titolo e dei nomi delle icone.</summary>
+        Public Property TitleFont As New FontSpec(FontSpec.DefaultFamily, FontSpec.DefaultTitleSize, FontSpec.DefaultTitleStyle)
+        Public Property LabelFont As New FontSpec(FontSpec.DefaultFamily, 9.0, 0)
 
         ''' <summary>Percorsi completi degli elementi contenuti, nell'ordine di visualizzazione.</summary>
         Public ReadOnly Property Items As List(Of String)
@@ -129,7 +140,8 @@ Namespace Fences
             FolderMaxItems = FolderItems.ClampMaxItems(data.FolderMaxItems)
             ReceivesNewFiles = data.ReceivesNewFiles AndAlso Kind = FenceKind.Desktop ' solo i contenitori del desktop ricevono i nuovi file
             FitWidth = data.FitWidth
-            LabelFontSize = ClampFontSize(data.LabelFontSize)
+            TitleFont = New FontSpec(data.TitleFontFamily, ClampTitleFontSize(data.TitleFontSize), data.TitleFontStyle)
+            LabelFont = New FontSpec(data.LabelFontFamily, ClampFontSize(data.LabelFontSize), data.LabelFontStyle)
             LockPosition = data.LockPosition
             LockSize = data.LockSize
             LockPositionBeforeFreeze = data.LockPositionBeforeFreeze
@@ -152,11 +164,43 @@ Namespace Fences
             Return CInt(Math.Round(v * Dpi / 96.0))
         End Function
 
+        ''' <summary>Altezza della barra del titolo: 28 pixel (a 96 DPI) o di più se il carattere del titolo è grande.</summary>
         Public ReadOnly Property HeaderHeight As Integer
             Get
-                Return Scale(28)
+                Dim dpiValue = Dpi
+                Return Math.Max(Scale(28), CInt(Math.Ceiling(TitleFont.Size * dpiValue / 72.0 * 1.35)) + Scale(10))
             End Get
         End Property
+
+        ''' <summary>Carattere del titolo alla dimensione in pixel per il DPI indicato (da liberare dopo l'uso).</summary>
+        Public Function CreateTitleFont(dpiValue As Integer) As Font
+            Return CreateFont(TitleFont, dpiValue)
+        End Function
+
+        ''' <summary>Carattere dei nomi delle icone alla dimensione in pixel per il DPI indicato (da liberare dopo l'uso).</summary>
+        Public Function CreateLabelFont(dpiValue As Integer) As Font
+            Return CreateFont(LabelFont, dpiValue)
+        End Function
+
+        ''' <summary>Crea il carattere; se il tipo non è installato su questo PC usa Segoe UI.</summary>
+        Public Shared Function CreateFont(spec As FontSpec, dpiValue As Integer) As Font
+            Dim px = CSng(spec.Size * dpiValue / 72.0)
+            Dim style = CType(spec.Style And &HF, FontStyle)
+            Try
+                Using family As New FontFamily(spec.Family)
+                    If family.IsStyleAvailable(style) Then Return New Font(family, px, style, GraphicsUnit.Pixel)
+                    Return New Font(family, px, FontStyle.Regular, GraphicsUnit.Pixel)
+                End Using
+            Catch ex As ArgumentException
+                Return New Font(FontSpec.DefaultFamily, px, style, GraphicsUnit.Pixel)
+            End Try
+        End Function
+
+        ''' <summary>Dimensione ammessa per il titolo (7–20 punti; 0 o mancante = 9,5).</summary>
+        Public Shared Function ClampTitleFontSize(size As Double) As Double
+            If size <= 0 OrElse Double.IsNaN(size) Then Return FontSpec.DefaultTitleSize
+            Return Math.Round(Math.Clamp(size, 7.0, 20.0) * 2, MidpointRounding.AwayFromZero) / 2
+        End Function
 
         Public ReadOnly Property MinimumSize As Size
             Get
@@ -329,6 +373,11 @@ Namespace Fences
                 .ReceivesNewFiles = ReceivesNewFiles,
                 .FitWidth = FitWidth,
                 .LabelFontSize = LabelFontSize,
+                .TitleFontFamily = TitleFont.Family,
+                .TitleFontSize = TitleFont.Size,
+                .TitleFontStyle = TitleFont.Style,
+                .LabelFontFamily = LabelFont.Family,
+                .LabelFontStyle = LabelFont.Style,
                 .LockPosition = LockPosition,
                 .LockSize = LockSize,
                 .LockPositionBeforeFreeze = LockPositionBeforeFreeze,

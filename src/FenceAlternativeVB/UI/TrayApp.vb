@@ -442,7 +442,7 @@ Namespace UI
             If Not f.IsFolder AndAlso form.Frozen <> f.Frozen Then _manager.SetFrozen(f, form.Frozen)
             If form.LockPosition <> f.LockPosition Then _manager.SetLockPosition(f, form.LockPosition)
             If form.LockSize <> f.LockSize Then _manager.SetLockSize(f, form.LockSize)
-            _manager.SetFenceLayout(f, form.FitWidth, form.LabelFontSize)
+            _manager.SetFenceLayout(f, form.FitWidth, form.TitleFontSpec, form.LabelFontSpec)
             _manager.UpdateFenceAppearance(f)
         End Sub
 
@@ -528,7 +528,13 @@ Namespace UI
                 s.DefaultTitleColorArgb = form.DefaultTitleColor.ToArgb()
                 s.DefaultLabelColorArgb = form.DefaultLabelColor.ToArgb()
                 s.DefaultOpacity = form.DefaultOpacity
-                s.DefaultLabelFontSize = Fence.ClampFontSize(form.DefaultLabelFontSize)
+                Dim titleFont = form.DefaultTitleFont, labelFont = form.DefaultLabelFont
+                s.DefaultLabelFontSize = Fence.ClampFontSize(labelFont.Size)
+                s.DefaultLabelFontFamily = labelFont.Family
+                s.DefaultLabelFontStyle = labelFont.Style
+                s.DefaultTitleFontFamily = titleFont.Family
+                s.DefaultTitleFontSize = Fence.ClampTitleFontSize(titleFont.Size)
+                s.DefaultTitleFontStyle = titleFont.Style
                 s.DefaultFolderMaxItems = FolderItems.ClampMaxItems(form.DefaultFolderMaxItems)
                 s.DefaultFitWidth = form.DefaultFitWidth
                 s.AutoSnapshotDelaySeconds = form.AutoSnapshotDelaySeconds

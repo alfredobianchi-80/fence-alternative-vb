@@ -40,6 +40,13 @@ Namespace Model
         ''' <summary>Dimensione del testo dei nomi delle icone per i nuovi contenitori, in punti (7–16).</summary>
         Public Property DefaultLabelFontSize As Double = 9.0
 
+        ''' <summary>Carattere predefinito dei nuovi contenitori: titolo (tipo, dimensione in punti, stile) e nomi (tipo e stile; la dimensione è DefaultLabelFontSize).</summary>
+        Public Property DefaultTitleFontFamily As String = FontSpec.DefaultFamily
+        Public Property DefaultTitleFontSize As Double = FontSpec.DefaultTitleSize
+        Public Property DefaultTitleFontStyle As Integer = FontSpec.DefaultTitleStyle
+        Public Property DefaultLabelFontFamily As String = FontSpec.DefaultFamily
+        Public Property DefaultLabelFontStyle As Integer
+
         ''' <summary>Numero massimo di elementi mostrati per i nuovi contenitori Cartella (10–2000).</summary>
         Public Property DefaultFolderMaxItems As Integer = 500
 
@@ -160,6 +167,16 @@ Namespace Model
         Public Property LabelFontSize As Double = 9.0
 
         ''' <summary>
+        ''' Carattere del titolo (tipo, dimensione in punti 7–20, stile: 1 grassetto, 2 corsivo, 4 sottolineato, 8 barrato)
+        ''' e dei nomi (tipo e stile). I valori iniziali sono l'aspetto delle versioni precedenti: Segoe UI 9,5 grassetto / normale.
+        ''' </summary>
+        Public Property TitleFontFamily As String = FontSpec.DefaultFamily
+        Public Property TitleFontSize As Double = FontSpec.DefaultTitleSize
+        Public Property TitleFontStyle As Integer = FontSpec.DefaultTitleStyle
+        Public Property LabelFontFamily As String = FontSpec.DefaultFamily
+        Public Property LabelFontStyle As Integer
+
+        ''' <summary>
         ''' Elementi contenuti (percorso completo), nell'ordine in cui sono mostrati: file del desktop per i contenitori
         ''' Desktop, file e cartelle di qualsiasi posizione (o copie dei collegamenti nella cartella Collegamenti) per i Links.
         ''' </summary>
@@ -186,6 +203,39 @@ Namespace Model
 
         Public Function Clone() As ProgramLink
             Return DirectCast(MemberwiseClone(), ProgramLink)
+        End Function
+    End Class
+
+    ''' <summary>Carattere di un testo dei contenitori: tipo, dimensione in punti e stile (valori di System.Drawing.FontStyle).</summary>
+    Public NotInheritable Class FontSpec
+        Public Const DefaultFamily As String = "Segoe UI"
+        Public Const DefaultTitleSize As Double = 9.5
+        Public Const DefaultTitleStyle As Integer = 1 ' grassetto
+
+        Public Property Family As String = DefaultFamily
+        Public Property Size As Double = 9.0
+        Public Property Style As Integer
+
+        Public Sub New()
+        End Sub
+
+        Public Sub New(family As String, size As Double, style As Integer)
+            Me.Family = If(String.IsNullOrWhiteSpace(family), DefaultFamily, family)
+            Me.Size = size
+            Me.Style = style And &HF
+        End Sub
+
+        Public Function Clone() As FontSpec
+            Return New FontSpec(Family, Size, Style)
+        End Function
+
+        Public Overrides Function Equals(obj As Object) As Boolean
+            Dim o = TryCast(obj, FontSpec)
+            Return o IsNot Nothing AndAlso String.Equals(o.Family, Family, StringComparison.OrdinalIgnoreCase) AndAlso o.Size = Size AndAlso o.Style = Style
+        End Function
+
+        Public Overrides Function GetHashCode() As Integer
+            Return StringComparer.OrdinalIgnoreCase.GetHashCode(Family) Xor Size.GetHashCode() Xor Style
         End Function
     End Class
 

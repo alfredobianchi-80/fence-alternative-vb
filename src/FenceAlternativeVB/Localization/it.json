@@ -237,5 +237,11 @@
   "folder.partial": "({0} di {1})",
   "folder.maxItems": "Elementi mostrati:",
   "settings.defaultFolderMaxItems": "Elementi mostrati nei contenitori Cartella:",
-  "fence.sortNameDesc": "Per nome (decrescente)"
+  "fence.sortNameDesc": "Per nome (decrescente)",
+  "font.title": "Carattere del titolo:",
+  "font.labels": "Carattere dei nomi delle icone:",
+  "font.bold": "grassetto",
+  "font.italic": "corsivo",
+  "font.underline": "sottolineato",
+  "font.strikeout": "barrato"
 }

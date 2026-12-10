@@ -22,7 +22,7 @@ Run `release\FenceAlternativeVB.exe`. An icon appears next to the clock. On firs
 
 | Action | How |
 |---|---|
-| New fence | Tray icon menu → **New fence**, or right-click a fence title |
+| New fence | Tray icon menu → **New fence** → **Desktop icons** or **Links** (see below), or right-click a fence title |
 | Put files in a fence | Drag them onto it, from the desktop or a folder (same drive: moved to the desktop; other drive: copied; Ctrl = copy, Shift = move) |
 | Move between fences or reorder | Drag them to the desired spot |
 | Take them out | Drag them onto the desktop, or right-click → **Remove from fence** |
@@ -44,6 +44,28 @@ Run `release\FenceAlternativeVB.exe`. An icon appears next to the clock. On firs
 | Custom icon | Right-click one or more icons → **Change icon…** / **Use an image as icon…** / **Restore original icon** |
 
 Loose desktop icons that end up under a fence are moved to a free spot.
+
+### Links fences
+
+Since version 0.5 there are two kinds of fence, chosen when creating it (**New fence** → **Desktop icons** or **Links**;
+the kind cannot be changed later):
+
+- **Desktop icons**: the fence described so far; its files stay on the desktop, hidden while they are in the fence.
+- **Links**: holds only **references** to files and folders anywhere (other drives, network folders, Start menu…),
+  with nothing on the desktop. A small shortcut arrow is shown in the title.
+
+In a links fence:
+
+- dragging files or folders in only adds a reference: nothing is moved, copied or hidden. `.lnk`/`.url` shortcuts are copied
+  into the `Collegamenti` data folder, so they keep working if the original (e.g. the one on the desktop) is deleted;
+- an icon dragged from the desktop stays on the desktop; the same item can be in several links fences;
+- **Del** and **Remove from fence** only remove the reference: the real file is not touched. **Delete**, **Rename** and **Cut**
+  are removed from the Windows menu;
+- dragging an item out (to the desktop or a folder) makes Windows create a copy or a shortcut, never a move, and the item stays in the fence;
+- unreachable items (moved or deleted files, network unavailable) stay in the fence with a faded icon and are checked again
+  every 30 seconds; network paths are checked in the background without blocking the program;
+- reordering, sorting, custom names and icons, locks, freezing and snapshots work as in the other fences.
+  **Receive new desktop files** is not available.
 
 ### Displayed names
 
@@ -105,7 +127,7 @@ The interface is available in **Italian** and **English**: menu → **Language**
 
 ### Desktop right-click menu
 
-Right-click an empty spot of the desktop → **Fence Alternative VB**: **New fence** (created where you right-clicked),
+Right-click an empty spot of the desktop → **Fence Alternative VB**: **New fence** and **New links fence** (created where you right-clicked),
 **Settings…**, **About…**, **Manage snapshots…**, **Save snapshot…**. On Windows 11 it is in the classic menu
 (**Show more options** or Shift+right-click). If the program is not running it starts and runs the command.
 It can be turned off in **Settings**.
@@ -128,7 +150,7 @@ Menu → **Start with Windows** (or the checkbox in **Settings**). It uses the "
 
 ### Data
 
-Normally `%AppData%\FenceAlternativeVB\` (menu → **Open the data folder**): `stato.json`, `Istantanee\*.json`, `Icone\*.png`, `Lingue\`, `registro.log`.
+Normally `%AppData%\FenceAlternativeVB\` (menu → **Open the data folder**): `stato.json`, `Istantanee\*.json`, `Icone\*.png`, `Collegamenti\` (copies of the shortcuts in links fences), `Lingue\`, `registro.log`.
 With **Data folder inside the program folder** (in **Settings**) the data is in `Dati\` next to `FenceAlternativeVB.exe`
 (portable mode); changing the option moves the files, and if the destination already has data you choose which to keep
 (the other is kept in a `Backup yyyymmdd-hhmmss` subfolder). Not possible in protected folders such as Program Files

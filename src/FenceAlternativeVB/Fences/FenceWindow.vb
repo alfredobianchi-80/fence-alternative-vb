@@ -37,6 +37,16 @@ Namespace Fences
         ''' <summary>Comandi di Windows tolti dal menu quando il contenuto è congelato.</summary>
         Private Shared ReadOnly FrozenBlockedVerbs As String() = {"delete", "rename", "cut"}
 
+        ''' <summary>
+        ''' Comandi di Windows tolti dal menu: con il contenuto congelato e sempre nei contenitori di collegamenti,
+        ''' dove i file stanno altrove e non devono essere eliminati, rinominati o tagliati da qui.
+        ''' </summary>
+        Private ReadOnly Property BlockedVerbs As String()
+            Get
+                Return If(_fence.Frozen OrElse Not _fence.IsDesktop, FrozenBlockedVerbs, Nothing)
+            End Get
+        End Property
+
         Private ReadOnly _fence As Fence
         Private ReadOnly _host As IFenceHost
         Private ReadOnly _dropTarget As DropTarget
@@ -370,7 +380,7 @@ Namespace Fences
                 Using sf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center, .Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
                     Using titleBrush As New SolidBrush(_fence.TitleColor)
                         ' margine simmetrico: il titolo resta centrato e non copre puntina, lucchetto e vassoio
-                        Dim glyphs As Integer = If(_fence.AlwaysVisible, 1, 0) + If(_fence.Frozen, 1, 0) + If(_fence.ReceivesNewFiles, 1, 0)
+                        Dim glyphs As Integer = If(_fence.AlwaysVisible, 1, 0) + If(_fence.Frozen, 1, 0) + If(_fence.ReceivesNewFiles, 1, 0) + If(_fence.IsDesktop, 0, 1)
                         Dim inset As Single = If(glyphs = 0, S(8), S(10) + glyphs * S(15))
                         g.DrawString(_fence.Title, titleFont, titleBrush, New RectangleF(inset, 0, Math.Max(1.0F, area.Width - 2 * inset), _fence.HeaderHeight), sf)
                     End Using
@@ -424,6 +434,20 @@ Namespace Fences
                 glyphX += S(15)
             End If
 
+            ' freccia dei collegamenti: contenitore di collegamenti (riferimenti a file e cartelle di qualsiasi posizione)
+            If Not _fence.IsDesktop Then
+                Using linkPen As New Pen(_fence.TitleColor, Math.Max(1.5F, S(2) * 0.8F)) With {.LineJoin = LineJoin.Round, .StartCap = LineCap.Round, .EndCap = LineCap.Round}
+                    Dim cx As Single = glyphX, mid As Single = _fence.HeaderHeight / 2.0F, h As Single = S(5)
+                    ' riquadro con una freccia che esce in alto a destra, come la sovrapposizione dei collegamenti di Windows
+                    g.DrawLines(linkPen, New PointF() {
+                        New PointF(cx + S(1), mid - h), New PointF(cx - h, mid - h), New PointF(cx - h, mid + h), New PointF(cx + h, mid + h), New PointF(cx + h, mid)
+                    })
+                    g.DrawLine(linkPen, cx - S(1), mid + S(1), cx + h + S(1), mid - h - S(1))
+                    g.DrawLines(linkPen, New PointF() {New PointF(cx + S(1), mid - h - S(1)), New PointF(cx + h + S(1), mid - h - S(1)), New PointF(cx + h + S(1), mid - S(1))})
+                End Using
+                glyphX += S(15)
+            End If
+
             ' bordo (più evidente mentre si trascina qualcosa sopra)
             Using path = Rounded(outer, radius)
                 Using pen As New Pen(Color.FromArgb(If(_dropHover, 230, 70), 255, 255, 255), If(_dropHover, S(2), 1))
@@ -459,22 +483,39 @@ Namespace Fences
                                         End If
                                     End Using
                                 End If
-                                Dim itemIcon = If(_host.CustomIcon(id, IconPx), ShellItems.GetIcon(id, IconPx))
+                                Dim itemIcon = _host.ItemIcon(_fence, id, IconPx)
                                 Dim ix As Integer = cellRc.X + (cellRc.Width - IconPx) \ 2, iy As Integer = cellRc.Y + S(6)
-                                If itemIcon IsNot Nothing Then g.DrawImage(itemIcon, ix, iy, IconPx, IconPx)
+                                Dim unavailable As Boolean = _host.IsItemUnavailable(_fence, id)
+                                If itemIcon IsNot Nothing Then
+                                    If unavailable Then
+                                        ' elemento non raggiungibile (es. rete): icona sbiadita
+                                        Using ia As New ImageAttributes()
+                                            ia.SetColorMatrix(New ColorMatrix() With {.Matrix33 = 0.4F})
+                                            g.DrawImage(itemIcon, New Rectangle(ix, iy, IconPx, IconPx), 0, 0, itemIcon.Width, itemIcon.Height, GraphicsUnit.Pixel, ia)
+                                        End Using
+                                    Else
+                                        g.DrawImage(itemIcon, ix, iy, IconPx, IconPx)
+                                    End If
+                                End If
 
                                 Dim label As New RectangleF(cellRc.X + S(3), iy + IconPx + S(4), cellRc.Width - S(6), 2 * LineHeight)
                                 Dim name = _host.DisplayName(id)
                                 Dim shadow = label
                                 shadow.Offset(1, 1)
                                 g.DrawString(name, labelFont, shadowBrush, shadow, sf)
-                                g.DrawString(name, labelFont, textBrush, label, sf)
+                                If unavailable Then
+                                    Using dimBrush As New SolidBrush(Color.FromArgb(_fence.LabelColor.A * 55 \ 100, _fence.LabelColor))
+                                        g.DrawString(name, labelFont, dimBrush, label, sf)
+                                    End Using
+                                Else
+                                    g.DrawString(name, labelFont, textBrush, label, sf)
+                                End If
                             Next
 
                             If _fence.Items.Count = 0 Then
                                 Using hint As New SolidBrush(Color.FromArgb(170, _fence.LabelColor))
                                     Using csf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                                        g.DrawString(L.T("fence.dropHint"), labelFont, hint, content, csf)
+                                        g.DrawString(L.T(If(_fence.IsDesktop, "fence.dropHint", "fence.dropHintLinks")), labelFont, hint, content, csf)
                                     End Using
                                 End Using
                             End If
@@ -894,14 +935,17 @@ Namespace Fences
             items.Insert(0, id)
             Dim extra As New List(Of (Id As Integer, Text As String))()
             If Not _fence.Frozen Then
-                extra.Add((ExtraRemove, L.T("fence.removeItem")))
+                extra.Add((ExtraRemove, L.T(If(_fence.IsDesktop, "fence.removeItem", "fence.removeLink"))))
                 extra.Add((ExtraRename, L.T("fence.renameItem")))
                 If items.Any(Function(x) _host.HasCustomName(x)) Then extra.Add((ExtraNameReset, L.T("item.resetName")))
                 extra.Add((ExtraIconFile, L.T("icon.changeFromFile")))
                 extra.Add((ExtraIconImage, L.T("icon.changeFromImage")))
                 If items.Any(Function(x) _host.HasCustomIcon(x)) Then extra.Add((ExtraIconReset, L.T("icon.reset")))
             End If
-            Dim result = ShellContextMenu.Show(Handle, items, screen, extra, If(_fence.Frozen, FrozenBlockedVerbs, Nothing))
+            ' elementi dei collegamenti non raggiungibili o non ancora verificati: solo le voci del programma
+            Dim result = If(items.All(Function(x) _host.IsItemReachable(_fence, x)),
+                ShellContextMenu.Show(Handle, items, screen, extra, BlockedVerbs),
+                ShellContextMenu.ShowExtrasOnly(Handle, screen, extra))
             If _fence.Frozen Then Return ' per sicurezza: nessuna modifica al contenuto
             Select Case If(result.ExtraId, 0)
                 Case ExtraRemove : _host.RemoveFromFence(_fence, items)
@@ -946,9 +990,9 @@ Namespace Fences
                         Render()
                     End If
                 Case &H43 ' Ctrl+C
-                    If ctrl AndAlso items.Count > 0 Then ShellContextMenu.InvokeVerb(Handle, items, "copy")
+                    If ctrl AndAlso items.Count > 0 AndAlso items.All(Function(x) _host.IsItemReachable(_fence, x)) Then ShellContextMenu.InvokeVerb(Handle, items, "copy")
                 Case &H58 ' Ctrl+X
-                    If ctrl AndAlso items.Count > 0 AndAlso Not _fence.Frozen Then ShellContextMenu.InvokeVerb(Handle, items, "cut")
+                    If ctrl AndAlso items.Count > 0 AndAlso Not _fence.Frozen AndAlso _fence.IsDesktop Then ShellContextMenu.InvokeVerb(Handle, items, "cut")
                 Case &H26 : MoveFocus(-Grid().Cols) ' su
                 Case &H28 : MoveFocus(Grid().Cols)  ' giù
                 Case &H25 : MoveFocus(-1)           ' sinistra

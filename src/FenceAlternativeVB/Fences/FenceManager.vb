@@ -5,6 +5,7 @@ Imports System.IO
 Imports System.Linq
 Imports System.Runtime.InteropServices
 Imports System.Threading
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports FenceAlternative.Desktop
 Imports FenceAlternative.Localization
@@ -27,6 +28,10 @@ Namespace Fences
     ''' - Le icone del desktop che finiscono sotto un contenitore vengono spostate in un punto libero.
     ''' - Alla chiusura gli originali tornano visibili, disposti nell'area di ogni contenitore;
     '''   all'avvio successivo vengono nascosti di nuovo.
+    '''
+    ''' Tutto questo vale per i contenitori del desktop (FenceKind.Desktop). I contenitori di collegamenti
+    ''' (FenceKind.Links) contengono solo riferimenti a file e cartelle di qualsiasi posizione: niente viene
+    ''' spostato, copiato (tranne i file .lnk/.url, copiati nella cartella Collegamenti) o nascosto.
     ''' </summary>
     Friend NotInheritable Class FenceManager
         Implements IFenceHost, IDisposable
@@ -48,6 +53,9 @@ Namespace Fences
 
             Private ReadOnly _owner As FenceManager
             Private _releasedOnDesktop As Boolean
+
+            ''' <summary>Intercetta il rilascio su un punto vuoto del desktop (false: lo lascia fare a Esplora risorse).</summary>
+            Public Property InterceptDesktop As Boolean = True
             Private _releasePoint As Point
 
             Public Property ReleasedOnDesktop As Boolean
@@ -78,7 +86,7 @@ Namespace Fences
                 Dim pt As WinPoint
                 GetCursorPos(pt)
                 Dim p As New Point(pt.X, pt.Y)
-                If _owner.IsEmptyDesktopPoint(p) Then
+                If InterceptDesktop AndAlso _owner.IsEmptyDesktopPoint(p) Then
                     ReleasedOnDesktop = True
                     ReleasePoint = p
                     Return ShellNative.DRAGDROP_S_CANCEL
@@ -121,6 +129,11 @@ Namespace Fences
         Private ReadOnly _recoverTimer As New Timer() With {.Interval = 2500}
         Private ReadOnly _autoSnapshotTimer As New Timer() With {.Interval = 30000}
         Private ReadOnly _newFilesTimer As New Timer() With {.Interval = 1000}
+        Private ReadOnly _linkTimer As New Timer() With {.Interval = 30000}
+
+        ' contenitori di collegamenti: elementi verificati (true = raggiungibile, false = non raggiungibile; assente = da verificare)
+        Private ReadOnly _linkState As New Dictionary(Of String, Boolean)(StringComparer.OrdinalIgnoreCase)
+        Private _linkCheckRunning As Boolean
 
         ' nuovi file del desktop in attesa di finire nel contenitore che li riceve
         Private ReadOnly _newFiles As New Dictionary(Of String, NewFile)(StringComparer.OrdinalIgnoreCase)
@@ -231,6 +244,7 @@ Namespace Fences
                                                     CreateAutoSnapshot()
                                                 End Sub
             AddHandler _newFilesTimer.Tick, Sub(s, e) ProcessNewFiles()
+            AddHandler _linkTimer.Tick, Sub(s, e) CheckLinks()
             AddHandler _hook.DoubleClick, AddressOf OnDoubleClick
         End Sub
 
@@ -254,6 +268,7 @@ Namespace Fences
                 _looseRel(kv.Key) = kv.Value
             Next
             CleanupCustomIcons()
+            CleanupLinkCopies()
             _screenSignature = ScreenSignature()
             _hook.Enabled = Settings.DoubleClickToHide
 
@@ -267,6 +282,7 @@ Namespace Fences
             RequestRecovery(Function() FullRebuild(layout, restoreLoose), delayed:=False)
             StartWatcher()
             _pollTimer.Start()
+            _linkTimer.Start()
         End Sub
 
         Public Sub OnExplorerRestarted()
@@ -388,16 +404,23 @@ Namespace Fences
                 For Each fd As FenceData In layout.Fences
                     _fences.Add(New Fence(fd, defaultColor))
                 Next
+                ' gli elementi dei collegamenti tengono nome e icona anche se ora non sono raggiungibili (prima il controllo
+                ' sull'insieme: verificare un percorso di rete può bloccare per molti secondi)
+                Dim links As New HashSet(Of String)(layout.Fences.Where(Function(x) x.Kind <> FenceKind.Desktop).SelectMany(Function(x) x.Items),
+                                                    StringComparer.OrdinalIgnoreCase)
                 _customIcons.Clear()
                 For Each kv In layout.CustomIcons
-                    If ShellItems.Exists(kv.Key) Then _customIcons(kv.Key) = kv.Value
+                    If links.Contains(kv.Key) OrElse ShellItems.Exists(kv.Key) Then _customIcons(kv.Key) = kv.Value
                 Next
                 _customNames.Clear()
                 For Each kv In layout.CustomNames
-                    If ShellItems.Exists(kv.Key) AndAlso Not String.IsNullOrWhiteSpace(kv.Value) Then _customNames(kv.Key) = kv.Value
+                    If String.IsNullOrWhiteSpace(kv.Value) Then Continue For
+                    If links.Contains(kv.Key) OrElse ShellItems.Exists(kv.Key) Then _customNames(kv.Key) = kv.Value
                 Next
                 ReadVisible()
                 ApplyMembership(layout)
+                _linkState.Clear()
+                CheckLinks()
                 For Each f In _fences
                     CreateWindow(f)
                 Next
@@ -425,7 +448,7 @@ Namespace Fences
                     CreateWindow(f)
                 Next
                 ' file dei contenitori resi visibili da altri nel frattempo
-                For Each f In _fences
+                For Each f In _fences.Where(Function(x) x.IsDesktop)
                     For Each id In f.Items
                         Hide(id)
                     Next
@@ -456,6 +479,13 @@ Namespace Fences
         Private Sub ApplyMembership(layout As LayoutData)
             Dim members As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
             For Each f In _fences
+                If Not f.IsDesktop Then
+                    ' collegamenti: restano anche se ora non raggiungibili (es. rete); solo i doppioni vengono tolti
+                    Dim unique = f.Items.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+                    f.Items.Clear()
+                    f.Items.AddRange(unique)
+                    Continue For
+                End If
                 Dim valid As New List(Of String)()
                 For Each id In f.Items
                     If Not ShellItems.Exists(id) OrElse Not DesktopFolders.IsDesktopItem(id) OrElse Not members.Add(id) Then Continue For
@@ -603,7 +633,7 @@ Namespace Fences
             WatchShowHidden()
 
             ' un file di un contenitore è tornato visibile (attributo tolto da altri): lo nascondo di nuovo
-            For Each f In _fences
+            For Each f In _fences.Where(Function(x) x.IsDesktop)
                 For Each id In f.Items
                     If _visible.ContainsKey(id) AndAlso Not FileOps.IsHidden(id) _
                         AndAlso (_publicAccess OrElse Not DesktopFolders.IsOnPublicDesktop(id)) Then
@@ -634,8 +664,14 @@ Namespace Fences
             If changed Then ScheduleSave()
         End Sub
 
+        ''' <summary>Il file è in un contenitore del desktop (quindi nascosto)? I contenitori di collegamenti non contano.</summary>
         Private Function IsMember(id As String) As Boolean
-            Return _fences.Any(Function(f) f.Items.Contains(id, StringComparer.OrdinalIgnoreCase))
+            Return _fences.Any(Function(f) f.IsDesktop AndAlso f.Items.Contains(id, StringComparer.OrdinalIgnoreCase))
+        End Function
+
+        ''' <summary>L'elemento è in un contenitore di collegamenti?</summary>
+        Private Function IsLinkItem(id As String) As Boolean
+            Return _fences.Any(Function(f) Not f.IsDesktop AndAlso f.Items.Contains(id, StringComparer.OrdinalIgnoreCase))
         End Function
 
         Private Function IsCovered(itemPos As Point) As Boolean
@@ -829,20 +865,26 @@ Namespace Fences
             ShellItems.InvalidateIcon(path)
             Dim touched As Boolean = False
             For Each f In _fences
-                If f.Items.RemoveAll(Function(x) String.Equals(x, path, StringComparison.OrdinalIgnoreCase)) > 0 Then
+                If f.IsDesktop AndAlso f.Items.RemoveAll(Function(x) String.Equals(x, path, StringComparison.OrdinalIgnoreCase)) > 0 Then
                     f.Window?.ItemsChanged()
                     touched = True
                 End If
             Next
             _hiddenByApp.Remove(path)
             _looseRel.Remove(path)
-            If _customIcons.Remove(path) Then touched = True
-            If _customNames.Remove(path) Then touched = True
+            If IsLinkItem(path) Then
+                ' nei contenitori di collegamenti resta, segnato come non raggiungibile (con nome e icona personalizzati)
+                SetLinkState(path, False)
+                RenderLinkFences()
+            Else
+                If _customIcons.Remove(path) Then touched = True
+                If _customNames.Remove(path) Then touched = True
+            End If
             If touched Then SaveNow()
         End Sub
 
         Private Sub OnChanged(path As String)
-            If Not IsMember(path) Then Return
+            If Not _fences.Any(Function(f) f.Items.Contains(path, StringComparer.OrdinalIgnoreCase)) Then Return
             ShellItems.InvalidateIcon(path)
             For Each f In _fences
                 If f.Items.Contains(path, StringComparer.OrdinalIgnoreCase) Then f.Window?.Render()
@@ -862,6 +904,7 @@ Namespace Fences
 
         ''' <summary>Sceglie il contenitore che riceve i nuovi file (null = nessuno).</summary>
         Public Sub SetNewFilesFence(fence As Fence)
+            If fence IsNot Nothing AndAlso Not fence.IsDesktop Then Return ' solo i contenitori del desktop ricevono i nuovi file
             For Each f In _fences
                 Dim receives As Boolean = f Is fence
                 If f.ReceivesNewFiles = receives Then Continue For
@@ -969,12 +1012,21 @@ Namespace Fences
 
         Public Sub OpenItems(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.OpenItems
             For Each id In items.Take(20)
+                If Not fence.IsDesktop AndAlso IsUnavailable(id) Then
+                    RaiseEvent Notice(L.F("links.unavailable", DisplayName(id)))
+                    Continue For
+                End If
                 ShellItems.Open(id)
             Next
         End Sub
 
         Public Sub DeleteItems(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.DeleteItems
             If fence.Frozen Then Return
+            If Not fence.IsDesktop Then
+                ' collegamenti: Canc toglie solo il riferimento, il file vero non viene toccato
+                RemoveFromFence(fence, items)
+                Return
+            End If
             ' tornano visibili prima del Cestino: se poi vengono ripristinati non devono restare nascosti
             For Each id In items
                 Unhide(id)
@@ -995,6 +1047,13 @@ Namespace Fences
 
         Public Sub RemoveFromFence(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.RemoveFromFence
             If fence.Frozen Then Return
+            If Not fence.IsDesktop Then
+                fence.Items.RemoveAll(Function(x) items.Contains(x, StringComparer.OrdinalIgnoreCase))
+                fence.Window?.ItemsChanged()
+                CheckLinks()
+                SaveNow()
+                Return
+            End If
             For Each id In items
                 fence.Items.RemoveAll(Function(x) String.Equals(x, id, StringComparison.OrdinalIgnoreCase))
                 Unhide(id)
@@ -1006,6 +1065,10 @@ Namespace Fences
 
         Public Sub BeginDragOut(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.BeginDragOut
             If fence.Frozen Then Return
+            If Not fence.IsDesktop Then
+                BeginLinksDragOut(fence, items)
+                Return
+            End If
             Dim list = items.ToList()
             Dim hwnd = Owner(fence)
             ' visibili durante il trascinamento: così, se finiscono in un'altra cartella, non restano nascosti
@@ -1082,6 +1145,35 @@ Namespace Fences
             SaveNow()
         End Sub
 
+        ''' <summary>
+        ''' Trascinamento da un contenitore di collegamenti: verso altri programmi o cartelle solo copia o collegamento
+        ''' (mai spostamento: i file stanno altrove e non devono muoversi per sbaglio); l'elemento resta nel contenitore.
+        ''' Verso un contenitore il rilascio lo gestisce Drop (riordino o spostamento del riferimento).
+        ''' </summary>
+        Private Sub BeginLinksDragOut(fence As Fence, items As IReadOnlyList(Of String))
+            Dim list = items.Where(Function(x) IsVerified(x)).ToList() ' solo elementi raggiungibili
+            If list.Count = 0 Then Return
+            Dim hwnd = Owner(fence)
+            Dim data = ShellItems.GetDataObject(hwnd, list)
+            If data Is Nothing Then Return
+            Dim ctx As New DragContext With {.Source = fence, .Items = list}
+            ' elementi che stanno già sul desktop, rilasciati su un punto vuoto del desktop: niente da fare
+            Dim source As New FenceDropSource(Me) With {.InterceptDesktop = list.All(Function(x) DesktopFolders.IsDesktopItem(x))}
+            Dim sourcePtr = Marshal.GetComInterfaceForObject(source, GetType(IOleDropSource))
+            _drag = ctx
+            Try
+                Dim effect As UInteger
+                ShellNative.SHDoDragDrop(hwnd, data, sourcePtr, ShellNative.DROPEFFECT_COPY Or ShellNative.DROPEFFECT_LINK, effect)
+            Catch ex As Exception
+                Log.Error("Trascinamento da un contenitore di collegamenti", ex)
+            Finally
+                _drag = Nothing
+                Marshal.Release(sourcePtr)
+                If Marshal.IsComObject(data) Then Marshal.ReleaseComObject(data)
+            End Try
+            If ctx.Handled Then SaveNow()
+        End Sub
+
         Private Shared Function GetPaths(data As ComDataObject) As String()
             Try
                 Dim wrapper As New DataObject(data)
@@ -1093,9 +1185,20 @@ Namespace Fences
 
         Public Function QueryDrop(fence As Fence, data As ComDataObject, keyState As UInteger) As UInteger Implements IFenceHost.QueryDrop
             If fence.Frozen Then Return ShellNative.DROPEFFECT_NONE ' contenuto congelato: non si aggiunge né si riordina
-            If _drag IsNot Nothing Then Return If(_drag.Source.Frozen, ShellNative.DROPEFFECT_NONE, ShellNative.DROPEFFECT_MOVE)
+            If _drag IsNot Nothing Then
+                Dim src = _drag.Source
+                If Not fence.IsDesktop Then
+                    ' verso un contenitore di collegamenti: riordino, spostamento del riferimento o riferimento a icone del desktop
+                    ' (da un contenitore del desktop il file resta dov'è, quindi va bene anche se quello è congelato)
+                    Return If(src.Frozen AndAlso Not src.IsDesktop, ShellNative.DROPEFFECT_NONE, ShellNative.DROPEFFECT_LINK)
+                End If
+                If src.IsDesktop Then Return If(src.Frozen, ShellNative.DROPEFFECT_NONE, ShellNative.DROPEFFECT_MOVE)
+                ' da un contenitore di collegamenti a uno del desktop: solo elementi che stanno già sul desktop
+                Return If(_drag.Items.All(Function(x) DesktopFolders.IsDesktopItem(x)), ShellNative.DROPEFFECT_COPY, ShellNative.DROPEFFECT_NONE)
+            End If
             Dim paths = GetPaths(data)
             If paths.Length = 0 Then Return ShellNative.DROPEFFECT_NONE
+            If Not fence.IsDesktop Then Return ShellNative.DROPEFFECT_LINK ' collegamenti: si aggiunge solo un riferimento
             If paths.All(Function(p) DesktopFolders.IsDesktopItem(p)) Then Return ShellNative.DROPEFFECT_MOVE
             If (keyState And ShellNative.MK_CONTROL) <> 0UI Then Return ShellNative.DROPEFFECT_COPY
             If (keyState And ShellNative.MK_SHIFT) <> 0UI Then Return ShellNative.DROPEFFECT_MOVE
@@ -1107,6 +1210,17 @@ Namespace Fences
 
         Public Sub Drop(fence As Fence, data As ComDataObject, keyState As UInteger, insertIndex As Integer) Implements IFenceHost.Drop
             If fence.Frozen Then Return
+            If _drag IsNot Nothing AndAlso Not fence.IsDesktop Then
+                DropOnLinks(fence, _drag.Source, _drag.Items, insertIndex)
+                _drag.Handled = True
+                Return
+            End If
+            If _drag IsNot Nothing AndAlso Not _drag.Source.IsDesktop Then
+                ' da un contenitore di collegamenti a uno del desktop: entrano le icone del desktop, il riferimento resta
+                AddToFence(fence, _drag.Items.Where(Function(x) DesktopFolders.IsDesktopItem(x)).ToList(), insertIndex)
+                _drag.Handled = True
+                Return
+            End If
             If _drag IsNot Nothing Then
                 ' da un contenitore (anche lo stesso): cambia solo l'appartenenza o l'ordine
                 Dim ids = _drag.Items
@@ -1114,7 +1228,7 @@ Namespace Fences
                 If _drag.Source Is fence Then
                     index -= fence.Items.Take(Math.Min(insertIndex, fence.Items.Count)).Count(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase))
                 End If
-                For Each f In _fences
+                For Each f In _fences.Where(Function(x) x.IsDesktop)
                     If f.Items.RemoveAll(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase)) > 0 AndAlso f IsNot fence Then f.Window?.ItemsChanged()
                 Next
                 fence.Items.InsertRange(Math.Clamp(index, 0, fence.Items.Count), ids)
@@ -1125,6 +1239,10 @@ Namespace Fences
             End If
 
             Dim paths = GetPaths(data).ToList()
+            If Not fence.IsDesktop Then
+                AddLinks(fence, paths, insertIndex)
+                Return
+            End If
             Dim publicItems = paths.Where(Function(p) DesktopFolders.IsOnPublicDesktop(p)).ToList()
             If publicItems.Count > 0 AndAlso Not _publicAccess Then
                 ' serve il permesso: lo chiede l'interfaccia, fuori dal trascinamento
@@ -1148,7 +1266,7 @@ Namespace Fences
         ''' </summary>
         Public Function ReleasePublicItems() As Integer
             Dim count As Integer = 0
-            For Each f In _fences
+            For Each f In _fences.Where(Function(x) x.IsDesktop)
                 Dim items = f.Items.Where(Function(x) DesktopFolders.IsOnPublicDesktop(x)).ToList()
                 If items.Count = 0 Then Continue For
                 For Each id In items
@@ -1165,14 +1283,15 @@ Namespace Fences
 
         ''' <summary>Aggiunge elementi del desktop al contenitore (usato anche dopo la concessione del permesso).</summary>
         Public Sub AddItems(fence As Fence, paths As IReadOnlyList(Of String), index As Integer)
-            If _fences.Contains(fence) AndAlso Not fence.Frozen Then AddToFence(fence, paths, index)
+            If Not _fences.Contains(fence) OrElse fence.Frozen Then Return
+            If fence.IsDesktop Then AddToFence(fence, paths, index) Else AddLinks(fence, paths, index)
         End Sub
 
         Private Sub AddToFence(fence As Fence, paths As IReadOnlyList(Of String), index As Integer)
             Dim added As New List(Of String)()
             For Each p In paths.Distinct(StringComparer.OrdinalIgnoreCase)
                 If Not ShellItems.Exists(p) Then Continue For
-                For Each f In _fences
+                For Each f In _fences.Where(Function(x) x.IsDesktop)
                     If f.Items.RemoveAll(Function(x) String.Equals(x, p, StringComparison.OrdinalIgnoreCase)) > 0 AndAlso f IsNot fence Then f.Window?.ItemsChanged()
                 Next
                 If Not Hide(p) Then
@@ -1187,11 +1306,183 @@ Namespace Fences
             SaveNow()
         End Sub
 
+        ' =====================================================================
+        ' Contenitori di collegamenti
+        ' =====================================================================
+
+        ''' <summary>
+        ''' Aggiunge riferimenti a file e cartelle di qualsiasi posizione: niente viene spostato o nascosto.
+        ''' I collegamenti .lnk/.url vengono copiati nella cartella Collegamenti, così restano validi anche se
+        ''' l'originale viene eliminato. Un elemento già presente nel contenitore viene solo spostato nel punto indicato.
+        ''' </summary>
+        Private Sub AddLinks(fence As Fence, paths As IEnumerable(Of String), index As Integer)
+            Dim added As New List(Of String)()
+            For Each p In paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+                Dim item = p
+                If LinkItems.IsShortcutFile(p) AndAlso Not LinkItems.IsStoredCopy(p) Then
+                    item = LinkItems.StoreCopy(p)
+                    If item Is Nothing Then
+                        RaiseEvent Notice(L.F("links.copyFailed", Path.GetFileName(p)))
+                        Continue For
+                    End If
+                End If
+                If added.Contains(item, StringComparer.OrdinalIgnoreCase) Then Continue For
+                Dim existing As Integer = fence.Items.FindIndex(Function(x) String.Equals(x, item, StringComparison.OrdinalIgnoreCase))
+                If existing >= 0 Then
+                    fence.Items.RemoveAt(existing)
+                    If existing < index Then index -= 1
+                End If
+                added.Add(item)
+            Next
+            index = Math.Clamp(index, 0, fence.Items.Count)
+            fence.Items.InsertRange(index, added)
+            CheckLinks()
+            fence.Window?.ItemsChanged()
+            SaveNow()
+        End Sub
+
+        ''' <summary>Rilascio di elementi trascinati da un contenitore su un contenitore di collegamenti.</summary>
+        Private Sub DropOnLinks(fence As Fence, source As Fence, ids As IReadOnlyList(Of String), insertIndex As Integer)
+            If source Is fence Then
+                ' riordino
+                Dim index As Integer = insertIndex - fence.Items.Take(Math.Min(insertIndex, fence.Items.Count)) _
+                                                     .Count(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase))
+                fence.Items.RemoveAll(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase))
+                fence.Items.InsertRange(Math.Clamp(index, 0, fence.Items.Count), ids)
+                fence.Window?.ItemsChanged()
+                SaveNow()
+                Return
+            End If
+            If Not source.IsDesktop Then
+                ' da un altro contenitore di collegamenti: il riferimento si sposta
+                source.Items.RemoveAll(Function(x) ids.Contains(x, StringComparer.OrdinalIgnoreCase))
+                source.Window?.ItemsChanged()
+            End If
+            ' da un contenitore del desktop: il file resta nel suo contenitore, qui si aggiunge un riferimento
+            AddLinks(fence, ids, insertIndex)
+        End Sub
+
+        ''' <summary>Elemento di un contenitore di collegamenti verificato e raggiungibile.</summary>
+        Private Function IsVerified(item As String) As Boolean
+            Dim ok As Boolean
+            Return _linkState.TryGetValue(item, ok) AndAlso ok
+        End Function
+
+        ''' <summary>Elemento di un contenitore di collegamenti verificato e non raggiungibile.</summary>
+        Private Function IsUnavailable(item As String) As Boolean
+            Dim ok As Boolean
+            Return _linkState.TryGetValue(item, ok) AndAlso Not ok
+        End Function
+
+        Public Function IsItemUnavailable(fence As Fence, item As String) As Boolean Implements IFenceHost.IsItemUnavailable
+            Return Not fence.IsDesktop AndAlso IsUnavailable(item)
+        End Function
+
+        Public Function IsItemReachable(fence As Fence, item As String) As Boolean Implements IFenceHost.IsItemReachable
+            Return fence.IsDesktop OrElse IsVerified(item)
+        End Function
+
+        ''' <summary>
+        ''' Icona da mostrare: quella personalizzata se c'è, altrimenti quella di Windows. Per gli elementi dei collegamenti
+        ''' non (ancora) verificati, l'icona generica del tipo di file, che non richiede di accedere al file.
+        ''' </summary>
+        Public Function ItemIcon(fence As Fence, item As String, sizePx As Integer) As Bitmap Implements IFenceHost.ItemIcon
+            Dim custom = CustomIcon(item, sizePx)
+            If custom IsNot Nothing Then Return custom
+            Return ShellItems.GetIcon(item, sizePx, generic:=Not fence.IsDesktop AndAlso Not IsVerified(item))
+        End Function
+
+        Private Function SetLinkState(path As String, available As Boolean) As Boolean
+            Dim old As Boolean
+            If _linkState.TryGetValue(path, old) AndAlso old = available Then Return False
+            _linkState(path) = available
+            If available Then ShellItems.InvalidateIcon(path) ' nome e icona letti di nuovo
+            Return True
+        End Function
+
+        Private Sub RenderLinkFences()
+            For Each f In _fences
+                If Not f.IsDesktop Then f.Window?.Render()
+            Next
+        End Sub
+
+        ''' <summary>
+        ''' Verifica quali elementi dei contenitori di collegamenti sono raggiungibili: subito quelli locali, in
+        ''' background quelli di rete (che possono bloccare per molti secondi). Chiamata all'avvio, a ogni
+        ''' aggiunta e ogni 30 secondi. Aggiorna anche le copie salvate con un'altra cartella dati.
+        ''' </summary>
+        Private Sub CheckLinks()
+            Dim changed As Boolean = False
+            Dim remapped As Boolean = False
+            For Each f In _fences.Where(Function(x) Not x.IsDesktop)
+                Dim fenceChanged As Boolean = False
+                For i As Integer = 0 To f.Items.Count - 1
+                    Dim mapped = LinkItems.Remap(f.Items(i))
+                    If String.Equals(mapped, f.Items(i), StringComparison.OrdinalIgnoreCase) Then Continue For
+                    f.Items(i) = mapped
+                    fenceChanged = True
+                Next
+                If fenceChanged Then
+                    f.Window?.ItemsChanged()
+                    remapped = True
+                End If
+            Next
+
+            Dim paths = _fences.Where(Function(x) Not x.IsDesktop).SelectMany(Function(x) x.Items).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+            For Each k In _linkState.Keys.Where(Function(x) Not paths.Contains(x, StringComparer.OrdinalIgnoreCase)).ToList()
+                _linkState.Remove(k)
+            Next
+            Dim remote As New List(Of String)()
+            For Each p In paths
+                If LinkItems.IsNetworkPath(p) Then
+                    remote.Add(p)
+                ElseIf SetLinkState(p, ShellItems.Exists(p)) Then
+                    changed = True
+                End If
+            Next
+            If changed OrElse remapped Then RenderLinkFences()
+            If remapped Then ScheduleSave()
+
+            If remote.Count = 0 OrElse _linkCheckRunning Then Return
+            _linkCheckRunning = True
+            Task.Run(Function() remote.Select(Function(p) (Path:=p, Ok:=ShellItems.Exists(p))).ToList()) _
+                .ContinueWith(Sub(t)
+                                  _ui.Post(Sub(state)
+                                               _linkCheckRunning = False
+                                               If t.IsFaulted OrElse _shutDown Then Return
+                                               Dim any As Boolean = False
+                                               For Each r In t.Result
+                                                   If IsLinkItem(r.Path) AndAlso SetLinkState(r.Path, r.Ok) Then any = True
+                                               Next
+                                               If any Then RenderLinkFences()
+                                           End Sub, Nothing)
+                              End Sub, TaskScheduler.Default)
+        End Sub
+
+        ''' <summary>All'avvio: cancella le copie dei collegamenti che non usa più nessuno (disposizione corrente e istantanee).</summary>
+        Private Sub CleanupLinkCopies()
+            Dim used As New List(Of String)()
+            AddLinkItems(used, _state.Current)
+            For Each snap In Storage.LoadAllSnapshots()
+                AddLinkItems(used, snap.Layout)
+            Next
+            LinkItems.Cleanup(used)
+        End Sub
+
+        Private Shared Sub AddLinkItems(used As List(Of String), layout As LayoutData)
+            For Each fd In layout.Fences
+                If fd.Kind <> FenceKind.Desktop Then used.AddRange(fd.Items)
+            Next
+        End Sub
+
         ' ---- Nomi mostrati ----
 
         Public Function DisplayName(item As String) As String Implements IFenceHost.DisplayName
             Dim name As String = Nothing
-            Return If(_customNames.TryGetValue(item, name), name, ShellItems.DisplayName(item))
+            If _customNames.TryGetValue(item, name) Then Return name
+            ' elemento dei collegamenti non (ancora) raggiungibile: nome dal percorso, senza accedere al file
+            If Not IsVerified(item) AndAlso IsLinkItem(item) Then Return LinkItems.FallbackName(item)
+            Return ShellItems.DisplayName(item)
         End Function
 
         Public Function HasCustomName(item As String) As Boolean Implements IFenceHost.HasCustomName
@@ -1205,7 +1496,8 @@ Namespace Fences
         Public Sub SetCustomName(fence As Fence, item As String, name As String)
             If fence.Frozen Then Return
             name = name?.Trim()
-            If String.IsNullOrEmpty(name) OrElse String.Equals(name, ShellItems.DisplayName(item)) Then
+            Dim original = If(fence.IsDesktop OrElse IsVerified(item), ShellItems.DisplayName(item), LinkItems.FallbackName(item))
+            If String.IsNullOrEmpty(name) OrElse String.Equals(name, original) Then
                 _customNames.Remove(item)
             Else
                 _customNames(item) = name
@@ -1318,7 +1610,8 @@ Namespace Fences
         End Property
 
         ''' <param name="at">Punto dello schermo (angolo in alto a sinistra) o null per il centro del monitor principale.</param>
-        Public Function CreateFence(Optional at As Point? = Nothing) As Fence
+        ''' <param name="kind">Tipo del nuovo contenitore (icone del desktop o collegamenti).</param>
+        Public Function CreateFence(Optional at As Point? = Nothing, Optional kind As FenceKind = FenceKind.Desktop) As Fence
             If Not IsConnected Then Return Nothing
             Dim scr = If(at.HasValue, Screen.FromPoint(at.Value), If(Screen.PrimaryScreen, Screen.AllScreens(0)))
             Dim wa = scr.WorkingArea
@@ -1331,7 +1624,8 @@ Namespace Fences
             Dim relative = MonitorHelper.ToRelative(abs)
             Dim rel = relative.Relative
             Dim f As New Fence(New FenceData With {
-                .Title = L.F("fence.defaultTitle", _fences.Count + 1),
+                .Kind = kind,
+                .Title = L.F(If(kind = FenceKind.Links, "fence.defaultLinksTitle", "fence.defaultTitle"), _fences.Count + 1),
                 .Monitor = relative.Monitor,
                 .Bounds = New RectData With {.X = rel.X, .Y = rel.Y, .Width = rel.Width, .Height = rel.Height},
                 .ColorArgb = Settings.DefaultColorArgb,
@@ -1351,6 +1645,16 @@ Namespace Fences
 
         ''' <summary>Elimina il contenitore: i suoi file tornano visibili sul desktop, nell'area che occupava.</summary>
         Public Sub DeleteFence(f As Fence)
+            If Not f.IsDesktop Then
+                ' collegamenti: spariscono solo i riferimenti (le copie inutilizzate vengono cancellate al prossimo avvio)
+                f.Items.Clear()
+                f.Dispose()
+                _fences.Remove(f)
+                CheckLinks()
+                SaveNow()
+                RaiseEvent StateChanged()
+                Return
+            End If
             Dim items = f.Items.ToList()
             For Each id In items
                 Unhide(id)
@@ -1387,7 +1691,7 @@ Namespace Fences
             If f.Frozen Then Return
             Dim dates As New Dictionary(Of String, DateTime)(StringComparer.OrdinalIgnoreCase)
             For Each id In f.Items
-                dates(id) = CreationTime(id)
+                dates(id) = If(f.IsDesktop OrElse IsVerified(id), CreationTime(id), DateTime.MinValue)
             Next
             f.Items.Sort(Function(a, b)
                              Dim c As Integer = DateTime.Compare(dates(a), dates(b))
@@ -1663,7 +1967,7 @@ Namespace Fences
         ''' così il desktop resta ordinato anche a programma chiuso. L'appartenenza ai contenitori resta salvata.
         ''' </summary>
         Private Sub RevealAllForExit(Optional waitForPlacement As Boolean = True)
-            For Each f In _fences
+            For Each f In _fences.Where(Function(x) x.IsDesktop)
                 Dim items = f.Items.Where(Function(id) _hiddenByApp.Contains(id) AndAlso ShellItems.Exists(id)).ToList()
                 For Each id In items
                     Unhide(id)
@@ -1740,6 +2044,7 @@ Namespace Fences
             End If
             _autoSnapshotTimer.Dispose()
             _newFilesTimer.Stop()
+            _linkTimer.Stop()
             _pollTimer.Stop()
             _placeTimer.Stop()
             _recoverTimer.Stop()
@@ -1767,6 +2072,7 @@ Namespace Fences
             _placeTimer.Dispose()
             _saveTimer.Dispose()
             _recoverTimer.Dispose()
+            _linkTimer.Dispose()
         End Sub
 
     End Class

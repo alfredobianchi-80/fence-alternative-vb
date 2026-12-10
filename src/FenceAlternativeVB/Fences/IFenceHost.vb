@@ -29,6 +29,15 @@ Namespace Fences
         ''' <summary>Icona personalizzata dell'elemento alla dimensione richiesta, o null se non ne ha.</summary>
         Function CustomIcon(item As String, sizePx As Integer) As Bitmap
         Function HasCustomIcon(item As String) As Boolean
+
+        ''' <summary>Icona da disegnare per l'elemento: personalizzata, di Windows o generica (elementi non raggiungibili).</summary>
+        Function ItemIcon(fence As Fence, item As String, sizePx As Integer) As Bitmap
+
+        ''' <summary>Elemento di un contenitore di collegamenti che ora non è raggiungibile (disegnato sbiadito).</summary>
+        Function IsItemUnavailable(fence As Fence, item As String) As Boolean
+
+        ''' <summary>Elemento accessibile senza rischio di blocchi: del desktop, oppure di un collegamento già verificato.</summary>
+        Function IsItemReachable(fence As Fence, item As String) As Boolean
         Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction)
 
         Sub ShowFenceMenu(fence As Fence, screen As Point)

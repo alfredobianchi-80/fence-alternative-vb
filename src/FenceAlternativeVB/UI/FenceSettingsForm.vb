@@ -35,6 +35,10 @@ Namespace UI
             Icon = AppIcon.Get(SystemInformation.SmallIconSize)
             _defaults = defaults
 
+            ' tipo nel titolo della finestra (fisso dalla creazione); solo i contenitori del desktop ricevono i nuovi file
+            Text = L.T("fenceSettings.title") & " – " & L.T(If(f.IsDesktop, "fenceKind.desktop", "fenceKind.links"))
+            receivesNewFilesCheckBox.Visible = f.IsDesktop
+
             _loading = True
             titleTextBox.Text = f.Title
             _background = f.Color

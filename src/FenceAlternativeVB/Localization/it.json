@@ -178,5 +178,16 @@
   "snapshots.filter": "Mostra:",
   "snapshots.filterAll": "Tutte",
   "snapshots.filterAuto": "Solo automatiche",
-  "snapshots.filterManual": "Solo manuali"
+  "snapshots.filterManual": "Solo manuali",
+  "menu.newDesktopFence": "Icone del desktop",
+  "menu.newLinksFence": "Collegamenti",
+  "menu.newLinksFenceDesktop": "Nuovo contenitore di collegamenti",
+  "fence.defaultLinksTitle": "Collegamenti {0}",
+  "fence.dropHintLinks": "Trascina qui file e cartelle da qualsiasi posizione",
+  "fence.removeLink": "Togli dal contenitore",
+  "fence.confirmDeleteLinks": "Eliminare il contenitore \"{0}\"?\nI file e le cartelle a cui rimanda non vengono toccati.",
+  "fenceKind.desktop": "Icone del desktop",
+  "fenceKind.links": "Collegamenti",
+  "links.unavailable": "\"{0}\" non è raggiungibile in questo momento (file spostato o eliminato, oppure rete non disponibile).",
+  "links.copyFailed": "Non è stato possibile copiare il collegamento \"{0}\" nella cartella dei dati."
 }

@@ -104,6 +104,15 @@ Namespace Util
             End Get
         End Property
 
+        ''' <summary>Copie dei collegamenti (.lnk, .url) messi nei contenitori di collegamenti.</summary>
+        Public Shared ReadOnly Property LinksDir As String
+            Get
+                Return Path.Combine(DataDir, LinksDirName)
+            End Get
+        End Property
+
+        Public Const LinksDirName As String = "Collegamenti"
+
     End Class
 
 End Namespace

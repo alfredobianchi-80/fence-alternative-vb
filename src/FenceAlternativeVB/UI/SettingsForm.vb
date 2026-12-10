@@ -1,6 +1,7 @@
 Imports System
 Imports System.Collections.Generic
 Imports System.Drawing
+Imports System.Linq
 Imports System.Windows.Forms
 Imports FenceAlternative.Fences
 Imports FenceAlternative.Localization
@@ -59,7 +60,7 @@ Namespace UI
             ' contenitore che riceve i nuovi file del desktop
             newFilesComboBox.Items.Add(L.T("settings.newFilesNone"))
             _newFilesFences.Add(Nothing)
-            For Each f In fences
+            For Each f In fences.Where(Function(x) x.IsDesktop) ' i contenitori di collegamenti non ricevono i nuovi file
                 newFilesComboBox.Items.Add(f.Title)
                 _newFilesFences.Add(f)
             Next

@@ -107,6 +107,24 @@ Namespace Shell
                 End Function)
         End Function
 
+        ''' <summary>
+        ''' Menu con le sole voci del programma, senza quelle di Windows: per elementi non raggiungibili
+        ''' (il menu di Windows non si può costruire, o bloccherebbe in attesa della rete).
+        ''' </summary>
+        Public Shared Function ShowExtrasOnly(owner As IntPtr, screen As Point, extra As IReadOnlyList(Of (Id As Integer, Text As String))) As Result
+            If extra.Count = 0 Then Return New Result(Nothing, False)
+            Dim hmenu = CreatePopupMenu()
+            Try
+                For i As Integer = 0 To extra.Count - 1
+                    InsertMenu(hmenu, CUInt(i), MF_BYPOSITION Or MF_STRING, New UIntPtr(FirstExtraId + CUInt(extra(i).Id)), extra(i).Text)
+                Next
+                Dim cmd As Integer = TrackPopupMenuEx(hmenu, TPM_RETURNCMD Or TPM_RIGHTBUTTON, screen.X, screen.Y, owner, IntPtr.Zero)
+                Return If(cmd >= FirstExtraId, New Result(CInt(cmd - FirstExtraId), False), New Result(Nothing, False))
+            Finally
+                DestroyMenu(hmenu)
+            End Try
+        End Function
+
         ''' <summary>Esegue un comando della shell per nome ("copy", "cut", "delete", "properties"…).</summary>
         Public Shared Sub InvokeVerb(owner As IntPtr, paths As IReadOnlyList(Of String), verb As String)
             ShellItems.WithChildren(paths,

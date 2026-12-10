@@ -41,7 +41,8 @@ Namespace Util
                     root.SetValue("Icon", $"""{Exe}"",0")
                     root.SetValue("SubCommands", "")
                     ' l'ordine nel sottomenu segue il nome delle sottochiavi
-                    Add(root, "01", CommandRelay.NewFence, L.T("menu.newFence"), SeparatorAfter)
+                    Add(root, "01", CommandRelay.NewFence, L.T("menu.newFence"), 0)
+                    Add(root, "01b", CommandRelay.NewLinksFence, L.T("menu.newLinksFenceDesktop"), SeparatorAfter)
                     Add(root, "02", CommandRelay.Settings, L.T("menu.settings"), 0)
                     Add(root, "03", CommandRelay.About, L.T("menu.about"), 0)
                     Add(root, "04", CommandRelay.ManageSnapshots, L.T("menu.manageSnapshots"), SeparatorBefore)

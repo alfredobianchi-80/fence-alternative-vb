@@ -55,15 +55,24 @@ Namespace Shell
         End Sub
 
         ''' <summary>Icona della shell, con le sovrapposizioni (freccia dei collegamenti), alla dimensione richiesta.</summary>
-        Public Shared Function GetIcon(path As String, sizePx As Integer) As Bitmap
-            Dim key = path & "|" & sizePx
+        ''' <param name="generic">
+        ''' Icona generica del tipo di file (dall'estensione; cartella se non ce l'ha) senza accedere al file:
+        ''' per gli elementi non raggiungibili o non ancora verificati, che potrebbero bloccare la lettura (rete).
+        ''' </param>
+        Public Shared Function GetIcon(path As String, sizePx As Integer, Optional generic As Boolean = False) As Bitmap
+            Dim key = path & "|" & sizePx & If(generic, "|g", "")
             Dim cached As Bitmap = Nothing
             If IconCache.TryGetValue(key, cached) Then Return cached
             Dim result As Bitmap = Nothing
             Try
                 Dim info As New SHFILEINFO()
-                If ShellNative.SHGetFileInfo(path, 0UI, info, CUInt(Marshal.SizeOf(Of SHFILEINFO)()),
-                        ShellNative.SHGFI_SYSICONINDEX Or ShellNative.SHGFI_ICON Or ShellNative.SHGFI_OVERLAYINDEX) = IntPtr.Zero Then
+                Dim flags As UInteger = ShellNative.SHGFI_SYSICONINDEX Or ShellNative.SHGFI_ICON Or ShellNative.SHGFI_OVERLAYINDEX
+                Dim attrs As UInteger = 0UI
+                If generic Then
+                    flags = flags Or ShellNative.SHGFI_USEFILEATTRIBUTES
+                    attrs = If(String.IsNullOrEmpty(IO.Path.GetExtension(path)), ShellNative.FILE_ATTRIBUTE_DIRECTORY, ShellNative.FILE_ATTRIBUTE_NORMAL)
+                End If
+                If ShellNative.SHGetFileInfo(path, attrs, info, CUInt(Marshal.SizeOf(Of SHFILEINFO)()), flags) = IntPtr.Zero Then
                     Return Nothing
                 End If
                 If info.hIcon <> IntPtr.Zero Then ShellNative.DestroyIcon(info.hIcon)

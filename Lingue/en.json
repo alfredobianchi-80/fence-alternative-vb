@@ -178,5 +178,16 @@
   "snapshots.filter": "Show:",
   "snapshots.filterAll": "All",
   "snapshots.filterAuto": "Automatic only",
-  "snapshots.filterManual": "Manual only"
+  "snapshots.filterManual": "Manual only",
+  "menu.newDesktopFence": "Desktop icons",
+  "menu.newLinksFence": "Links",
+  "menu.newLinksFenceDesktop": "New links fence",
+  "fence.defaultLinksTitle": "Links {0}",
+  "fence.dropHintLinks": "Drag files and folders here from anywhere",
+  "fence.removeLink": "Remove from fence",
+  "fence.confirmDeleteLinks": "Delete the fence \"{0}\"?\nThe files and folders it points to are not touched.",
+  "fenceKind.desktop": "Desktop icons",
+  "fenceKind.links": "Links",
+  "links.unavailable": "\"{0}\" cannot be reached right now (file moved or deleted, or network unavailable).",
+  "links.copyFailed": "The shortcut \"{0}\" could not be copied to the data folder."
 }

@@ -22,6 +22,8 @@ Namespace UI
         Public Sub ApplyTexts()
             ' menu principale
             miNewFence.Text = L.T("menu.newFence")
+            miNewDesktopFence.Text = L.T("menu.newDesktopFence")
+            miNewLinksFence.Text = L.T("menu.newLinksFence")
             miHide.Text = L.T("menu.hideAll")
             miLock.Text = L.T("menu.lock")
             miSaveSnapshot.Text = L.T("menu.saveSnapshot")
@@ -47,6 +49,8 @@ Namespace UI
             fmLockSize.Text = L.T("fence.lockSize")
             fmProgramSettings.Text = L.T("fence.programSettings")
             fmNewFence.Text = L.T("menu.newFence")
+            fmNewDesktopFence.Text = L.T("menu.newDesktopFence")
+            fmNewLinksFence.Text = L.T("menu.newLinksFence")
             fmDelete.Text = L.T("fence.delete")
         End Sub
 

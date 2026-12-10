@@ -97,10 +97,11 @@ Namespace UI
         Private Sub ExecuteCommand(command As String)
             Log.Info($"Comando dal menu del desktop: {command}")
             Select Case command
-                Case CommandRelay.NewFence
+                Case CommandRelay.NewFence, CommandRelay.NewLinksFence
                     ' dove si è aperto il menu del desktop (ultimo clic destro), altrimenti dove si trova il mouse
                     Dim at As Point = If(_manager.RecentRightClick, Cursor.Position)
-                    If _manager.CreateFence(at) Is Nothing Then
+                    Dim kind = If(command = CommandRelay.NewLinksFence, FenceKind.Links, FenceKind.Desktop)
+                    If _manager.CreateFence(at, kind) Is Nothing Then
                         MessageBox.Show(L.T("desktop.notResponding"), Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     End If
                 Case CommandRelay.Settings : ShowSettings()
@@ -144,7 +145,8 @@ Namespace UI
         ''' <summary>Collega le voci del menu principale (create in TrayMenus.Designer.vb) ai comandi.</summary>
         Private Sub WireMainMenu()
             Dim m = _menus
-            AddHandler m.miNewFence.Click, Sub(s, e) NewFence()
+            AddHandler m.miNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
+            AddHandler m.miNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
             AddHandler m.miHide.Click, Sub(s, e) _manager.ToggleHidden()
             AddHandler m.miLock.Click, Sub(s, e)
                                            _manager.SetLocked(Not _manager.Settings.Locked)
@@ -264,7 +266,8 @@ Namespace UI
                                                If _menuFence IsNot Nothing Then _manager.SetLockSize(_menuFence, Not _menuFence.LockSize)
                                            End Sub
             AddHandler m.fmProgramSettings.Click, Sub(s, e) ShowSettings()
-            AddHandler m.fmNewFence.Click, Sub(s, e) NewFence()
+            AddHandler m.fmNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
+            AddHandler m.fmNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
             AddHandler m.fmDelete.Click, Sub(s, e) DeleteFence()
         End Sub
 
@@ -364,7 +367,7 @@ Namespace UI
             f.LabelColor = form.LabelColor
             f.Opacity = form.Opacity
             If form.AlwaysVisible <> f.AlwaysVisible Then _manager.SetAlwaysVisible(f, form.AlwaysVisible)
-            If form.ReceivesNewFiles <> f.ReceivesNewFiles Then _manager.SetNewFilesFence(If(form.ReceivesNewFiles, f, Nothing))
+            If f.IsDesktop AndAlso form.ReceivesNewFiles <> f.ReceivesNewFiles Then _manager.SetNewFilesFence(If(form.ReceivesNewFiles, f, Nothing))
             ' prima il congelamento (cambia anche i blocchi), poi i blocchi scelti a mano
             If form.Frozen <> f.Frozen Then _manager.SetFrozen(f, form.Frozen)
             If form.LockPosition <> f.LockPosition Then _manager.SetLockPosition(f, form.LockPosition)
@@ -376,13 +379,13 @@ Namespace UI
         Private Sub DeleteFence()
             Dim f = _menuFence
             If f Is Nothing Then Return
-            If MessageBox.Show(L.F("fence.confirmDelete", f.Title),
+            If MessageBox.Show(L.F(If(f.IsDesktop, "fence.confirmDelete", "fence.confirmDeleteLinks"), f.Title),
                     Program.DisplayName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
             _manager.DeleteFence(f)
         End Sub
 
-        Private Sub NewFence()
-            If _manager.CreateFence() Is Nothing Then
+        Private Sub NewFence(kind As FenceKind)
+            If _manager.CreateFence(kind:=kind) Is Nothing Then
                 MessageBox.Show(L.T("desktop.notResponding"), Program.DisplayName,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning)
             End If

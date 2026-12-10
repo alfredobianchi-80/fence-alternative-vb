@@ -275,7 +275,8 @@ Namespace Native
         Public Const MK_LBUTTON As UInteger = 1UI, MK_RBUTTON As UInteger = 2UI, MK_SHIFT As UInteger = 4UI, MK_CONTROL As UInteger = 8UI, MK_ALT As UInteger = &H20UI
         Public Const DRAGDROP_S_DROP As Integer = &H40100, DRAGDROP_S_CANCEL As Integer = &H40101, DRAGDROP_S_USEDEFAULTCURSORS As Integer = &H40102
 
-        Public Const SHGFI_ICON As UInteger = &H100UI, SHGFI_DISPLAYNAME As UInteger = &H200UI, SHGFI_SYSICONINDEX As UInteger = &H4000UI, SHGFI_OVERLAYINDEX As UInteger = &H40UI
+        Public Const SHGFI_ICON As UInteger = &H100UI, SHGFI_DISPLAYNAME As UInteger = &H200UI, SHGFI_SYSICONINDEX As UInteger = &H4000UI, SHGFI_OVERLAYINDEX As UInteger = &H40UI,
+            SHGFI_USEFILEATTRIBUTES As UInteger = &H10UI, FILE_ATTRIBUTE_DIRECTORY As UInteger = &H10UI, FILE_ATTRIBUTE_NORMAL As UInteger = &H80UI
         Public Const SHIL_LARGE As Integer = 0, SHIL_EXTRALARGE As Integer = 2, SHIL_JUMBO As Integer = 4
         Public Const ILD_TRANSPARENT As Integer = &H1
 

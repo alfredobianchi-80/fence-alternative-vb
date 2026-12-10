@@ -25,7 +25,7 @@ e "Allinea alla griglia" del desktop, necessari per posizionare le icone.
 
 | Azione | Come |
 |---|---|
-| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore**, oppure clic destro sul titolo di un contenitore |
+| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore** → **Icone del desktop** oppure **Collegamenti** (vedi sotto), oppure clic destro sul titolo di un contenitore |
 | Mettere file in un contenitore | Trascinarli sopra, dal desktop o da una cartella (dallo stesso disco vengono spostati sul desktop, da un altro disco copiati; Ctrl = copia, Maiusc = sposta) |
 | Spostarli fra contenitori o riordinarli | Trascinarli nel punto voluto |
 | Toglierli da un contenitore | Trascinarli sul desktop, oppure clic destro → **Togli dal contenitore** |
@@ -55,6 +55,30 @@ I colori predefiniti dei nuovi contenitori si scelgono in **Impostazioni**.
 Con **Nascondi icone e contenitori** spariscono le icone libere del desktop e i contenitori, tranne quelli
 con l'opzione **Resta visibile con "Nascondi"**. Per tenere visibile una singola icona, mettila in un contenitore
 con questa opzione.
+
+### Contenitori di collegamenti
+
+Dalla versione 0.5 esistono due tipi di contenitore, scelti alla creazione (**Nuovo contenitore** → **Icone del desktop**
+oppure **Collegamenti**; il tipo non si cambia dopo):
+
+- **Icone del desktop**: quello descritto finora, con i file sul desktop nascosti mentre sono nel contenitore.
+- **Collegamenti**: contiene solo **riferimenti** a file e cartelle di qualsiasi posizione (altri dischi, cartelle di rete,
+  menu Start…), senza che sul desktop ci sia niente. Nel titolo compare una piccola freccia da collegamento.
+
+In un contenitore di collegamenti:
+
+- trascinando dentro file o cartelle si aggiunge solo un riferimento: niente viene spostato, copiato o nascosto.
+  I collegamenti `.lnk`/`.url` vengono copiati nella cartella `Collegamenti` dei dati, così funzionano anche se
+  l'originale (per esempio quello sul desktop) viene eliminato;
+- un'icona trascinata dal desktop resta al suo posto sul desktop; lo stesso elemento può stare in più contenitori di collegamenti;
+- **Canc** e **Togli dal contenitore** tolgono solo il riferimento: il file vero non viene toccato. Dal menu di Windows
+  spariscono **Elimina**, **Rinomina** e **Taglia**;
+- trascinando un elemento fuori (sul desktop, in una cartella) Windows ne crea una copia o un collegamento, mai uno
+  spostamento, e l'elemento resta nel contenitore;
+- gli elementi non raggiungibili (file spostati o eliminati, rete non disponibile) restano nel contenitore, con l'icona
+  sbiadita; vengono ricontrollati ogni 30 secondi. I percorsi di rete sono controllati in background, senza bloccare il programma;
+- funzionano come negli altri contenitori: riordino, ordinamento, nomi e icone personalizzati, blocchi, congelamento,
+  istantanee. Non c'è **Ricevi i nuovi file del desktop**.
 
 ### Nomi mostrati
 
@@ -146,8 +170,8 @@ le istruzioni sono in `Lingue\LEGGIMI.txt`.
 
 ### Menu del clic destro sul desktop
 
-Clic destro su un punto vuoto del desktop → **Fence Alternative VB**, con: **Nuovo contenitore** (creato dove hai
-fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**.
+Clic destro su un punto vuoto del desktop → **Fence Alternative VB**, con: **Nuovo contenitore** e
+**Nuovo contenitore di collegamenti** (creati dove hai fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**.
 Su Windows 11 la voce è nel menu classico: **Mostra altre opzioni** (o Maiusc+clic destro).
 Se il programma non è aperto, viene avviato ed esegue il comando. La voce si toglie in **Impostazioni**
 ("Voce "Fence Alternative VB" nel menu del clic destro sul desktop"); è scritta in
@@ -174,7 +198,7 @@ Se il programma viene spostato, il percorso si aggiorna al primo avvio.
 ### Dati
 
 Normalmente in `%AppData%\FenceAlternativeVB\` (menu → **Apri la cartella dei dati**): `stato.json`, `Istantanee\*.json`,
-`Icone\*.png`, `Lingue\` (lingue aggiunte), `registro.log`.
+`Icone\*.png`, `Collegamenti\` (copie dei collegamenti dei contenitori di collegamenti), `Lingue\` (lingue aggiunte), `registro.log`.
 
 Con **Cartella dati nella cartella del programma** (in **Impostazioni**) i dati stanno invece in `Dati\` accanto a
 `FenceAlternativeVB.exe` (modalità portatile: basta copiare la cartella del programma). Cambiando l'opzione i file vengono

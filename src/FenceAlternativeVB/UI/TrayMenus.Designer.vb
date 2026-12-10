@@ -28,6 +28,8 @@ Namespace UI
             Me.components = New System.ComponentModel.Container()
             Me.TrayMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
             Me.miNewFence = New System.Windows.Forms.ToolStripMenuItem()
+            Me.miNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
+            Me.miNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.miHide = New System.Windows.Forms.ToolStripMenuItem()
             Me.miLock = New System.Windows.Forms.ToolStripMenuItem()
             Me.sepMain1 = New System.Windows.Forms.ToolStripSeparator()
@@ -55,6 +57,8 @@ Namespace UI
             Me.fmProgramSettings = New System.Windows.Forms.ToolStripMenuItem()
             Me.sepFence3 = New System.Windows.Forms.ToolStripSeparator()
             Me.fmNewFence = New System.Windows.Forms.ToolStripMenuItem()
+            Me.fmNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
+            Me.fmNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmDelete = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByName = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByDateNewest = New System.Windows.Forms.ToolStripMenuItem()
@@ -71,9 +75,22 @@ Namespace UI
             '
             'miNewFence
             '
+            Me.miNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewDesktopFence, Me.miNewLinksFence})
             Me.miNewFence.Name = "miNewFence"
             Me.miNewFence.Size = New System.Drawing.Size(299, 22)
             Me.miNewFence.Text = "Nuovo contenitore"
+            '
+            'miNewDesktopFence
+            '
+            Me.miNewDesktopFence.Name = "miNewDesktopFence"
+            Me.miNewDesktopFence.Size = New System.Drawing.Size(220, 22)
+            Me.miNewDesktopFence.Text = "Icone del desktop"
+            '
+            'miNewLinksFence
+            '
+            Me.miNewLinksFence.Name = "miNewLinksFence"
+            Me.miNewLinksFence.Size = New System.Drawing.Size(220, 22)
+            Me.miNewLinksFence.Text = "Collegamenti"
             '
             'miHide
             '
@@ -228,9 +245,22 @@ Namespace UI
             '
             'fmNewFence
             '
+            Me.fmNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmNewDesktopFence, Me.fmNewLinksFence})
             Me.fmNewFence.Name = "fmNewFence"
             Me.fmNewFence.Size = New System.Drawing.Size(299, 22)
             Me.fmNewFence.Text = "Nuovo contenitore"
+            '
+            'fmNewDesktopFence
+            '
+            Me.fmNewDesktopFence.Name = "fmNewDesktopFence"
+            Me.fmNewDesktopFence.Size = New System.Drawing.Size(220, 22)
+            Me.fmNewDesktopFence.Text = "Icone del desktop"
+            '
+            'fmNewLinksFence
+            '
+            Me.fmNewLinksFence.Name = "fmNewLinksFence"
+            Me.fmNewLinksFence.Size = New System.Drawing.Size(220, 22)
+            Me.fmNewLinksFence.Text = "Collegamenti"
             '
             'fmDelete
             '
@@ -273,6 +303,8 @@ Namespace UI
         Friend WithEvents TrayMenu As System.Windows.Forms.ContextMenuStrip
         Friend WithEvents FenceMenu As System.Windows.Forms.ContextMenuStrip
         Friend WithEvents miNewFence As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents miNewDesktopFence As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents miNewLinksFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miHide As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miLock As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepMain1 As System.Windows.Forms.ToolStripSeparator
@@ -299,6 +331,8 @@ Namespace UI
         Friend WithEvents fmProgramSettings As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepFence3 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents fmNewFence As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmNewDesktopFence As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmNewLinksFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmDelete As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByName As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByDateNewest As System.Windows.Forms.ToolStripMenuItem

@@ -6,7 +6,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 
 ---
 
-## Riepilogo delle decisioni in vigore (aggiornato al 2026-12-09)
+## Riepilogo delle decisioni in vigore (aggiornato al 2026-12-10)
 
 - **Tecnologia:** VB.NET con .NET 8 e WinForms, x64, PerMonitorV2 (convertito dalla versione C# il 16/11/2026; lo sviluppo continua solo in VB). `Option Strict On`, aritmetica intera senza controllo di overflow come in C#. Il programma vive nell'area di notifica; può girare una sola copia (mutex) e non parte se è aperta la versione C#.
 - **Approccio B** (l'approccio A, icone vere spostate, è abbandonato): i contenitori disegnano da sé icone e nomi dei file; gli originali sono nascosti con l'attributo "nascosto" (solo quelli nascosti dal programma, elenco `HiddenByApp`). Alla chiusura tornano visibili nell'area del proprio contenitore, all'avvio vengono nascosti di nuovo; chiusura rapida allo spegnimento di Windows.
@@ -15,13 +15,15 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
+- **Versione:** 0.5.0 (dal 10/12/2026).
+- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro sono copiati nella cartella dati `Collegamenti` (copie inutilizzate cancellate all'avvio, tenendo conto delle istantanee). Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; dimensione del testo delle icone (7–16 punti); larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
-- **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore, Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
+- **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
 - **Contenitori sempre dentro lo schermo:** mai fuori dall'area di lavoro del monitor (senza la barra delle applicazioni), anche mentre si trascinano o ridimensionano; trascinandoli si passa al monitor sotto il mouse.
 - **Per singola icona in un contenitore:** icona personalizzata e nome mostrato ("Rinomina" non rinomina il file), solo visualizzati, legati al file e salvati nelle istantanee.
 - **Finestre e menu:** modificabili con l'editor grafico di Visual Studio (un file `.vb` + `.Designer.vb` per finestra; Impostazioni generali in 4 schede: Generale, Contenitori, Istantanee, Avanzate; i due menu dell'icona in `TrayMenus`, finestra mai mostrata). Nell'editor i testi sono di prova: quelli veri li mette `ApplyTexts()` dai file di lingua.
 - **Lingue:** italiano incluso nell'exe; inglese e altre lingue come file JSON nella cartella `Lingue` (accanto all'exe o nella cartella dati).
-- **Dati:** in `%AppData%\FenceAlternativeVB`, oppure in `Dati` accanto all'exe (modalità portatile, riconosciuta dalla presenza della cartella); `stato.json`, `Istantanee`, `Icone`, `Lingue`, `registro.log`.
+- **Dati:** in `%AppData%\FenceAlternativeVB`, oppure in `Dati` accanto all'exe (modalità portatile, riconosciuta dalla presenza della cartella); `stato.json`, `Istantanee`, `Icone`, `Collegamenti`, `Lingue`, `registro.log`.
 - **Istantanee:** con un nome, automatiche dopo un periodo senza modifiche (30 s, ne restano 20), copia automatica prima di ogni ripristino; ognuna con l'immagine del desktop in `.jpg`, mostrata in "Gestisci istantanee" (comandi in alto, filtro Tutte / Solo automatiche / Solo manuali, divisore trascinabile tra elenco e anteprima, anteprima a piena risoluzione adattata alla finestra; dimensioni, divisore e filtro ricordati in `stato.json`).
 - **Integrazione con Windows:** avvio con Windows (`HKCU\…\Run`); icona sempre visibile accanto all'orologio (`IsPromoted`, Windows 11); voce "Fence Alternative VB" nel menu del clic destro sul desktop (comandi passati alla copia aperta con `WM_COPYDATA`); icona del programma `app.ico`.
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
@@ -38,7 +40,7 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
 1. **Modalità alternativa di gestione delle icone:** una modalità che non imposti come nascosti i collegamenti messi nei contenitori. Prevedere un'opzione per passare dalla modalità attuale a quella alternativa e viceversa. Quale sia la modalità alternativa migliore è da definire più avanti.
 2. **Tipi di contenitore:**
    - un contenitore che mostra il contenuto di una cartella (locale o di rete);
-   - un contenitore in cui inserire collegamenti a file o cartelle, senza che servano collegamenti sul desktop.
+   - un contenitore in cui inserire collegamenti a file o cartelle, senza che servano collegamenti sul desktop. **→ Realizzato nella 0.5.0 (contenitore di collegamenti, 10/12).**
 3. **Istantanea "corrente":**
    - poter scegliere un'istantanea come "corrente";
    - una voce "Ripristina istantanea di base" in tutti i menu contestuali, che ripristina subito quell'istantanea dopo aver creato un backup della situazione attuale.
@@ -53,6 +55,44 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
    - da valutare: modi di uscita diversi per ciascun contenitore;
    - un'icona sulla barra del titolo del contenitore quando la modalità è attiva;
    - per ogni contenitore, l'impostazione "Includi in Gestione Privacy".
+
+---
+
+## 2026-12-10 — Versione 0.5.0: tipi di contenitore e contenitore di collegamenti
+
+### Cosa è stato fatto
+- **Versione 0.5.0** (`FenceAlternativeVB.vbproj`, testo di prova in `AboutForm`).
+- **Tipi di contenitore:** nuovo `FenceKind` (`Desktop` = 0, `Links` = 1) in `FenceData` e `Fence` (`Kind`, `IsDesktop`). I contenitori e le istantanee salvati prima valgono `Desktop`. In `FenceManager` tutte le parti legate al desktop (attributo "nascosto", `ApplyMembership`, controllo periodico, trascinamento con `BringToDesktop`, Canc nel Cestino, ricomparsa alla chiusura, nuovi file, permesso del desktop comune) valgono solo per i contenitori `Desktop`; `IsMember` considera solo quelli.
+- **Contenitore di collegamenti** (`Links`):
+  - creazione da **Nuovo contenitore ▸ Icone del desktop / Collegamenti** (menu del programma e del contenitore) e dalla nuova voce **Nuovo contenitore di collegamenti** del menu del desktop (comando `nuovo-contenitore-collegamenti`); titolo predefinito "Collegamenti N"; freccia da collegamento nel titolo;
+  - trascinando dentro si aggiunge un riferimento (effetto "collegamento"); i `.lnk`/`.url` sono copiati in `Collegamenti` (nuova classe `LinkItems`); dal desktop l'icona resta visibile; fra contenitori di collegamenti il riferimento si sposta; da un contenitore del desktop si aggiunge un riferimento e il file resta nel suo contenitore; verso un contenitore del desktop entrano solo elementi che stanno già sul desktop;
+  - Canc / "Togli dal contenitore" tolgono il riferimento; Elimina, Rinomina e Taglia tolti dal menu di Windows, Ctrl+X disattivato; "Rinomina" cambia il nome mostrato come negli altri contenitori;
+  - trascinamento fuori solo copia o collegamento, l'elemento resta;
+  - elementi non raggiungibili: restano, icona e nome sbiaditi, messaggio all'apertura, menu con le sole voci del programma; icona generica e nome dal percorso finché un percorso di rete non è verificato (nessun blocco dell'interfaccia); controllo ogni 30 s, la rete in background;
+  - nomi e icone personalizzati conservati anche per elementi non raggiungibili;
+  - copie salvate con un'altra cartella dati (modalità portatile, altro PC) ricollegate per nome alla cartella `Collegamenti` attuale;
+  - "Configura contenitore" mostra il tipo nel titolo della finestra e nasconde "Ricevi i nuovi file del desktop"; le Impostazioni elencano solo i contenitori del desktop per i nuovi file; conferma di eliminazione con testo dedicato.
+- README (italiano e inglese): nuova sezione sui contenitori di collegamenti, menu del desktop, cartella `Collegamenti`.
+
+### Perché
+- Richiesta dell'utente del 10/12 (richiesta in attesa n. 2, seconda parte). Scelte confermate dall'utente ("come consigliato"): elementi salvati in modo misto (percorso per file e cartelle, copia per `.lnk`/`.url`); icone del desktop lasciate visibili; trascinamento fuori senza spostamento; stesso elemento in più contenitori; tipo fisso alla creazione.
+- Controllo `IsDesktop` nei punti legati al desktop invece di una gerarchia di classi: più semplice e coerente con il codice attuale; da rivedere se i tipi aumentano (contenitore di una cartella).
+- Alternative scartate: solo percorso (un `.lnk` del desktop si romperebbe eliminandolo), copia `.lnk` di tutto (più file da gestire senza vantaggi per file e cartelle normali), rimozione automatica degli elementi mancanti (una cartella di rete sparirebbe per una disconnessione momentanea).
+
+### File coinvolti
+- `FenceAlternativeVB.vbproj`, `UI/AboutForm.vb`, `UI/AboutForm.Designer.vb` (versione)
+- `Model/Models.vb`, `Fences/Fence.vb` (tipi)
+- `Fences/FenceManager.vb`, `Fences/FenceWindow.vb`, `Fences/IFenceHost.vb`, `Fences/LinkItems.vb` (nuovo), `Shell/ShellItems.vb`, `Shell/ShellContextMenu.vb`, `Native/ShellInterop.vb`, `Util/Log.vb` (`AppPaths.LinksDir`)
+- `UI/TrayMenus.Designer.vb`, `UI/TrayMenus.vb`, `UI/TrayApp.vb`, `UI/FenceSettingsForm.vb`, `UI/SettingsForm.vb`, `Util/CommandRelay.vb`, `Util/DesktopContextMenu.vb`
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- Da provare su Windows (qui compilato solo con l'ambiente ridotto): trascinamenti fra i due tipi, elementi di rete non raggiungibili, menu del desktop con la nuova voce.
+- Gli elementi non raggiungibili non si possono trascinare (né riordinare a mano): si possono togliere o ordinare con "Ordina".
+- Esportando un'istantanea le copie dei collegamenti non vengono incluse: su un altro PC i collegamenti copiati risultano non raggiungibili.
+- Lo stesso `.lnk` trascinato due volte produce due copie ("nome (2)").
+- Il documento di presentazione (`Documentazione/`) non descrive ancora i contenitori di collegamenti.
+- Prossimo passo della richiesta n. 2: contenitore che mostra il contenuto di una cartella (nuovo valore di `FenceKind`).
 
 ---
 

@@ -36,8 +36,17 @@ Namespace UI
             _defaults = defaults
 
             ' tipo nel titolo della finestra (fisso dalla creazione); solo i contenitori del desktop ricevono i nuovi file
-            Text = L.T("fenceSettings.title") & " – " & L.T(If(f.IsDesktop, "fenceKind.desktop", "fenceKind.links"))
+            Text = L.T("fenceSettings.title") & " – " & L.T(If(f.IsDesktop, "fenceKind.desktop", If(f.IsLinks, "fenceKind.links", "fenceKind.folder")))
             receivesNewFilesCheckBox.Visible = f.IsDesktop
+            ' cartella: scelta della cartella, ordinamento e filtro; niente congelamento (è già in sola visualizzazione)
+            _isFolder = f.IsFolder
+            folderHeader.Visible = f.IsFolder
+            folderPanel.Visible = f.IsFolder
+            folderOptionsPanel.Visible = f.IsFolder
+            frozenCheckBox.Visible = Not f.IsFolder
+            folderTextBox.Text = f.FolderPath
+            folderSortComboBox.SelectedIndex = Math.Clamp(f.FolderSort, 0, 3)
+            folderFilterTextBox.Text = f.FolderFilter
 
             _loading = True
             titleTextBox.Text = f.Title
@@ -75,6 +84,13 @@ Namespace UI
             fontSizeLabel.Text = L.T("fenceSettings.fontSize")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
             behaviorHeader.Text = L.T("fenceSettings.behavior")
+            folderHeader.Text = L.T("folder.header")
+            folderLabel.Text = L.T("folder.path")
+            folderBrowseButton.Text = L.T("linkItem.browse")
+            folderSortLabel.Text = L.T("folder.sort")
+            folderSortComboBox.Items.Clear()
+            folderSortComboBox.Items.AddRange(New Object() {L.T("fence.sortName"), L.T("fence.sortDateNewest"), L.T("fence.sortDateOldest"), L.T("fence.sortType")})
+            folderFilterLabel.Text = L.T("folder.filter")
             alwaysVisibleCheckBox.Text = L.T("fence.alwaysVisible")
             receivesNewFilesCheckBox.Text = L.T("fence.receivesNewFiles")
             locksHeader.Text = L.T("fenceSettings.locks")
@@ -153,12 +169,61 @@ Namespace UI
         End Sub
 
         Private Sub buttonApply_Click(sender As Object, e As EventArgs) Handles buttonApply.Click
+            If Not FolderIsValid() Then Return
             RaiseEvent ApplyRequested()
         End Sub
 
         ' ---------------------------------------------------------------- Scelte
 
         ''' <summary>Titolo scritto (null se vuoto: il titolo resta quello di prima).</summary>
+        Private _isFolder As Boolean
+
+        Private Sub FenceSettingsForm_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
+            If DialogResult = DialogResult.OK AndAlso Not FolderIsValid() Then e.Cancel = True
+        End Sub
+
+        ''' <summary>Contenitori Cartella: la cartella va indicata e non può essere il desktop.</summary>
+        Private Function FolderIsValid() As Boolean
+            If Not _isFolder Then Return True
+            Dim message As String = Nothing
+            If FolderPath.Length = 0 Then
+                message = L.T("folder.pathRequired")
+            ElseIf FolderItems.IsDesktopFolder(FolderPath) Then
+                message = L.T("folder.desktopNotAllowed")
+            End If
+            If message Is Nothing Then Return True
+            MessageBox.Show(Me, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            folderTextBox.Focus()
+            Return False
+        End Function
+
+        Private Sub folderBrowseButton_Click(sender As Object, e As EventArgs) Handles folderBrowseButton.Click
+            Using dlg As New FolderBrowserDialog With {.Description = L.T("folder.pick")}
+                Dim current = Environment.ExpandEnvironmentVariables(FolderPath)
+                If current.Length > 0 AndAlso Not LinkItems.IsNetworkPath(current) AndAlso IO.Directory.Exists(current) Then dlg.SelectedPath = current
+                If dlg.ShowDialog(Me) = DialogResult.OK Then folderTextBox.Text = dlg.SelectedPath
+            End Using
+        End Sub
+
+        ''' <summary>Contenitori Cartella: cartella, ordinamento (0–3) e filtro scelti.</summary>
+        Public ReadOnly Property FolderPath As String
+            Get
+                Return folderTextBox.Text.Trim().Trim(""""c)
+            End Get
+        End Property
+
+        Public ReadOnly Property FolderSort As Integer
+            Get
+                Return Math.Max(0, folderSortComboBox.SelectedIndex)
+            End Get
+        End Property
+
+        Public ReadOnly Property FolderFilter As String
+            Get
+                Return folderFilterTextBox.Text.Trim()
+            End Get
+        End Property
+
         Public ReadOnly Property FenceTitle As String
             Get
                 Dim t = titleTextBox.Text.Trim()

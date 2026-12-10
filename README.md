@@ -25,7 +25,7 @@ e "Allinea alla griglia" del desktop, necessari per posizionare le icone.
 
 | Azione | Come |
 |---|---|
-| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore** → **Icone del desktop** oppure **Collegamenti** (vedi sotto), oppure clic destro sul titolo di un contenitore |
+| Nuovo contenitore | Menu dell'icona vicino all'orologio → **Nuovo contenitore** → **Icone del desktop**, **Collegamenti** oppure **Cartella…** (vedi sotto), oppure clic destro sul titolo di un contenitore |
 | Mettere file in un contenitore | Trascinarli sopra, dal desktop o da una cartella (dallo stesso disco vengono spostati sul desktop, da un altro disco copiati; Ctrl = copia, Maiusc = sposta) |
 | Spostarli fra contenitori o riordinarli | Trascinarli nel punto voluto |
 | Toglierli da un contenitore | Trascinarli sul desktop, oppure clic destro → **Togli dal contenitore** |
@@ -91,6 +91,23 @@ Con **Nuovo collegamento…** (clic destro sul titolo di un contenitore di colle
 In entrambi i casi si scelgono il nome mostrato e l'icona (da un file di icone o da un'immagine), che si possono cambiare
 anche dopo con **Rinomina** e **Cambia icona…**. I programmi non hanno il menu di Windows e non si possono trascinare fuori
 dal contenitore (solo riordinare o spostare in un altro contenitore di collegamenti).
+
+### Contenitori Cartella
+
+Dalla versione 0.6 c'è un terzo tipo: **Nuovo contenitore** → **Cartella…** chiede una cartella, locale o di rete, e il
+contenitore ne mostra il contenuto, aggiornato da solo quando i file cambiano (e comunque ogni 30 secondi). Nel titolo
+compare una piccola cartella. È in **sola visualizzazione**:
+
+- doppio clic apre il file con il programma predefinito, o la sottocartella in Esplora file; Ctrl+C e il trascinamento fuori
+  copiano (o creano un collegamento), mai spostano; trascinando un elemento su un contenitore di collegamenti vi si aggiunge un riferimento;
+- non si possono trascinare file dentro, né eliminarli, rinominarli, tagliarli o incollarli (queste voci spariscono dal menu
+  di Windows). **Rinomina** e **Cambia icona…** cambiano solo nome e icona mostrati, come negli altri contenitori;
+- file nascosti e di sistema non compaiono; le cartelle vengono prima dei file; si mostrano al massimo 500 elementi
+  (il titolo indica "(500 di N)" se sono di più).
+
+In **Configura contenitore** si cambiano la cartella, l'ordinamento (per nome, per data di creazione, per tipo, anche dal
+menu **Ordina**) e un filtro facoltativo sui nomi (es. `*.pdf; *.docx`). Se la cartella non è raggiungibile il contenitore
+lo dice e riprova da solo. Il desktop non si può usare come cartella.
 
 ### Nomi mostrati
 
@@ -183,7 +200,7 @@ le istruzioni sono in `Lingue\LEGGIMI.txt`.
 ### Menu del clic destro sul desktop
 
 Clic destro su un punto vuoto del desktop → **Fence Alternative VB**, con: **Nuovo contenitore** e
-**Nuovo contenitore di collegamenti** (creati dove hai fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**.
+**Nuovo contenitore di collegamenti**, **Nuovo contenitore di una cartella…** (creati dove hai fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**.
 Su Windows 11 la voce è nel menu classico: **Mostra altre opzioni** (o Maiusc+clic destro).
 Se il programma non è aperto, viene avviato ed esegue il comando. La voce si toglie in **Impostazioni**
 ("Voce "Fence Alternative VB" nel menu del clic destro sul desktop"); è scritta in

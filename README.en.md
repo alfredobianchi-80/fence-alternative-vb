@@ -22,7 +22,7 @@ Run `release\FenceAlternativeVB.exe`. An icon appears next to the clock. On firs
 
 | Action | How |
 |---|---|
-| New fence | Tray icon menu → **New fence** → **Desktop icons** or **Links** (see below), or right-click a fence title |
+| New fence | Tray icon menu → **New fence** → **Desktop icons**, **Links** or **Folder…** (see below), or right-click a fence title |
 | Put files in a fence | Drag them onto it, from the desktop or a folder (same drive: moved to the desktop; other drive: copied; Ctrl = copy, Shift = move) |
 | Move between fences or reorder | Drag them to the desired spot |
 | Take them out | Drag them onto the desktop, or right-click → **Remove from fence** |
@@ -78,6 +78,23 @@ In a links fence:
 In both cases you choose the displayed name and the icon (from an icon file or an image), which can also be changed later
 with **Rename** and **Change icon…**. Programs have no Windows menu and cannot be dragged out of the fence
 (only reordered or moved to another links fence).
+
+### Folder fences
+
+Since version 0.6 there is a third kind: **New fence** → **Folder…** asks for a folder, local or on the network, and the fence
+shows its contents, updated automatically when files change (and every 30 seconds anyway). A small folder is shown in the
+title. It is **view-only**:
+
+- double-click opens a file with its default program, or a subfolder in File Explorer; Ctrl+C and dragging out copy
+  (or create a shortcut), never move; dragging an item onto a links fence adds a reference there;
+- files cannot be dragged in, deleted, renamed, cut or pasted (those entries are removed from the Windows menu).
+  **Rename** and **Change icon…** only change the displayed name and icon, as in the other fences;
+- hidden and system files are not shown; folders come before files; at most 500 items are shown
+  (the title shows "(500 of N)" when there are more).
+
+**Configure fence** lets you change the folder, the sort order (by name, by creation date, by type, also from the **Sort**
+menu) and an optional name filter (e.g. `*.pdf; *.docx`). If the folder cannot be reached the fence says so and retries
+on its own. The desktop cannot be used as the folder.
 
 ### Displayed names
 
@@ -139,7 +156,7 @@ The interface is available in **Italian** and **English**: menu → **Language**
 
 ### Desktop right-click menu
 
-Right-click an empty spot of the desktop → **Fence Alternative VB**: **New fence** and **New links fence** (created where you right-clicked),
+Right-click an empty spot of the desktop → **Fence Alternative VB**: **New fence**, **New links fence** and **New folder fence…** (created where you right-clicked),
 **Settings…**, **About…**, **Manage snapshots…**, **Save snapshot…**. On Windows 11 it is in the classic menu
 (**Show more options** or Shift+right-click). If the program is not running it starts and runs the command.
 It can be turned off in **Settings**.

@@ -30,6 +30,7 @@ Namespace UI
             Me.miNewFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.miNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.miNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
+            Me.miNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.miHide = New System.Windows.Forms.ToolStripMenuItem()
             Me.miLock = New System.Windows.Forms.ToolStripMenuItem()
             Me.sepMain1 = New System.Windows.Forms.ToolStripSeparator()
@@ -60,10 +61,12 @@ Namespace UI
             Me.fmNewLink = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
+            Me.fmNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmDelete = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByName = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByDateNewest = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByDateOldest = New System.Windows.Forms.ToolStripMenuItem()
+            Me.fmSortByType = New System.Windows.Forms.ToolStripMenuItem()
             Me.TrayMenu.SuspendLayout()
             Me.FenceMenu.SuspendLayout()
             Me.SuspendLayout()
@@ -76,7 +79,7 @@ Namespace UI
             '
             'miNewFence
             '
-            Me.miNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewDesktopFence, Me.miNewLinksFence})
+            Me.miNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewDesktopFence, Me.miNewLinksFence, Me.miNewFolderFence})
             Me.miNewFence.Name = "miNewFence"
             Me.miNewFence.Size = New System.Drawing.Size(299, 22)
             Me.miNewFence.Text = "Nuovo contenitore"
@@ -92,6 +95,12 @@ Namespace UI
             Me.miNewLinksFence.Name = "miNewLinksFence"
             Me.miNewLinksFence.Size = New System.Drawing.Size(220, 22)
             Me.miNewLinksFence.Text = "Collegamenti"
+            '
+            'miNewFolderFence
+            '
+            Me.miNewFolderFence.Name = "miNewFolderFence"
+            Me.miNewFolderFence.Size = New System.Drawing.Size(220, 22)
+            Me.miNewFolderFence.Text = "Cartella…"
             '
             'miHide
             '
@@ -200,7 +209,7 @@ Namespace UI
             '
             'fmSort
             '
-            Me.fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmSortByName, Me.fmSortByDateNewest, Me.fmSortByDateOldest})
+            Me.fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmSortByName, Me.fmSortByDateNewest, Me.fmSortByDateOldest, Me.fmSortByType})
             Me.fmSort.Name = "fmSort"
             Me.fmSort.Size = New System.Drawing.Size(299, 22)
             Me.fmSort.Text = "Ordina"
@@ -252,7 +261,7 @@ Namespace UI
             '
             'fmNewFence
             '
-            Me.fmNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmNewDesktopFence, Me.fmNewLinksFence})
+            Me.fmNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmNewDesktopFence, Me.fmNewLinksFence, Me.fmNewFolderFence})
             Me.fmNewFence.Name = "fmNewFence"
             Me.fmNewFence.Size = New System.Drawing.Size(299, 22)
             Me.fmNewFence.Text = "Nuovo contenitore"
@@ -268,6 +277,12 @@ Namespace UI
             Me.fmNewLinksFence.Name = "fmNewLinksFence"
             Me.fmNewLinksFence.Size = New System.Drawing.Size(220, 22)
             Me.fmNewLinksFence.Text = "Collegamenti"
+            '
+            'fmNewFolderFence
+            '
+            Me.fmNewFolderFence.Name = "fmNewFolderFence"
+            Me.fmNewFolderFence.Size = New System.Drawing.Size(220, 22)
+            Me.fmNewFolderFence.Text = "Cartella…"
             '
             'fmDelete
             '
@@ -293,6 +308,12 @@ Namespace UI
             Me.fmSortByDateOldest.Size = New System.Drawing.Size(299, 22)
             Me.fmSortByDateOldest.Text = "Per data di creazione (dal meno recente)"
             '
+            'fmSortByType
+            '
+            Me.fmSortByType.Name = "fmSortByType"
+            Me.fmSortByType.Size = New System.Drawing.Size(299, 22)
+            Me.fmSortByType.Text = "Per tipo"
+            '
             'TrayMenus
             '
             Me.AutoScaleDimensions = New System.Drawing.SizeF(96.0!, 96.0!)
@@ -312,6 +333,7 @@ Namespace UI
         Friend WithEvents miNewFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miNewDesktopFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miNewLinksFence As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents miNewFolderFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miHide As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miLock As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepMain1 As System.Windows.Forms.ToolStripSeparator
@@ -341,10 +363,12 @@ Namespace UI
         Friend WithEvents fmNewLink As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewDesktopFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewLinksFence As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmNewFolderFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmDelete As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByName As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByDateNewest As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByDateOldest As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmSortByType As System.Windows.Forms.ToolStripMenuItem
     End Class
 
 End Namespace

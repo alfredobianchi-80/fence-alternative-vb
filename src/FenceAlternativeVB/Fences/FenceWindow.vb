@@ -44,9 +44,16 @@ Namespace Fences
         ''' </summary>
         Private ReadOnly Property BlockedVerbs As String()
             Get
+                If _fence.IsFolder Then Return FolderBlockedVerbs
                 Return If(_fence.Frozen OrElse Not _fence.IsDesktop, FrozenBlockedVerbs, Nothing)
             End Get
         End Property
+
+        ''' <summary>
+        ''' Contenitori Cartella (sola visualizzazione): anche i comandi che creerebbero file nella cartella
+        ''' (incolla, crea collegamento).
+        ''' </summary>
+        Private Shared ReadOnly FolderBlockedVerbs As String() = {"delete", "rename", "cut", "paste", "pastelink", "link"}
 
         Private ReadOnly _fence As Fence
         Private ReadOnly _host As IFenceHost
@@ -383,7 +390,7 @@ Namespace Fences
                         ' margine simmetrico: il titolo resta centrato e non copre puntina, lucchetto e vassoio
                         Dim glyphs As Integer = If(_fence.AlwaysVisible, 1, 0) + If(_fence.Frozen, 1, 0) + If(_fence.ReceivesNewFiles, 1, 0) + If(_fence.IsDesktop, 0, 1)
                         Dim inset As Single = If(glyphs = 0, S(8), S(10) + glyphs * S(15))
-                        g.DrawString(_fence.Title, titleFont, titleBrush, New RectangleF(inset, 0, Math.Max(1.0F, area.Width - 2 * inset), _fence.HeaderHeight), sf)
+                        g.DrawString(_fence.Title & _host.TitleSuffix(_fence), titleFont, titleBrush, New RectangleF(inset, 0, Math.Max(1.0F, area.Width - 2 * inset), _fence.HeaderHeight), sf)
                     End Using
                 End Using
             End Using
@@ -436,7 +443,18 @@ Namespace Fences
             End If
 
             ' freccia dei collegamenti: contenitore di collegamenti (riferimenti a file e cartelle di qualsiasi posizione)
-            If Not _fence.IsDesktop Then
+            If _fence.IsFolder Then
+                ' cartella: piccola cartella stilizzata
+                Using folderPen As New Pen(_fence.TitleColor, Math.Max(1.5F, S(2) * 0.8F)) With {.LineJoin = LineJoin.Round}
+                    Dim cx As Single = glyphX, mid As Single = _fence.HeaderHeight / 2.0F, w As Single = S(12), h As Single = S(8)
+                    Dim left As Single = cx - w / 2, top As Single = mid - h / 2 + S(1)
+                    g.DrawLines(folderPen, New PointF() {
+                        New PointF(left, top + h), New PointF(left, top - S(2)), New PointF(left + w * 0.4F, top - S(2)),
+                        New PointF(left + w * 0.5F, top), New PointF(left + w, top), New PointF(left + w, top + h), New PointF(left, top + h)
+                    })
+                End Using
+                glyphX += S(15)
+            ElseIf Not _fence.IsDesktop Then
                 Using linkPen As New Pen(_fence.TitleColor, Math.Max(1.5F, S(2) * 0.8F)) With {.LineJoin = LineJoin.Round, .StartCap = LineCap.Round, .EndCap = LineCap.Round}
                     Dim cx As Single = glyphX, mid As Single = _fence.HeaderHeight / 2.0F, h As Single = S(5)
                     ' riquadro con una freccia che esce in alto a destra, come la sovrapposizione dei collegamenti di Windows
@@ -516,7 +534,7 @@ Namespace Fences
                             If _fence.Items.Count = 0 Then
                                 Using hint As New SolidBrush(Color.FromArgb(170, _fence.LabelColor))
                                     Using csf As New StringFormat With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                                        g.DrawString(L.T(If(_fence.IsDesktop, "fence.dropHint", "fence.dropHintLinks")), labelFont, hint, content, csf)
+                                        g.DrawString(_host.EmptyHint(_fence), labelFont, hint, content, csf)
                                     End Using
                                 End Using
                             End If
@@ -937,7 +955,7 @@ Namespace Fences
             Dim extra As New List(Of (Id As Integer, Text As String))()
             If Not _fence.Frozen Then
                 If items.Count = 1 AndAlso _host.IsProgramItem(items(0)) Then extra.Add((ExtraEditProgram, L.T("links.editProgram")))
-                extra.Add((ExtraRemove, L.T(If(_fence.IsDesktop, "fence.removeItem", "fence.removeLink"))))
+                If Not _fence.IsFolder Then extra.Add((ExtraRemove, L.T(If(_fence.IsDesktop, "fence.removeItem", "fence.removeLink"))))
                 extra.Add((ExtraRename, L.T("fence.renameItem")))
                 If items.Any(Function(x) _host.HasCustomName(x)) Then extra.Add((ExtraNameReset, L.T("item.resetName")))
                 extra.Add((ExtraIconFile, L.T("icon.changeFromFile")))

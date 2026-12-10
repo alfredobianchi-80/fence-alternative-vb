@@ -24,6 +24,7 @@ Namespace UI
             miNewFence.Text = L.T("menu.newFence")
             miNewDesktopFence.Text = L.T("menu.newDesktopFence")
             miNewLinksFence.Text = L.T("menu.newLinksFence")
+            miNewFolderFence.Text = L.T("menu.newFolderFence")
             miHide.Text = L.T("menu.hideAll")
             miLock.Text = L.T("menu.lock")
             miSaveSnapshot.Text = L.T("menu.saveSnapshot")
@@ -45,6 +46,7 @@ Namespace UI
             fmSortByName.Text = L.T("fence.sortName")
             fmSortByDateNewest.Text = L.T("fence.sortDateNewest")
             fmSortByDateOldest.Text = L.T("fence.sortDateOldest")
+            fmSortByType.Text = L.T("fence.sortType")
             fmFrozen.Text = L.T("fence.frozen")
             fmLockPosition.Text = L.T("fence.lockPosition")
             fmLockSize.Text = L.T("fence.lockSize")
@@ -52,6 +54,7 @@ Namespace UI
             fmNewFence.Text = L.T("menu.newFence")
             fmNewDesktopFence.Text = L.T("menu.newDesktopFence")
             fmNewLinksFence.Text = L.T("menu.newLinksFence")
+            fmNewFolderFence.Text = L.T("menu.newFolderFence")
             fmDelete.Text = L.T("fence.delete")
         End Sub
 

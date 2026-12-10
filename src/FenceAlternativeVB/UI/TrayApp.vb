@@ -98,11 +98,16 @@ Namespace UI
         Private Sub ExecuteCommand(command As String)
             Log.Info($"Comando dal menu del desktop: {command}")
             Select Case command
-                Case CommandRelay.NewFence, CommandRelay.NewLinksFence
+                Case CommandRelay.NewFence, CommandRelay.NewLinksFence, CommandRelay.NewFolderFence
                     ' dove si è aperto il menu del desktop (ultimo clic destro), altrimenti dove si trova il mouse
                     Dim at As Point = If(_manager.RecentRightClick, Cursor.Position)
-                    Dim kind = If(command = CommandRelay.NewLinksFence, FenceKind.Links, FenceKind.Desktop)
-                    If _manager.CreateFence(at, kind) Is Nothing Then
+                    Dim kind = If(command = CommandRelay.NewLinksFence, FenceKind.Links, If(command = CommandRelay.NewFolderFence, FenceKind.Folder, FenceKind.Desktop))
+                    Dim folder As String = Nothing
+                    If kind = FenceKind.Folder Then
+                        folder = AskFolder()
+                        If folder Is Nothing Then Return
+                    End If
+                    If _manager.CreateFence(at, kind, folder) Is Nothing Then
                         MessageBox.Show(L.T("desktop.notResponding"), Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     End If
                 Case CommandRelay.Settings : ShowSettings()
@@ -148,6 +153,7 @@ Namespace UI
             Dim m = _menus
             AddHandler m.miNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
             AddHandler m.miNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
+            AddHandler m.miNewFolderFence.Click, Sub(s, e) NewFence(FenceKind.Folder)
             AddHandler m.miHide.Click, Sub(s, e) _manager.ToggleHidden()
             AddHandler m.miLock.Click, Sub(s, e)
                                            _manager.SetLocked(Not _manager.Settings.Locked)
@@ -272,6 +278,10 @@ Namespace UI
                                           End Sub
             AddHandler m.fmNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
             AddHandler m.fmNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
+            AddHandler m.fmNewFolderFence.Click, Sub(s, e) NewFence(FenceKind.Folder)
+            AddHandler m.fmSortByType.Click, Sub(s, e)
+                                                 If _menuFence IsNot Nothing Then _manager.SortFenceByType(_menuFence)
+                                             End Sub
             AddHandler m.fmDelete.Click, Sub(s, e) DeleteFence()
         End Sub
 
@@ -281,11 +291,18 @@ Namespace UI
             _menus.fmLockPosition.Checked = f.LockPosition
             _menus.fmLockSize.Checked = f.LockSize
             ' contenuto congelato: niente riordino né eliminazione del contenitore (che riporterebbe fuori le icone)
-            _menus.fmSort.Enabled = Not f.Frozen
             _menus.fmDelete.Enabled = Not f.Frozen
             ' "Nuovo collegamento…" solo nei contenitori di collegamenti
-            _menus.fmNewLink.Visible = Not f.IsDesktop
+            _menus.fmNewLink.Visible = f.IsLinks
             _menus.fmNewLink.Enabled = Not f.Frozen
+            ' cartella: ordinamento salvato (con il segno di spunta) anche per tipo; niente congelamento
+            _menus.fmSort.Enabled = Not f.Frozen OrElse f.IsFolder
+            _menus.fmSortByType.Visible = f.IsFolder
+            _menus.fmSortByName.Checked = f.IsFolder AndAlso f.FolderSort = 0
+            _menus.fmSortByDateNewest.Checked = f.IsFolder AndAlso f.FolderSort = 1
+            _menus.fmSortByDateOldest.Checked = f.IsFolder AndAlso f.FolderSort = 2
+            _menus.fmSortByType.Checked = f.IsFolder AndAlso f.FolderSort = 3
+            _menus.fmFrozen.Visible = Not f.IsFolder
             SetForegroundWindow(_messages.Handle) ' altrimenti il menu non si chiude cliccando altrove
             _menus.FenceMenu.Show(screen)
         End Sub
@@ -310,7 +327,7 @@ Namespace UI
         ''' un programma viene salvato nello stato, un file aggiunto come riferimento al percorso.
         ''' </summary>
         Private Sub ShowLinkItemForm(f As Fence, programId As String)
-            If f.IsDesktop OrElse f.Frozen Then Return
+            If Not f.IsLinks OrElse f.Frozen Then Return
             Dim existing As ProgramLink = Nothing
             If programId IsNot Nothing Then
                 existing = _manager.GetProgram(programId)
@@ -415,8 +432,9 @@ Namespace UI
             f.Opacity = form.Opacity
             If form.AlwaysVisible <> f.AlwaysVisible Then _manager.SetAlwaysVisible(f, form.AlwaysVisible)
             If f.IsDesktop AndAlso form.ReceivesNewFiles <> f.ReceivesNewFiles Then _manager.SetNewFilesFence(If(form.ReceivesNewFiles, f, Nothing))
+            If f.IsFolder Then _manager.SetFolderOptions(f, form.FolderPath, form.FolderSort, form.FolderFilter)
             ' prima il congelamento (cambia anche i blocchi), poi i blocchi scelti a mano
-            If form.Frozen <> f.Frozen Then _manager.SetFrozen(f, form.Frozen)
+            If Not f.IsFolder AndAlso form.Frozen <> f.Frozen Then _manager.SetFrozen(f, form.Frozen)
             If form.LockPosition <> f.LockPosition Then _manager.SetLockPosition(f, form.LockPosition)
             If form.LockSize <> f.LockSize Then _manager.SetLockSize(f, form.LockSize)
             _manager.SetFenceLayout(f, form.FitWidth, form.LabelFontSize)
@@ -426,17 +444,34 @@ Namespace UI
         Private Sub DeleteFence()
             Dim f = _menuFence
             If f Is Nothing Then Return
-            If MessageBox.Show(L.F(If(f.IsDesktop, "fence.confirmDelete", "fence.confirmDeleteLinks"), f.Title),
+            If MessageBox.Show(L.F(If(f.IsDesktop, "fence.confirmDelete", If(f.IsLinks, "fence.confirmDeleteLinks", "fence.confirmDeleteFolder")), f.Title),
                     Program.DisplayName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
             _manager.DeleteFence(f)
         End Sub
 
         Private Sub NewFence(kind As FenceKind)
-            If _manager.CreateFence(kind:=kind) Is Nothing Then
+            Dim folder As String = Nothing
+            If kind = FenceKind.Folder Then
+                folder = AskFolder()
+                If folder Is Nothing Then Return
+            End If
+            If _manager.CreateFence(kind:=kind, folderPath:=folder) Is Nothing Then
                 MessageBox.Show(L.T("desktop.notResponding"), Program.DisplayName,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning)
             End If
         End Sub
+
+        ''' <summary>Scelta della cartella per un nuovo contenitore Cartella (null se annullata); il desktop non è ammesso.</summary>
+        Private Function AskFolder() As String
+            SetForegroundWindow(_messages.Handle)
+            Do
+                Using dlg As New FolderBrowserDialog With {.Description = L.T("folder.pick")}
+                    If dlg.ShowDialog(_messages) <> DialogResult.OK OrElse String.IsNullOrWhiteSpace(dlg.SelectedPath) Then Return Nothing
+                    If Not FolderItems.IsDesktopFolder(dlg.SelectedPath) Then Return dlg.SelectedPath
+                End Using
+                MessageBox.Show(L.T("folder.desktopNotAllowed"), Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Loop
+        End Function
 
         ' ---------------------------------------------------------------- Istantanee e impostazioni
 

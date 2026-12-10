@@ -217,5 +217,22 @@
   "linkItem.fileFilter": "All files (*.*)|*.*",
   "linkItem.pickWorkingDir": "Choose the working folder",
   "linkItem.pathRequired": "Enter the path of the program or file.",
-  "linkItem.pathMissing": "The path does not exist:\n{0}\n\nSave the link anyway?"
+  "linkItem.pathMissing": "The path does not exist:\n{0}\n\nSave the link anyway?",
+  "menu.newFolderFence": "Folder…",
+  "menu.newFolderFenceDesktop": "New folder fence…",
+  "fence.sortType": "By type",
+  "fenceKind.folder": "Folder",
+  "fence.confirmDeleteFolder": "Delete the fence \"{0}\"?\nThe folder and its files are not touched.",
+  "folder.header": "Folder",
+  "folder.path": "Folder:",
+  "folder.sort": "Sort:",
+  "folder.filter": "Filter (e.g. *.pdf; *.docx):",
+  "folder.pick": "Choose the folder to show in the fence",
+  "folder.pathRequired": "Enter the folder to show.",
+  "folder.desktopNotAllowed": "The desktop cannot be used as the folder of a fence: put its files in desktop icon fences.",
+  "folder.loading": "Reading the folder…",
+  "folder.unreachable": "Folder not reachable:\n{0}",
+  "folder.empty": "The folder is empty",
+  "folder.emptyFiltered": "No file matches the filter",
+  "folder.partial": "({0} of {1})"
 }

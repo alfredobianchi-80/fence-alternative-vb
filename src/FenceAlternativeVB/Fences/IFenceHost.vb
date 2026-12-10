@@ -42,6 +42,12 @@ Namespace Fences
         ''' <summary>Elemento che è un programma (eseguibile con parametri) di un contenitore di collegamenti.</summary>
         Function IsProgramItem(item As String) As Boolean
 
+        ''' <summary>Testo mostrato al posto delle icone quando il contenitore è vuoto (dipende dal tipo e, per le cartelle, dallo stato).</summary>
+        Function EmptyHint(fence As Fence) As String
+
+        ''' <summary>Aggiunta al titolo (es. "(500 di 1234)" per una cartella con troppi elementi), o vuoto.</summary>
+        Function TitleSuffix(fence As Fence) As String
+
         ''' <summary>Apre la finestra "Modifica collegamento" per un programma.</summary>
         Sub EditProgram(fence As Fence, item As String)
         Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction)

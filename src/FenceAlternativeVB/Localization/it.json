@@ -217,5 +217,22 @@
   "linkItem.fileFilter": "Tutti i file (*.*)|*.*",
   "linkItem.pickWorkingDir": "Scegli la cartella di lavoro",
   "linkItem.pathRequired": "Indica il percorso del programma o del file.",
-  "linkItem.pathMissing": "Il percorso non esiste:\n{0}\n\nSalvare comunque il collegamento?"
+  "linkItem.pathMissing": "Il percorso non esiste:\n{0}\n\nSalvare comunque il collegamento?",
+  "menu.newFolderFence": "Cartella…",
+  "menu.newFolderFenceDesktop": "Nuovo contenitore di una cartella…",
+  "fence.sortType": "Per tipo",
+  "fenceKind.folder": "Cartella",
+  "fence.confirmDeleteFolder": "Eliminare il contenitore \"{0}\"?\nLa cartella e i suoi file non vengono toccati.",
+  "folder.header": "Cartella",
+  "folder.path": "Cartella:",
+  "folder.sort": "Ordina:",
+  "folder.filter": "Filtro (es. *.pdf; *.docx):",
+  "folder.pick": "Scegli la cartella da mostrare nel contenitore",
+  "folder.pathRequired": "Indica la cartella da mostrare.",
+  "folder.desktopNotAllowed": "Il desktop non si può usare come cartella di un contenitore: i suoi file si mettono nei contenitori delle icone del desktop.",
+  "folder.loading": "Lettura della cartella…",
+  "folder.unreachable": "Cartella non raggiungibile:\n{0}",
+  "folder.empty": "La cartella è vuota",
+  "folder.emptyFiltered": "Nessun file corrisponde al filtro",
+  "folder.partial": "({0} di {1})"
 }

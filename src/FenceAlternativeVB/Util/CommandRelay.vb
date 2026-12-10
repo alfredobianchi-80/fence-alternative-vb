@@ -19,12 +19,13 @@ Namespace Util
 
         Public Const NewFence As String = "nuovo-contenitore"
         Public Const NewLinksFence As String = "nuovo-contenitore-collegamenti"
+        Public Const NewFolderFence As String = "nuovo-contenitore-cartella"
         Public Const Settings As String = "impostazioni"
         Public Const About As String = "informazioni"
         Public Const ManageSnapshots As String = "gestisci-istantanee"
         Public Const SaveSnapshot As String = "salva-istantanea"
 
-        Public Shared ReadOnly All As String() = {NewFence, NewLinksFence, Settings, About, ManageSnapshots, SaveSnapshot}
+        Public Shared ReadOnly All As String() = {NewFence, NewLinksFence, NewFolderFence, Settings, About, ManageSnapshots, SaveSnapshot}
 
         Public Const WindowCaption As String = "FenceAlternativeVB.Messages"
         Public Const WM_COPYDATA As Integer = &H4A

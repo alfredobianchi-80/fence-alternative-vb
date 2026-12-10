@@ -91,6 +91,8 @@ Namespace Model
         Desktop = 0
         ''' <summary>Collegamenti: riferimenti a file e cartelle di qualsiasi posizione; niente viene spostato o nascosto.</summary>
         Links = 1
+        ''' <summary>Cartella: mostra il contenuto di una cartella (locale o di rete), in sola visualizzazione.</summary>
+        Folder = 2
     End Enum
 
     Public NotInheritable Class FenceData
@@ -98,6 +100,15 @@ Namespace Model
 
         ''' <summary>Tipo di contenitore (fisso dalla creazione).</summary>
         Public Property Kind As FenceKind = FenceKind.Desktop
+
+        ''' <summary>Contenitori Cartella: cartella mostrata (gli elementi non vengono salvati: si leggono dalla cartella).</summary>
+        Public Property FolderPath As String = ""
+
+        ''' <summary>Contenitori Cartella: ordinamento (0 = nome, 1 = data dal più recente, 2 = data dal meno recente, 3 = tipo).</summary>
+        Public Property FolderSort As Integer
+
+        ''' <summary>Contenitori Cartella: filtro sui nomi (es. "*.pdf; *.docx"; vuoto = tutto).</summary>
+        Public Property FolderFilter As String = ""
 
         Public Property Title As String = "Nuovo contenitore"
         Public Property Monitor As String = ""

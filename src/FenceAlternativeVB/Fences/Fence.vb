@@ -24,6 +24,25 @@ Namespace Fences
             End Get
         End Property
 
+        ''' <summary>Contenitore di collegamenti (riferimenti scelti dall'utente).</summary>
+        Public ReadOnly Property IsLinks As Boolean
+            Get
+                Return Kind = FenceKind.Links
+            End Get
+        End Property
+
+        ''' <summary>Contenitore che mostra il contenuto di una cartella (sola visualizzazione).</summary>
+        Public ReadOnly Property IsFolder As Boolean
+            Get
+                Return Kind = FenceKind.Folder
+            End Get
+        End Property
+
+        ''' <summary>Contenitori Cartella: cartella mostrata, ordinamento (0–3) e filtro.</summary>
+        Public Property FolderPath As String = ""
+        Public Property FolderSort As Integer
+        Public Property FolderFilter As String = ""
+
         Public Property Title As String
         Public Property Color As Color
         Public Property Opacity As Double
@@ -103,6 +122,9 @@ Namespace Fences
             LabelColor = If(data.LabelColorArgb = 0, Color.White, Color.FromArgb(data.LabelColorArgb))
             AlwaysVisible = data.AlwaysVisible
             Frozen = data.Frozen
+            FolderPath = If(data.FolderPath, "")
+            FolderSort = Math.Clamp(data.FolderSort, 0, 3)
+            FolderFilter = If(data.FolderFilter, "")
             ReceivesNewFiles = data.ReceivesNewFiles AndAlso Kind = FenceKind.Desktop ' solo i contenitori del desktop ricevono i nuovi file
             FitWidth = data.FitWidth
             LabelFontSize = ClampFontSize(data.LabelFontSize)
@@ -110,7 +132,8 @@ Namespace Fences
             LockSize = data.LockSize
             LockPositionBeforeFreeze = data.LockPositionBeforeFreeze
             LockSizeBeforeFreeze = data.LockSizeBeforeFreeze
-            Items = New List(Of String)(data.Items)
+            ' contenitori Cartella: gli elementi si leggono dalla cartella
+            Items = If(Kind = FenceKind.Folder, New List(Of String)(), New List(Of String)(data.Items))
             Monitor = data.Monitor
             RelativeBounds = New Rectangle(data.Bounds.X, data.Bounds.Y, data.Bounds.Width, data.Bounds.Height)
             ReanchorToMonitor()
@@ -288,6 +311,9 @@ Namespace Fences
             Return New FenceData With {
                 .Id = Id,
                 .Kind = Kind,
+                .FolderPath = FolderPath,
+                .FolderSort = FolderSort,
+                .FolderFilter = FolderFilter,
                 .Title = Title,
                 .Monitor = Monitor,
                 .Bounds = New RectData With {.X = RelativeBounds.X, .Y = RelativeBounds.Y, .Width = RelativeBounds.Width, .Height = RelativeBounds.Height},
@@ -304,7 +330,7 @@ Namespace Fences
                 .LockSize = LockSize,
                 .LockPositionBeforeFreeze = LockPositionBeforeFreeze,
                 .LockSizeBeforeFreeze = LockSizeBeforeFreeze,
-                .Items = New List(Of String)(Items)
+                .Items = If(Kind = FenceKind.Folder, New List(Of String)(), New List(Of String)(Items))
             }
         End Function
 

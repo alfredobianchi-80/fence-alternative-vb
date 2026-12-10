@@ -28,6 +28,16 @@ Namespace UI
             Me.titlePanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.titleLabel = New System.Windows.Forms.Label()
             Me.titleTextBox = New System.Windows.Forms.TextBox()
+            Me.folderHeader = New System.Windows.Forms.Label()
+            Me.folderPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.folderLabel = New System.Windows.Forms.Label()
+            Me.folderTextBox = New System.Windows.Forms.TextBox()
+            Me.folderBrowseButton = New System.Windows.Forms.Button()
+            Me.folderOptionsPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.folderSortLabel = New System.Windows.Forms.Label()
+            Me.folderSortComboBox = New System.Windows.Forms.ComboBox()
+            Me.folderFilterLabel = New System.Windows.Forms.Label()
+            Me.folderFilterTextBox = New System.Windows.Forms.TextBox()
             Me.appearanceHeader = New System.Windows.Forms.Label()
             Me.colorsGrid = New System.Windows.Forms.TableLayoutPanel()
             Me.backgroundColorLabel = New System.Windows.Forms.Label()
@@ -67,6 +77,8 @@ Namespace UI
             Me.buttonOk = New System.Windows.Forms.Button()
             Me.mainPanel.SuspendLayout()
             Me.titlePanel.SuspendLayout()
+            Me.folderPanel.SuspendLayout()
+            Me.folderOptionsPanel.SuspendLayout()
             Me.colorsGrid.SuspendLayout()
             Me.resetColorsPanel.SuspendLayout()
             Me.opacityPanel.SuspendLayout()
@@ -83,25 +95,31 @@ Namespace UI
             Me.mainPanel.ColumnCount = 1
             Me.mainPanel.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle())
             Me.mainPanel.Controls.Add(Me.titlePanel, 0, 0)
-            Me.mainPanel.Controls.Add(Me.appearanceHeader, 0, 1)
-            Me.mainPanel.Controls.Add(Me.colorsGrid, 0, 2)
-            Me.mainPanel.Controls.Add(Me.resetColorsPanel, 0, 3)
-            Me.mainPanel.Controls.Add(Me.opacityPanel, 0, 4)
-            Me.mainPanel.Controls.Add(Me.fontSizePanel, 0, 5)
-            Me.mainPanel.Controls.Add(Me.fitWidthCheckBox, 0, 6)
-            Me.mainPanel.Controls.Add(Me.resetAppearancePanel, 0, 7)
-            Me.mainPanel.Controls.Add(Me.behaviorHeader, 0, 8)
-            Me.mainPanel.Controls.Add(Me.alwaysVisibleCheckBox, 0, 9)
-            Me.mainPanel.Controls.Add(Me.receivesNewFilesCheckBox, 0, 10)
-            Me.mainPanel.Controls.Add(Me.locksHeader, 0, 11)
-            Me.mainPanel.Controls.Add(Me.frozenCheckBox, 0, 12)
-            Me.mainPanel.Controls.Add(Me.lockPositionCheckBox, 0, 13)
-            Me.mainPanel.Controls.Add(Me.lockSizeCheckBox, 0, 14)
-            Me.mainPanel.Controls.Add(Me.buttonsPanel, 0, 15)
+            Me.mainPanel.Controls.Add(Me.folderHeader, 0, 1)
+            Me.mainPanel.Controls.Add(Me.folderPanel, 0, 2)
+            Me.mainPanel.Controls.Add(Me.folderOptionsPanel, 0, 3)
+            Me.mainPanel.Controls.Add(Me.appearanceHeader, 0, 4)
+            Me.mainPanel.Controls.Add(Me.colorsGrid, 0, 5)
+            Me.mainPanel.Controls.Add(Me.resetColorsPanel, 0, 6)
+            Me.mainPanel.Controls.Add(Me.opacityPanel, 0, 7)
+            Me.mainPanel.Controls.Add(Me.fontSizePanel, 0, 8)
+            Me.mainPanel.Controls.Add(Me.fitWidthCheckBox, 0, 9)
+            Me.mainPanel.Controls.Add(Me.resetAppearancePanel, 0, 10)
+            Me.mainPanel.Controls.Add(Me.behaviorHeader, 0, 11)
+            Me.mainPanel.Controls.Add(Me.alwaysVisibleCheckBox, 0, 12)
+            Me.mainPanel.Controls.Add(Me.receivesNewFilesCheckBox, 0, 13)
+            Me.mainPanel.Controls.Add(Me.locksHeader, 0, 14)
+            Me.mainPanel.Controls.Add(Me.frozenCheckBox, 0, 15)
+            Me.mainPanel.Controls.Add(Me.lockPositionCheckBox, 0, 16)
+            Me.mainPanel.Controls.Add(Me.lockSizeCheckBox, 0, 17)
+            Me.mainPanel.Controls.Add(Me.buttonsPanel, 0, 18)
             Me.mainPanel.Dock = System.Windows.Forms.DockStyle.Fill
             Me.mainPanel.Location = New System.Drawing.Point(12, 12)
             Me.mainPanel.Name = "mainPanel"
-            Me.mainPanel.RowCount = 16
+            Me.mainPanel.RowCount = 19
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -147,6 +165,96 @@ Namespace UI
             Me.titleTextBox.Size = New System.Drawing.Size(260, 23)
             Me.titleTextBox.TabIndex = 1
             '
+            'folderHeader
+            '
+            Me.folderHeader.AutoSize = True
+            Me.folderHeader.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+            Me.folderHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
+            Me.folderHeader.Name = "folderHeader"
+            Me.folderHeader.Size = New System.Drawing.Size(60, 15)
+            Me.folderHeader.TabIndex = 1
+            Me.folderHeader.Text = "Cartella"
+            '
+            'folderPanel
+            '
+            Me.folderPanel.AutoSize = True
+            Me.folderPanel.Controls.Add(Me.folderLabel)
+            Me.folderPanel.Controls.Add(Me.folderTextBox)
+            Me.folderPanel.Controls.Add(Me.folderBrowseButton)
+            Me.folderPanel.Name = "folderPanel"
+            Me.folderPanel.Size = New System.Drawing.Size(500, 29)
+            Me.folderPanel.TabIndex = 2
+            '
+            'folderLabel
+            '
+            Me.folderLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.folderLabel.AutoSize = True
+            Me.folderLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.folderLabel.Name = "folderLabel"
+            Me.folderLabel.Size = New System.Drawing.Size(120, 15)
+            Me.folderLabel.TabIndex = 0
+            Me.folderLabel.Text = "Cartella:"
+            '
+            'folderTextBox
+            '
+            Me.folderTextBox.Name = "folderTextBox"
+            Me.folderTextBox.Size = New System.Drawing.Size(320, 23)
+            Me.folderTextBox.TabIndex = 1
+            '
+            'folderBrowseButton
+            '
+            Me.folderBrowseButton.AutoSize = True
+            Me.folderBrowseButton.Name = "folderBrowseButton"
+            Me.folderBrowseButton.Size = New System.Drawing.Size(110, 25)
+            Me.folderBrowseButton.TabIndex = 2
+            Me.folderBrowseButton.Text = "Sfoglia…"
+            Me.folderBrowseButton.UseVisualStyleBackColor = True
+            '
+            'folderOptionsPanel
+            '
+            Me.folderOptionsPanel.AutoSize = True
+            Me.folderOptionsPanel.Controls.Add(Me.folderSortLabel)
+            Me.folderOptionsPanel.Controls.Add(Me.folderSortComboBox)
+            Me.folderOptionsPanel.Controls.Add(Me.folderFilterLabel)
+            Me.folderOptionsPanel.Controls.Add(Me.folderFilterTextBox)
+            Me.folderOptionsPanel.Name = "folderOptionsPanel"
+            Me.folderOptionsPanel.Size = New System.Drawing.Size(500, 29)
+            Me.folderOptionsPanel.TabIndex = 3
+            '
+            'folderSortLabel
+            '
+            Me.folderSortLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.folderSortLabel.AutoSize = True
+            Me.folderSortLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.folderSortLabel.Name = "folderSortLabel"
+            Me.folderSortLabel.Size = New System.Drawing.Size(120, 15)
+            Me.folderSortLabel.TabIndex = 0
+            Me.folderSortLabel.Text = "Ordina:"
+            '
+            'folderSortComboBox
+            '
+            Me.folderSortComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+            Me.folderSortComboBox.FormattingEnabled = True
+            Me.folderSortComboBox.Name = "folderSortComboBox"
+            Me.folderSortComboBox.Size = New System.Drawing.Size(200, 23)
+            Me.folderSortComboBox.TabIndex = 1
+            '
+            'folderFilterLabel
+            '
+            Me.folderFilterLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.folderFilterLabel.AutoSize = True
+            Me.folderFilterLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.folderFilterLabel.Name = "folderFilterLabel"
+            Me.folderFilterLabel.Size = New System.Drawing.Size(120, 15)
+            Me.folderFilterLabel.TabIndex = 2
+            Me.folderFilterLabel.Text = "Filtro:"
+            '
+            'folderFilterTextBox
+            '
+            Me.folderFilterTextBox.Name = "folderFilterTextBox"
+            Me.folderFilterTextBox.Size = New System.Drawing.Size(150, 23)
+            Me.folderFilterTextBox.TabIndex = 3
+            '
             'appearanceHeader
             '
             Me.appearanceHeader.AutoSize = True
@@ -154,7 +262,7 @@ Namespace UI
             Me.appearanceHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
             Me.appearanceHeader.Name = "appearanceHeader"
             Me.appearanceHeader.Size = New System.Drawing.Size(60, 15)
-            Me.appearanceHeader.TabIndex = 1
+            Me.appearanceHeader.TabIndex = 4
             Me.appearanceHeader.Text = "Aspetto"
             '
             'colorsGrid
@@ -176,7 +284,7 @@ Namespace UI
             Me.colorsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.colorsGrid.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.colorsGrid.Size = New System.Drawing.Size(400, 93)
-            Me.colorsGrid.TabIndex = 2
+            Me.colorsGrid.TabIndex = 5
             '
             'backgroundColorLabel
             '
@@ -239,7 +347,7 @@ Namespace UI
             Me.resetColorsPanel.Margin = New System.Windows.Forms.Padding(0, 0, 0, 6)
             Me.resetColorsPanel.Name = "resetColorsPanel"
             Me.resetColorsPanel.Size = New System.Drawing.Size(500, 29)
-            Me.resetColorsPanel.TabIndex = 3
+            Me.resetColorsPanel.TabIndex = 6
             '
             'resetColorsButton
             '
@@ -264,7 +372,7 @@ Namespace UI
             Me.opacityPanel.Controls.Add(Me.opacity100Button)
             Me.opacityPanel.Name = "opacityPanel"
             Me.opacityPanel.Size = New System.Drawing.Size(500, 29)
-            Me.opacityPanel.TabIndex = 4
+            Me.opacityPanel.TabIndex = 7
             '
             'opacityLabel
             '
@@ -356,7 +464,7 @@ Namespace UI
             Me.fontSizePanel.Controls.Add(Me.fontSizeUpDown)
             Me.fontSizePanel.Name = "fontSizePanel"
             Me.fontSizePanel.Size = New System.Drawing.Size(500, 29)
-            Me.fontSizePanel.TabIndex = 5
+            Me.fontSizePanel.TabIndex = 8
             '
             'fontSizeLabel
             '
@@ -384,7 +492,7 @@ Namespace UI
             Me.fitWidthCheckBox.AutoSize = True
             Me.fitWidthCheckBox.Name = "fitWidthCheckBox"
             Me.fitWidthCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.fitWidthCheckBox.TabIndex = 6
+            Me.fitWidthCheckBox.TabIndex = 9
             Me.fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
             Me.fitWidthCheckBox.UseVisualStyleBackColor = True
             '
@@ -395,7 +503,7 @@ Namespace UI
             Me.resetAppearancePanel.Margin = New System.Windows.Forms.Padding(0, 6, 0, 0)
             Me.resetAppearancePanel.Name = "resetAppearancePanel"
             Me.resetAppearancePanel.Size = New System.Drawing.Size(500, 29)
-            Me.resetAppearancePanel.TabIndex = 7
+            Me.resetAppearancePanel.TabIndex = 10
             '
             'resetAppearanceButton
             '
@@ -413,7 +521,7 @@ Namespace UI
             Me.behaviorHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
             Me.behaviorHeader.Name = "behaviorHeader"
             Me.behaviorHeader.Size = New System.Drawing.Size(60, 15)
-            Me.behaviorHeader.TabIndex = 8
+            Me.behaviorHeader.TabIndex = 11
             Me.behaviorHeader.Text = "Comportamento"
             '
             'alwaysVisibleCheckBox
@@ -421,7 +529,7 @@ Namespace UI
             Me.alwaysVisibleCheckBox.AutoSize = True
             Me.alwaysVisibleCheckBox.Name = "alwaysVisibleCheckBox"
             Me.alwaysVisibleCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.alwaysVisibleCheckBox.TabIndex = 9
+            Me.alwaysVisibleCheckBox.TabIndex = 12
             Me.alwaysVisibleCheckBox.Text = "Resta visibile con ""Nascondi"""
             Me.alwaysVisibleCheckBox.UseVisualStyleBackColor = True
             '
@@ -430,7 +538,7 @@ Namespace UI
             Me.receivesNewFilesCheckBox.AutoSize = True
             Me.receivesNewFilesCheckBox.Name = "receivesNewFilesCheckBox"
             Me.receivesNewFilesCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.receivesNewFilesCheckBox.TabIndex = 10
+            Me.receivesNewFilesCheckBox.TabIndex = 13
             Me.receivesNewFilesCheckBox.Text = "Ricevi i nuovi file del desktop"
             Me.receivesNewFilesCheckBox.UseVisualStyleBackColor = True
             '
@@ -441,7 +549,7 @@ Namespace UI
             Me.locksHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
             Me.locksHeader.Name = "locksHeader"
             Me.locksHeader.Size = New System.Drawing.Size(60, 15)
-            Me.locksHeader.TabIndex = 11
+            Me.locksHeader.TabIndex = 14
             Me.locksHeader.Text = "Blocchi"
             '
             'frozenCheckBox
@@ -449,7 +557,7 @@ Namespace UI
             Me.frozenCheckBox.AutoSize = True
             Me.frozenCheckBox.Name = "frozenCheckBox"
             Me.frozenCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.frozenCheckBox.TabIndex = 12
+            Me.frozenCheckBox.TabIndex = 15
             Me.frozenCheckBox.Text = "Congela il contenuto"
             Me.frozenCheckBox.UseVisualStyleBackColor = True
             '
@@ -458,7 +566,7 @@ Namespace UI
             Me.lockPositionCheckBox.AutoSize = True
             Me.lockPositionCheckBox.Name = "lockPositionCheckBox"
             Me.lockPositionCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.lockPositionCheckBox.TabIndex = 13
+            Me.lockPositionCheckBox.TabIndex = 16
             Me.lockPositionCheckBox.Text = "Blocca posizione"
             Me.lockPositionCheckBox.UseVisualStyleBackColor = True
             '
@@ -467,7 +575,7 @@ Namespace UI
             Me.lockSizeCheckBox.AutoSize = True
             Me.lockSizeCheckBox.Name = "lockSizeCheckBox"
             Me.lockSizeCheckBox.Size = New System.Drawing.Size(300, 19)
-            Me.lockSizeCheckBox.TabIndex = 14
+            Me.lockSizeCheckBox.TabIndex = 17
             Me.lockSizeCheckBox.Text = "Blocca dimensione"
             Me.lockSizeCheckBox.UseVisualStyleBackColor = True
             '
@@ -482,7 +590,7 @@ Namespace UI
             Me.buttonsPanel.Margin = New System.Windows.Forms.Padding(0, 14, 0, 0)
             Me.buttonsPanel.Name = "buttonsPanel"
             Me.buttonsPanel.Size = New System.Drawing.Size(500, 31)
-            Me.buttonsPanel.TabIndex = 15
+            Me.buttonsPanel.TabIndex = 18
             '
             'buttonApply
             '
@@ -537,6 +645,10 @@ Namespace UI
             Me.mainPanel.PerformLayout()
             Me.titlePanel.ResumeLayout(False)
             Me.titlePanel.PerformLayout()
+            Me.folderPanel.ResumeLayout(False)
+            Me.folderPanel.PerformLayout()
+            Me.folderOptionsPanel.ResumeLayout(False)
+            Me.folderOptionsPanel.PerformLayout()
             Me.colorsGrid.ResumeLayout(False)
             Me.colorsGrid.PerformLayout()
             Me.resetColorsPanel.ResumeLayout(False)
@@ -558,6 +670,16 @@ Namespace UI
         Friend WithEvents titlePanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents titleLabel As System.Windows.Forms.Label
         Friend WithEvents titleTextBox As System.Windows.Forms.TextBox
+        Friend WithEvents folderHeader As System.Windows.Forms.Label
+        Friend WithEvents folderPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents folderLabel As System.Windows.Forms.Label
+        Friend WithEvents folderTextBox As System.Windows.Forms.TextBox
+        Friend WithEvents folderBrowseButton As System.Windows.Forms.Button
+        Friend WithEvents folderOptionsPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents folderSortLabel As System.Windows.Forms.Label
+        Friend WithEvents folderSortComboBox As System.Windows.Forms.ComboBox
+        Friend WithEvents folderFilterLabel As System.Windows.Forms.Label
+        Friend WithEvents folderFilterTextBox As System.Windows.Forms.TextBox
         Friend WithEvents appearanceHeader As System.Windows.Forms.Label
         Friend WithEvents colorsGrid As System.Windows.Forms.TableLayoutPanel
         Friend WithEvents backgroundColorLabel As System.Windows.Forms.Label

@@ -89,11 +89,12 @@ title. It is **view-only**:
   (or create a shortcut), never move; dragging an item onto a links fence adds a reference there;
 - files cannot be dragged in, deleted, renamed, cut or pasted (those entries are removed from the Windows menu).
   **Rename** and **Change icon…** only change the displayed name and icon, as in the other fences;
-- hidden and system files are not shown; folders come before files; at most 500 items are shown
-  (the title shows "(500 of N)" when there are more).
+- hidden and system files are not shown; folders come before files; at most a set number of items is shown
+  (500 unless you change it; the title shows "(500 of N)" when there are more).
 
 **Configure fence** lets you change the folder, the sort order (by name, by creation date, by type, also from the **Sort**
-menu) and an optional name filter (e.g. `*.pdf; *.docx`). If the folder cannot be reached the fence says so and retries
+menu), an optional name filter (e.g. `*.pdf; *.docx`) and the number of items shown (10 to 2000; the value for new
+folder fences is set in **Settings → Fences**). If the folder cannot be reached the fence says so and retries
 on its own. The desktop cannot be used as the folder.
 
 ### Displayed names

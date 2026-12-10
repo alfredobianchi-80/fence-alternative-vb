@@ -40,6 +40,9 @@ Namespace Model
         ''' <summary>Dimensione del testo dei nomi delle icone per i nuovi contenitori, in punti (7–16).</summary>
         Public Property DefaultLabelFontSize As Double = 9.0
 
+        ''' <summary>Numero massimo di elementi mostrati per i nuovi contenitori Cartella (10–2000).</summary>
+        Public Property DefaultFolderMaxItems As Integer = 500
+
         ''' <summary>Secondi senza modifiche dopo i quali viene creato un salvataggio automatico (5–3600).</summary>
         Public Property AutoSnapshotDelaySeconds As Integer = 30
 
@@ -109,6 +112,9 @@ Namespace Model
 
         ''' <summary>Contenitori Cartella: filtro sui nomi (es. "*.pdf; *.docx"; vuoto = tutto).</summary>
         Public Property FolderFilter As String = ""
+
+        ''' <summary>Contenitori Cartella: numero massimo di elementi mostrati (10–2000; 0 = 500, per quelli creati prima).</summary>
+        Public Property FolderMaxItems As Integer
 
         Public Property Title As String = "Nuovo contenitore"
         Public Property Monitor As String = ""

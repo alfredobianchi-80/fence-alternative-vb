@@ -102,11 +102,12 @@ compare una piccola cartella. È in **sola visualizzazione**:
   copiano (o creano un collegamento), mai spostano; trascinando un elemento su un contenitore di collegamenti vi si aggiunge un riferimento;
 - non si possono trascinare file dentro, né eliminarli, rinominarli, tagliarli o incollarli (queste voci spariscono dal menu
   di Windows). **Rinomina** e **Cambia icona…** cambiano solo nome e icona mostrati, come negli altri contenitori;
-- file nascosti e di sistema non compaiono; le cartelle vengono prima dei file; si mostrano al massimo 500 elementi
-  (il titolo indica "(500 di N)" se sono di più).
+- file nascosti e di sistema non compaiono; le cartelle vengono prima dei file; si mostra al massimo un certo numero di
+  elementi (500 se non lo cambi; il titolo indica "(500 di N)" se sono di più).
 
 In **Configura contenitore** si cambiano la cartella, l'ordinamento (per nome, per data di creazione, per tipo, anche dal
-menu **Ordina**) e un filtro facoltativo sui nomi (es. `*.pdf; *.docx`). Se la cartella non è raggiungibile il contenitore
+menu **Ordina**), un filtro facoltativo sui nomi (es. `*.pdf; *.docx`) e il numero di elementi mostrati (da 10 a 2000;
+il valore per i nuovi contenitori Cartella si sceglie in **Impostazioni → Contenitori**). Se la cartella non è raggiungibile il contenitore
 lo dice e riprova da solo. Il desktop non si può usare come cartella.
 
 ### Nomi mostrati

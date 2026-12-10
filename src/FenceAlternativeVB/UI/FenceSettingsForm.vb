@@ -47,6 +47,8 @@ Namespace UI
             folderTextBox.Text = f.FolderPath
             folderSortComboBox.SelectedIndex = Math.Clamp(f.FolderSort, 0, 3)
             folderFilterTextBox.Text = f.FolderFilter
+            folderLimitPanel.Visible = f.IsFolder
+            folderMaxUpDown.Value = FolderItems.ClampMaxItems(f.FolderMaxItems)
 
             _loading = True
             titleTextBox.Text = f.Title
@@ -91,6 +93,7 @@ Namespace UI
             folderSortComboBox.Items.Clear()
             folderSortComboBox.Items.AddRange(New Object() {L.T("fence.sortName"), L.T("fence.sortDateNewest"), L.T("fence.sortDateOldest"), L.T("fence.sortType")})
             folderFilterLabel.Text = L.T("folder.filter")
+            folderMaxLabel.Text = L.T("folder.maxItems")
             alwaysVisibleCheckBox.Text = L.T("fence.alwaysVisible")
             receivesNewFilesCheckBox.Text = L.T("fence.receivesNewFiles")
             locksHeader.Text = L.T("fenceSettings.locks")
@@ -215,6 +218,12 @@ Namespace UI
         Public ReadOnly Property FolderSort As Integer
             Get
                 Return Math.Max(0, folderSortComboBox.SelectedIndex)
+            End Get
+        End Property
+
+        Public ReadOnly Property FolderMaxItems As Integer
+            Get
+                Return CInt(folderMaxUpDown.Value)
             End Get
         End Property
 

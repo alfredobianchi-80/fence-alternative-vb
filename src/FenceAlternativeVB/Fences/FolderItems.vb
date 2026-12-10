@@ -30,8 +30,15 @@ Namespace Fences
         Private Sub New()
         End Sub
 
-        ''' <summary>Numero massimo di elementi mostrati in un contenitore Cartella.</summary>
-        Public Const MaxItems As Integer = 500
+        ''' <summary>Numero massimo di elementi mostrati in un contenitore Cartella: valore predefinito e limiti.</summary>
+        Public Const DefaultMaxItems As Integer = 500
+        Public Const MinMaxItems As Integer = 10
+        Public Const MaxMaxItems As Integer = 2000
+
+        ''' <summary>Valore valido del numero massimo di elementi (0 o mancante = predefinito).</summary>
+        Public Shared Function ClampMaxItems(value As Integer) As Integer
+            Return If(value <= 0, DefaultMaxItems, Math.Clamp(value, MinMaxItems, MaxMaxItems))
+        End Function
 
         Public Shared Function Read(folder As String, filter As String, sort As Integer, max As Integer) As FolderReadResult
             Dim result As New FolderReadResult()

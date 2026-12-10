@@ -66,6 +66,9 @@ Namespace UI
             Me.fontSizeLabel = New System.Windows.Forms.Label()
             Me.fontSizeUpDown = New System.Windows.Forms.NumericUpDown()
             Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
+            Me.folderMaxPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.folderMaxLabel = New System.Windows.Forms.Label()
+            Me.folderMaxUpDown = New System.Windows.Forms.NumericUpDown()
             Me.tabSnapshots = New System.Windows.Forms.TabPage()
             Me.snapshotsPanel = New System.Windows.Forms.TableLayoutPanel()
             Me.autoDelayPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -96,6 +99,7 @@ Namespace UI
             Me.colorsGrid.SuspendLayout()
             Me.opacityPanel.SuspendLayout()
             Me.fontSizePanel.SuspendLayout()
+            Me.folderMaxPanel.SuspendLayout()
             Me.tabSnapshots.SuspendLayout()
             Me.snapshotsPanel.SuspendLayout()
             Me.autoDelayPanel.SuspendLayout()
@@ -107,6 +111,7 @@ Namespace UI
             CType(Me.gridUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
+            CType(Me.folderMaxUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.autoDelayUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             CType(Me.autoKeepUpDown, System.ComponentModel.ISupportInitialize).BeginInit()
             Me.SuspendLayout()
@@ -263,10 +268,12 @@ Namespace UI
             Me.fencesPanel.Controls.Add(Me.opacityPanel, 0, 5)
             Me.fencesPanel.Controls.Add(Me.fontSizePanel, 0, 6)
             Me.fencesPanel.Controls.Add(Me.fitWidthCheckBox, 0, 7)
+            Me.fencesPanel.Controls.Add(Me.folderMaxPanel, 0, 8)
             Me.fencesPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.fencesPanel.Location = New System.Drawing.Point(10, 10)
             Me.fencesPanel.Name = "fencesPanel"
-            Me.fencesPanel.RowCount = 8
+            Me.fencesPanel.RowCount = 9
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -568,6 +575,35 @@ Namespace UI
             Me.fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
             Me.fitWidthCheckBox.UseVisualStyleBackColor = True
             '
+            'folderMaxPanel
+            '
+            Me.folderMaxPanel.AutoSize = True
+            Me.folderMaxPanel.Controls.Add(Me.folderMaxLabel)
+            Me.folderMaxPanel.Controls.Add(Me.folderMaxUpDown)
+            Me.folderMaxPanel.Name = "folderMaxPanel"
+            Me.folderMaxPanel.Size = New System.Drawing.Size(400, 29)
+            Me.folderMaxPanel.TabIndex = 8
+            '
+            'folderMaxLabel
+            '
+            Me.folderMaxLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.folderMaxLabel.AutoSize = True
+            Me.folderMaxLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.folderMaxLabel.Name = "folderMaxLabel"
+            Me.folderMaxLabel.Size = New System.Drawing.Size(120, 15)
+            Me.folderMaxLabel.TabIndex = 0
+            Me.folderMaxLabel.Text = "Elementi mostrati nei contenitori Cartella:"
+            '
+            'folderMaxUpDown
+            '
+            Me.folderMaxUpDown.Increment = New Decimal(New Integer() {10, 0, 0, 0})
+            Me.folderMaxUpDown.Maximum = New Decimal(New Integer() {2000, 0, 0, 0})
+            Me.folderMaxUpDown.Minimum = New Decimal(New Integer() {10, 0, 0, 0})
+            Me.folderMaxUpDown.Name = "folderMaxUpDown"
+            Me.folderMaxUpDown.Size = New System.Drawing.Size(80, 23)
+            Me.folderMaxUpDown.TabIndex = 1
+            Me.folderMaxUpDown.Value = New Decimal(New Integer() {10, 0, 0, 0})
+            '
             'tabSnapshots
             '
             Me.tabSnapshots.AutoScroll = True
@@ -796,6 +832,7 @@ Namespace UI
             CType(Me.gridUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.opacityUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.fontSizeUpDown, System.ComponentModel.ISupportInitialize).EndInit()
+            CType(Me.folderMaxUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.autoDelayUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             CType(Me.autoKeepUpDown, System.ComponentModel.ISupportInitialize).EndInit()
             Me.tabs.ResumeLayout(False)
@@ -819,6 +856,8 @@ Namespace UI
             Me.opacityPanel.PerformLayout()
             Me.fontSizePanel.ResumeLayout(False)
             Me.fontSizePanel.PerformLayout()
+            Me.folderMaxPanel.ResumeLayout(False)
+            Me.folderMaxPanel.PerformLayout()
             Me.tabSnapshots.ResumeLayout(False)
             Me.tabSnapshots.PerformLayout()
             Me.snapshotsPanel.ResumeLayout(False)
@@ -882,6 +921,9 @@ Namespace UI
         Friend WithEvents fontSizeLabel As System.Windows.Forms.Label
         Friend WithEvents fontSizeUpDown As System.Windows.Forms.NumericUpDown
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents folderMaxPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents folderMaxLabel As System.Windows.Forms.Label
+        Friend WithEvents folderMaxUpDown As System.Windows.Forms.NumericUpDown
         Friend WithEvents tabSnapshots As System.Windows.Forms.TabPage
         Friend WithEvents snapshotsPanel As System.Windows.Forms.TableLayoutPanel
         Friend WithEvents autoDelayPanel As System.Windows.Forms.FlowLayoutPanel

@@ -432,7 +432,7 @@ Namespace UI
             f.Opacity = form.Opacity
             If form.AlwaysVisible <> f.AlwaysVisible Then _manager.SetAlwaysVisible(f, form.AlwaysVisible)
             If f.IsDesktop AndAlso form.ReceivesNewFiles <> f.ReceivesNewFiles Then _manager.SetNewFilesFence(If(form.ReceivesNewFiles, f, Nothing))
-            If f.IsFolder Then _manager.SetFolderOptions(f, form.FolderPath, form.FolderSort, form.FolderFilter)
+            If f.IsFolder Then _manager.SetFolderOptions(f, form.FolderPath, form.FolderSort, form.FolderFilter, form.FolderMaxItems)
             ' prima il congelamento (cambia anche i blocchi), poi i blocchi scelti a mano
             If Not f.IsFolder AndAlso form.Frozen <> f.Frozen Then _manager.SetFrozen(f, form.Frozen)
             If form.LockPosition <> f.LockPosition Then _manager.SetLockPosition(f, form.LockPosition)
@@ -524,6 +524,7 @@ Namespace UI
                 s.DefaultLabelColorArgb = form.DefaultLabelColor.ToArgb()
                 s.DefaultOpacity = form.DefaultOpacity
                 s.DefaultLabelFontSize = Fence.ClampFontSize(form.DefaultLabelFontSize)
+                s.DefaultFolderMaxItems = FolderItems.ClampMaxItems(form.DefaultFolderMaxItems)
                 s.DefaultFitWidth = form.DefaultFitWidth
                 s.AutoSnapshotDelaySeconds = form.AutoSnapshotDelaySeconds
                 s.AutoSnapshotKeep = form.AutoSnapshotKeep

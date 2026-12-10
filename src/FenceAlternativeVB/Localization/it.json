@@ -234,5 +234,7 @@
   "folder.unreachable": "Cartella non raggiungibile:\n{0}",
   "folder.empty": "La cartella è vuota",
   "folder.emptyFiltered": "Nessun file corrisponde al filtro",
-  "folder.partial": "({0} di {1})"
+  "folder.partial": "({0} di {1})",
+  "folder.maxItems": "Elementi mostrati:",
+  "settings.defaultFolderMaxItems": "Elementi mostrati nei contenitori Cartella:"
 }

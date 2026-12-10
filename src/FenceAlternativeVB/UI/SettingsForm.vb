@@ -68,6 +68,7 @@ Namespace UI
             newFilesComboBox.SelectedIndex = If(nf < 0, 0, nf)
 
             fontSizeUpDown.Value = CDec(Fence.ClampFontSize(s.DefaultLabelFontSize))
+            folderMaxUpDown.Value = FolderItems.ClampMaxItems(s.DefaultFolderMaxItems)
             fitWidthCheckBox.Checked = s.DefaultFitWidth
             gridUpDown.Value = Math.Clamp(s.GridSize, 0, 200)
             gridSnapSizeCheckBox.Checked = s.GridSnapSize
@@ -88,6 +89,7 @@ Namespace UI
             tabAdvanced.Text = L.T("settings.tabAdvanced")
             newFencesHeader.Text = L.T("settings.newFencesHeader")
             fontSizeLabel.Text = L.T("fenceSettings.fontSize")
+            folderMaxLabel.Text = L.T("settings.defaultFolderMaxItems")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
             languageLabel.Text = L.T("settings.language")
             autostartCheckBox.Text = L.T("settings.autostart")
@@ -201,6 +203,13 @@ Namespace UI
         Public ReadOnly Property DefaultOpacity As Double
             Get
                 Return CDbl(opacityUpDown.Value) / 100.0
+            End Get
+        End Property
+
+        ''' <summary>Numero massimo di elementi per i nuovi contenitori Cartella.</summary>
+        Public ReadOnly Property DefaultFolderMaxItems As Integer
+            Get
+                Return CInt(folderMaxUpDown.Value)
             End Get
         End Property
 

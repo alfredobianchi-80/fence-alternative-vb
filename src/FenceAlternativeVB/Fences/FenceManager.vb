@@ -1626,10 +1626,10 @@ Namespace Fences
             End If
             v.Loading = True
             Dim folder = Environment.ExpandEnvironmentVariables(f.FolderPath)
-            Dim filter = f.FolderFilter, sort = f.FolderSort
+            Dim filter = f.FolderFilter, sort = f.FolderSort, max = f.FolderMaxItems
             Dim needWatcher As Boolean = v.Watcher Is Nothing OrElse Not String.Equals(v.WatchedPath, folder, StringComparison.OrdinalIgnoreCase)
             Task.Run(Function()
-                         Dim r = FolderItems.Read(folder, filter, sort, FolderItems.MaxItems)
+                         Dim r = FolderItems.Read(folder, filter, sort, max)
                          Dim w As FileSystemWatcher = Nothing
                          If Not r.Unreachable AndAlso needWatcher Then w = CreateFolderWatcher(f, folder)
                          Return (Result:=r, Watcher:=w)
@@ -1735,16 +1735,22 @@ Namespace Fences
             _folderDirty.Clear()
         End Sub
 
-        ''' <summary>Cambia cartella, ordinamento (0–3) e filtro di un contenitore Cartella e la rilegge.</summary>
-        Public Sub SetFolderOptions(f As Fence, folderPath As String, sort As Integer, filter As String)
+        ''' <summary>
+        ''' Cambia cartella, ordinamento (0–3), filtro e (se indicato) numero massimo di elementi
+        ''' di un contenitore Cartella e la rilegge.
+        ''' </summary>
+        Public Sub SetFolderOptions(f As Fence, folderPath As String, sort As Integer, filter As String, Optional maxItems As Integer = 0)
             If Not f.IsFolder Then Return
             folderPath = If(folderPath, "").Trim()
             sort = Math.Clamp(sort, 0, 3)
             filter = If(filter, "").Trim()
-            If String.Equals(f.FolderPath, folderPath, StringComparison.OrdinalIgnoreCase) AndAlso f.FolderSort = sort AndAlso f.FolderFilter = filter Then Return
+            Dim max As Integer = If(maxItems > 0, FolderItems.ClampMaxItems(maxItems), f.FolderMaxItems)
+            If String.Equals(f.FolderPath, folderPath, StringComparison.OrdinalIgnoreCase) AndAlso f.FolderSort = sort AndAlso f.FolderFilter = filter _
+                AndAlso f.FolderMaxItems = max Then Return
             f.FolderPath = folderPath
             f.FolderSort = sort
             f.FolderFilter = filter
+            f.FolderMaxItems = max
             ScheduleSave()
             RefreshFolder(f)
         End Sub
@@ -1951,6 +1957,7 @@ Namespace Fences
             Dim f As New Fence(New FenceData With {
                 .Kind = kind,
                 .FolderPath = If(folderPath, ""),
+                .FolderMaxItems = FolderItems.ClampMaxItems(Settings.DefaultFolderMaxItems),
                 .Title = If(kind = FenceKind.Folder, FolderTitle(folderPath),
                             L.F(If(kind = FenceKind.Links, "fence.defaultLinksTitle", "fence.defaultTitle"), _fences.Count + 1)),
                 .Monitor = relative.Monitor,

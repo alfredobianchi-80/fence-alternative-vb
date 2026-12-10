@@ -42,6 +42,7 @@ Namespace Fences
         Public Property FolderPath As String = ""
         Public Property FolderSort As Integer
         Public Property FolderFilter As String = ""
+        Public Property FolderMaxItems As Integer = FolderItems.DefaultMaxItems
 
         Public Property Title As String
         Public Property Color As Color
@@ -125,6 +126,7 @@ Namespace Fences
             FolderPath = If(data.FolderPath, "")
             FolderSort = Math.Clamp(data.FolderSort, 0, 3)
             FolderFilter = If(data.FolderFilter, "")
+            FolderMaxItems = FolderItems.ClampMaxItems(data.FolderMaxItems)
             ReceivesNewFiles = data.ReceivesNewFiles AndAlso Kind = FenceKind.Desktop ' solo i contenitori del desktop ricevono i nuovi file
             FitWidth = data.FitWidth
             LabelFontSize = ClampFontSize(data.LabelFontSize)
@@ -314,6 +316,7 @@ Namespace Fences
                 .FolderPath = FolderPath,
                 .FolderSort = FolderSort,
                 .FolderFilter = FolderFilter,
+                .FolderMaxItems = FolderMaxItems,
                 .Title = Title,
                 .Monitor = Monitor,
                 .Bounds = New RectData With {.X = RelativeBounds.X, .Y = RelativeBounds.Y, .Width = RelativeBounds.Width, .Height = RelativeBounds.Height},

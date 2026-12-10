@@ -234,5 +234,7 @@
   "folder.unreachable": "Folder not reachable:\n{0}",
   "folder.empty": "The folder is empty",
   "folder.emptyFiltered": "No file matches the filter",
-  "folder.partial": "({0} of {1})"
+  "folder.partial": "({0} of {1})",
+  "folder.maxItems": "Items shown:",
+  "settings.defaultFolderMaxItems": "Items shown in folder fences:"
 }

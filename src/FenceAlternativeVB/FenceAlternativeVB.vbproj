@@ -22,8 +22,8 @@
     <DisableImplicitNamespaceImports>true</DisableImplicitNamespaceImports>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>0.5.0</Version>
-    <!-- data e ora della compilazione, mostrate nella finestra Info (versione "0.5.0+aaaammgghhmm") -->
+    <Version>0.6.0</Version>
+    <!-- data e ora della compilazione, mostrate nella finestra Info (versione "0.6.0+aaaammgghhmm") -->
     <SourceRevisionId>$([System.DateTime]::Now.ToString("yyyyMMddHHmm"))</SourceRevisionId>
     <Product>Fence Alternative VB</Product>
     <Description>Contenitori per raggruppare e posizionare le icone del desktop di Windows (versione VB.NET)</Description>

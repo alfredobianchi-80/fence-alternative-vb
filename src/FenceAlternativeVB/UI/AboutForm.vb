@@ -45,7 +45,7 @@ Namespace UI
             End Try
         End Sub
 
-        ''' <summary>Versione (es. 0.5.0) e data di compilazione, ricavata da "0.5.0+aaaammgghhmm".</summary>
+        ''' <summary>Versione (es. 0.6.0) e data di compilazione, ricavata da "0.6.0+aaaammgghhmm".</summary>
         Private Shared Function VersionInfo() As (Version As String, Built As DateTime?)
             Dim asm = GetType(AboutForm).Assembly
             Dim info = asm.GetCustomAttribute(Of AssemblyInformationalVersionAttribute)()?.InformationalVersion

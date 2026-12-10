@@ -13,6 +13,17 @@ Namespace Fences
         Implements IDisposable
 
         Public ReadOnly Property Id As Guid
+
+        ''' <summary>Tipo di contenitore (fisso dalla creazione).</summary>
+        Public ReadOnly Property Kind As FenceKind
+
+        ''' <summary>Contenitore di icone del desktop (i file vengono nascosti mentre ci sono dentro).</summary>
+        Public ReadOnly Property IsDesktop As Boolean
+            Get
+                Return Kind = FenceKind.Desktop
+            End Get
+        End Property
+
         Public Property Title As String
         Public Property Color As Color
         Public Property Opacity As Double
@@ -44,7 +55,7 @@ Namespace Fences
         ''' <summary>Dimensione del testo dei nomi delle icone, in punti.</summary>
         Public Property LabelFontSize As Double
 
-        ''' <summary>Percorsi completi dei file contenuti, nell'ordine di visualizzazione.</summary>
+        ''' <summary>Percorsi completi degli elementi contenuti, nell'ordine di visualizzazione.</summary>
         Public ReadOnly Property Items As List(Of String)
 
         Private _bounds As Rectangle
@@ -84,6 +95,7 @@ Namespace Fences
 
         Public Sub New(data As FenceData, fallbackColor As Color)
             Id = If(data.Id = Guid.Empty, Guid.NewGuid(), data.Id)
+            Kind = If([Enum].IsDefined(GetType(FenceKind), data.Kind), data.Kind, FenceKind.Desktop)
             Title = data.Title
             Color = If(data.ColorArgb = 0, fallbackColor, Color.FromArgb(data.ColorArgb))
             Opacity = data.Opacity
@@ -91,7 +103,7 @@ Namespace Fences
             LabelColor = If(data.LabelColorArgb = 0, Color.White, Color.FromArgb(data.LabelColorArgb))
             AlwaysVisible = data.AlwaysVisible
             Frozen = data.Frozen
-            ReceivesNewFiles = data.ReceivesNewFiles
+            ReceivesNewFiles = data.ReceivesNewFiles AndAlso Kind = FenceKind.Desktop ' solo i contenitori del desktop ricevono i nuovi file
             FitWidth = data.FitWidth
             LabelFontSize = ClampFontSize(data.LabelFontSize)
             LockPosition = data.LockPosition
@@ -275,6 +287,7 @@ Namespace Fences
         Public Function ToData() As FenceData
             Return New FenceData With {
                 .Id = Id,
+                .Kind = Kind,
                 .Title = Title,
                 .Monitor = Monitor,
                 .Bounds = New RectData With {.X = RelativeBounds.X, .Y = RelativeBounds.Y, .Width = RelativeBounds.Width, .Height = RelativeBounds.Height},

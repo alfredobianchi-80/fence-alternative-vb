@@ -85,8 +85,20 @@ Namespace Model
         Public Property Height As Integer
     End Class
 
+    ''' <summary>Tipo di contenitore. Il valore è salvato come numero: i contenitori salvati prima della 0.5 valgono Desktop.</summary>
+    Public Enum FenceKind
+        ''' <summary>Icone del desktop: i file stanno sul desktop e vengono nascosti mentre sono nel contenitore.</summary>
+        Desktop = 0
+        ''' <summary>Collegamenti: riferimenti a file e cartelle di qualsiasi posizione; niente viene spostato o nascosto.</summary>
+        Links = 1
+    End Enum
+
     Public NotInheritable Class FenceData
         Public Property Id As Guid = Guid.NewGuid()
+
+        ''' <summary>Tipo di contenitore (fisso dalla creazione).</summary>
+        Public Property Kind As FenceKind = FenceKind.Desktop
+
         Public Property Title As String = "Nuovo contenitore"
         Public Property Monitor As String = ""
         Public Property Bounds As RectData = New RectData()
@@ -130,7 +142,10 @@ Namespace Model
         ''' <summary>Dimensione del testo dei nomi delle icone, in punti (7–16; i contenitori salvati prima valgono 9).</summary>
         Public Property LabelFontSize As Double = 9.0
 
-        ''' <summary>File contenuti (percorso completo sul desktop dell'utente), nell'ordine in cui sono mostrati.</summary>
+        ''' <summary>
+        ''' Elementi contenuti (percorso completo), nell'ordine in cui sono mostrati: file del desktop per i contenitori
+        ''' Desktop, file e cartelle di qualsiasi posizione (o copie dei collegamenti nella cartella Collegamenti) per i Links.
+        ''' </summary>
         Public Property Items As List(Of String) = New List(Of String)()
     End Class
 

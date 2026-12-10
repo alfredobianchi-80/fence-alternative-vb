@@ -236,5 +236,6 @@
   "folder.emptyFiltered": "No file matches the filter",
   "folder.partial": "({0} of {1})",
   "folder.maxItems": "Items shown:",
-  "settings.defaultFolderMaxItems": "Items shown in folder fences:"
+  "settings.defaultFolderMaxItems": "Items shown in folder fences:",
+  "fence.sortNameDesc": "By name (descending)"
 }

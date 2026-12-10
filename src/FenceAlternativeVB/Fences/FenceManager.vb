@@ -1736,13 +1736,13 @@ Namespace Fences
         End Sub
 
         ''' <summary>
-        ''' Cambia cartella, ordinamento (0–3), filtro e (se indicato) numero massimo di elementi
+        ''' Cambia cartella, ordinamento (0–4), filtro e (se indicato) numero massimo di elementi
         ''' di un contenitore Cartella e la rilegge.
         ''' </summary>
         Public Sub SetFolderOptions(f As Fence, folderPath As String, sort As Integer, filter As String, Optional maxItems As Integer = 0)
             If Not f.IsFolder Then Return
             folderPath = If(folderPath, "").Trim()
-            sort = Math.Clamp(sort, 0, 3)
+            sort = Math.Clamp(sort, 0, 4)
             filter = If(filter, "").Trim()
             Dim max As Integer = If(maxItems > 0, FolderItems.ClampMaxItems(maxItems), f.FolderMaxItems)
             If String.Equals(f.FolderPath, folderPath, StringComparison.OrdinalIgnoreCase) AndAlso f.FolderSort = sort AndAlso f.FolderFilter = filter _
@@ -1753,6 +1753,11 @@ Namespace Fences
             f.FolderMaxItems = max
             ScheduleSave()
             RefreshFolder(f)
+        End Sub
+
+        ''' <summary>Ordina per nome dalla Z alla A: solo i contenitori Cartella.</summary>
+        Public Sub SortFenceByNameDescending(f As Fence)
+            If f.IsFolder Then SetFolderOptions(f, f.FolderPath, 4, f.FolderFilter)
         End Sub
 
         ''' <summary>Ordina per tipo (estensione): solo i contenitori Cartella.</summary>

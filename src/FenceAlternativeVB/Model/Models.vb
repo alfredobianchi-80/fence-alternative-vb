@@ -107,7 +107,7 @@ Namespace Model
         ''' <summary>Contenitori Cartella: cartella mostrata (gli elementi non vengono salvati: si leggono dalla cartella).</summary>
         Public Property FolderPath As String = ""
 
-        ''' <summary>Contenitori Cartella: ordinamento (0 = nome, 1 = data dal più recente, 2 = data dal meno recente, 3 = tipo).</summary>
+        ''' <summary>Contenitori Cartella: ordinamento (0 = nome, 1 = data dal più recente, 2 = data dal meno recente, 3 = tipo, 4 = nome decrescente).</summary>
         Public Property FolderSort As Integer
 
         ''' <summary>Contenitori Cartella: filtro sui nomi (es. "*.pdf; *.docx"; vuoto = tutto).</summary>

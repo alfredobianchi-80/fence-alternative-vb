@@ -47,6 +47,7 @@ Namespace UI
             fmSortByDateNewest.Text = L.T("fence.sortDateNewest")
             fmSortByDateOldest.Text = L.T("fence.sortDateOldest")
             fmSortByType.Text = L.T("fence.sortType")
+            fmSortByNameDesc.Text = L.T("fence.sortNameDesc")
             fmFrozen.Text = L.T("fence.frozen")
             fmLockPosition.Text = L.T("fence.lockPosition")
             fmLockSize.Text = L.T("fence.lockSize")

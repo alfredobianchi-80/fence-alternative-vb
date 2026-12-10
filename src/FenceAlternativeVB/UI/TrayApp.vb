@@ -279,6 +279,9 @@ Namespace UI
             AddHandler m.fmNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
             AddHandler m.fmNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
             AddHandler m.fmNewFolderFence.Click, Sub(s, e) NewFence(FenceKind.Folder)
+            AddHandler m.fmSortByNameDesc.Click, Sub(s, e)
+                                                     If _menuFence IsNot Nothing Then _manager.SortFenceByNameDescending(_menuFence)
+                                                 End Sub
             AddHandler m.fmSortByType.Click, Sub(s, e)
                                                  If _menuFence IsNot Nothing Then _manager.SortFenceByType(_menuFence)
                                              End Sub
@@ -302,6 +305,8 @@ Namespace UI
             _menus.fmSortByDateNewest.Checked = f.IsFolder AndAlso f.FolderSort = 1
             _menus.fmSortByDateOldest.Checked = f.IsFolder AndAlso f.FolderSort = 2
             _menus.fmSortByType.Checked = f.IsFolder AndAlso f.FolderSort = 3
+            _menus.fmSortByNameDesc.Visible = f.IsFolder
+            _menus.fmSortByNameDesc.Checked = f.IsFolder AndAlso f.FolderSort = 4
             _menus.fmFrozen.Visible = Not f.IsFolder
             SetForegroundWindow(_messages.Handle) ' altrimenti il menu non si chiude cliccando altrove
             _menus.FenceMenu.Show(screen)

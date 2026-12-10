@@ -38,7 +38,7 @@ Namespace Fences
             End Get
         End Property
 
-        ''' <summary>Contenitori Cartella: cartella mostrata, ordinamento (0–3) e filtro.</summary>
+        ''' <summary>Contenitori Cartella: cartella mostrata, ordinamento (0–4) e filtro.</summary>
         Public Property FolderPath As String = ""
         Public Property FolderSort As Integer
         Public Property FolderFilter As String = ""
@@ -124,7 +124,7 @@ Namespace Fences
             AlwaysVisible = data.AlwaysVisible
             Frozen = data.Frozen
             FolderPath = If(data.FolderPath, "")
-            FolderSort = Math.Clamp(data.FolderSort, 0, 3)
+            FolderSort = Math.Clamp(data.FolderSort, 0, 4)
             FolderFilter = If(data.FolderFilter, "")
             FolderMaxItems = FolderItems.ClampMaxItems(data.FolderMaxItems)
             ReceivesNewFiles = data.ReceivesNewFiles AndAlso Kind = FenceKind.Desktop ' solo i contenitori del desktop ricevono i nuovi file

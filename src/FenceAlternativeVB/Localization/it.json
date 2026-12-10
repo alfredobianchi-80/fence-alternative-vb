@@ -236,5 +236,6 @@
   "folder.emptyFiltered": "Nessun file corrisponde al filtro",
   "folder.partial": "({0} di {1})",
   "folder.maxItems": "Elementi mostrati:",
-  "settings.defaultFolderMaxItems": "Elementi mostrati nei contenitori Cartella:"
+  "settings.defaultFolderMaxItems": "Elementi mostrati nei contenitori Cartella:",
+  "fence.sortNameDesc": "Per nome (decrescente)"
 }

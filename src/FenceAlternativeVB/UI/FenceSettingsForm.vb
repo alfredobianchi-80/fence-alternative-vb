@@ -45,7 +45,7 @@ Namespace UI
             folderOptionsPanel.Visible = f.IsFolder
             frozenCheckBox.Visible = Not f.IsFolder
             folderTextBox.Text = f.FolderPath
-            folderSortComboBox.SelectedIndex = Math.Clamp(f.FolderSort, 0, 3)
+            folderSortComboBox.SelectedIndex = Math.Max(0, Array.IndexOf(SortOrder, Math.Clamp(f.FolderSort, 0, 4)))
             folderFilterTextBox.Text = f.FolderFilter
             folderLimitPanel.Visible = f.IsFolder
             folderMaxUpDown.Value = FolderItems.ClampMaxItems(f.FolderMaxItems)
@@ -91,7 +91,7 @@ Namespace UI
             folderBrowseButton.Text = L.T("linkItem.browse")
             folderSortLabel.Text = L.T("folder.sort")
             folderSortComboBox.Items.Clear()
-            folderSortComboBox.Items.AddRange(New Object() {L.T("fence.sortName"), L.T("fence.sortDateNewest"), L.T("fence.sortDateOldest"), L.T("fence.sortType")})
+            folderSortComboBox.Items.AddRange(New Object() {L.T("fence.sortName"), L.T("fence.sortNameDesc"), L.T("fence.sortDateNewest"), L.T("fence.sortDateOldest"), L.T("fence.sortType")})
             folderFilterLabel.Text = L.T("folder.filter")
             folderMaxLabel.Text = L.T("folder.maxItems")
             alwaysVisibleCheckBox.Text = L.T("fence.alwaysVisible")
@@ -208,7 +208,10 @@ Namespace UI
             End Using
         End Sub
 
-        ''' <summary>Contenitori Cartella: cartella, ordinamento (0–3) e filtro scelti.</summary>
+        ''' <summary>Valori di ordinamento nell'ordine dell'elenco (nome, nome decrescente, data recente, data meno recente, tipo).</summary>
+        Private Shared ReadOnly SortOrder As Integer() = {0, 4, 1, 2, 3}
+
+        ''' <summary>Contenitori Cartella: cartella, ordinamento (0–4) e filtro scelti.</summary>
         Public ReadOnly Property FolderPath As String
             Get
                 Return folderTextBox.Text.Trim().Trim(""""c)
@@ -217,7 +220,7 @@ Namespace UI
 
         Public ReadOnly Property FolderSort As Integer
             Get
-                Return Math.Max(0, folderSortComboBox.SelectedIndex)
+                Return SortOrder(Math.Max(0, folderSortComboBox.SelectedIndex))
             End Get
         End Property
 

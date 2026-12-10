@@ -66,6 +66,7 @@ Namespace Fences
                                      Case 1 : c = DateTime.Compare(b.CreationTime, a.CreationTime)
                                      Case 2 : c = DateTime.Compare(a.CreationTime, b.CreationTime)
                                      Case 3 : c = String.Compare(a.Extension, b.Extension, StringComparison.OrdinalIgnoreCase)
+                                     Case 4 : c = -byName(a, b) ' nome decrescente (le cartelle restano prima dei file)
                                      Case Else : c = 0
                                  End Select
                                  Return If(c <> 0, c, byName(a, b))

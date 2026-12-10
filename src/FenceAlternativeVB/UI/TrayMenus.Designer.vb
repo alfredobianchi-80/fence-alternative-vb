@@ -67,6 +67,7 @@ Namespace UI
             Me.fmSortByDateNewest = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByDateOldest = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmSortByType = New System.Windows.Forms.ToolStripMenuItem()
+            Me.fmSortByNameDesc = New System.Windows.Forms.ToolStripMenuItem()
             Me.TrayMenu.SuspendLayout()
             Me.FenceMenu.SuspendLayout()
             Me.SuspendLayout()
@@ -209,7 +210,7 @@ Namespace UI
             '
             'fmSort
             '
-            Me.fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmSortByName, Me.fmSortByDateNewest, Me.fmSortByDateOldest, Me.fmSortByType})
+            Me.fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmSortByName, Me.fmSortByNameDesc, Me.fmSortByDateNewest, Me.fmSortByDateOldest, Me.fmSortByType})
             Me.fmSort.Name = "fmSort"
             Me.fmSort.Size = New System.Drawing.Size(299, 22)
             Me.fmSort.Text = "Ordina"
@@ -314,6 +315,12 @@ Namespace UI
             Me.fmSortByType.Size = New System.Drawing.Size(299, 22)
             Me.fmSortByType.Text = "Per tipo"
             '
+            'fmSortByNameDesc
+            '
+            Me.fmSortByNameDesc.Name = "fmSortByNameDesc"
+            Me.fmSortByNameDesc.Size = New System.Drawing.Size(299, 22)
+            Me.fmSortByNameDesc.Text = "Per nome (decrescente)"
+            '
             'TrayMenus
             '
             Me.AutoScaleDimensions = New System.Drawing.SizeF(96.0!, 96.0!)
@@ -369,6 +376,7 @@ Namespace UI
         Friend WithEvents fmSortByDateNewest As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByDateOldest As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByType As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmSortByNameDesc As System.Windows.Forms.ToolStripMenuItem
     End Class
 
 End Namespace

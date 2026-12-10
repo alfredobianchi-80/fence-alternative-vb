@@ -60,6 +60,7 @@ Namespace UI
             AddHandler _manager.FenceRenameRequested, Sub(f) ui.Post(Sub(state) RenameFence(f), Nothing)
             AddHandler _manager.FreePositioningChanged, AddressOf OnFreePositioningChanged
             AddHandler _manager.ItemRenameRequested, AddressOf RenameItem
+            AddHandler _manager.ProgramEditRequested, Sub(f, id) ShowLinkItemForm(f, id)
             AddHandler _manager.CustomIconRequested, AddressOf ChangeCustomIcon
             AddHandler _manager.PublicAccessRequested, Sub(f, items, index)
                                                            If GrantPublicAccess(askFirst:=True) Then _manager.AddItems(f, items, index)
@@ -266,6 +267,9 @@ Namespace UI
                                                If _menuFence IsNot Nothing Then _manager.SetLockSize(_menuFence, Not _menuFence.LockSize)
                                            End Sub
             AddHandler m.fmProgramSettings.Click, Sub(s, e) ShowSettings()
+            AddHandler m.fmNewLink.Click, Sub(s, e)
+                                              If _menuFence IsNot Nothing Then ShowLinkItemForm(_menuFence, Nothing)
+                                          End Sub
             AddHandler m.fmNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
             AddHandler m.fmNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
             AddHandler m.fmDelete.Click, Sub(s, e) DeleteFence()
@@ -279,6 +283,9 @@ Namespace UI
             ' contenuto congelato: niente riordino né eliminazione del contenitore (che riporterebbe fuori le icone)
             _menus.fmSort.Enabled = Not f.Frozen
             _menus.fmDelete.Enabled = Not f.Frozen
+            ' "Nuovo collegamento…" solo nei contenitori di collegamenti
+            _menus.fmNewLink.Visible = Not f.IsDesktop
+            _menus.fmNewLink.Enabled = Not f.Frozen
             SetForegroundWindow(_messages.Handle) ' altrimenti il menu non si chiude cliccando altrove
             _menus.FenceMenu.Show(screen)
         End Sub
@@ -293,9 +300,49 @@ Namespace UI
         ''' <summary>Nome mostrato nel contenitore: il file vero mantiene il suo nome (vuoto = nome originale).</summary>
         Private Sub RenameItem(f As Fence, path As String)
             Dim current = _manager.DisplayName(path)
-            Dim name = InputDialog.Ask(L.T("item.renameTitle"), L.F("item.renamePrompt", ShellItems.DisplayName(path)), current, allowEmpty:=True)
+            Dim name = InputDialog.Ask(L.T("item.renameTitle"), L.F("item.renamePrompt", _manager.OriginalName(path)), current, allowEmpty:=True)
             If name Is Nothing OrElse String.Equals(name, current) Then Return
             _manager.SetCustomName(f, path, name)
+        End Sub
+
+        ''' <summary>
+        ''' Finestra "Nuovo collegamento" (programId null) o "Modifica collegamento" di un contenitore di collegamenti:
+        ''' un programma viene salvato nello stato, un file aggiunto come riferimento al percorso.
+        ''' </summary>
+        Private Sub ShowLinkItemForm(f As Fence, programId As String)
+            If f.IsDesktop OrElse f.Frozen Then Return
+            Dim existing As ProgramLink = Nothing
+            If programId IsNot Nothing Then
+                existing = _manager.GetProgram(programId)
+                If existing Is Nothing Then Return
+            End If
+            Dim currentIcon = If(programId IsNot Nothing AndAlso _manager.HasCustomIcon(programId), _manager.CustomIcon(programId, 48), Nothing)
+            Using form As New LinkItemForm(existing, If(programId Is Nothing, Nothing, _manager.DisplayName(programId)), currentIcon)
+                Try
+                    If form.ShowDialog() <> DialogResult.OK OrElse Not _manager.Fences.Contains(f) Then Return
+                    Dim id As String
+                    If form.IsProgram Then
+                        If programId Is Nothing Then
+                            id = _manager.AddProgram(f, form.Program)
+                        Else
+                            _manager.UpdateProgram(programId, form.Program)
+                            id = programId
+                        End If
+                    Else
+                        id = _manager.AddFileLink(f, Environment.ExpandEnvironmentVariables(form.FilePath))
+                        If id IsNot Nothing AndAlso form.ChosenName.Length > 0 Then _manager.SetCustomName(f, id, form.ChosenName)
+                    End If
+                    If id Is Nothing Then Return
+                    Select Case form.IconChangeResult
+                        Case LinkItemForm.IconChange.SetImage
+                            If form.IconImage IsNot Nothing Then _manager.SetCustomIcon(f, {id}, form.IconImage)
+                        Case LinkItemForm.IconChange.Reset
+                            _manager.ResetCustomIcon(f, {id})
+                    End Select
+                Finally
+                    form.IconImage?.Dispose()
+                End Try
+            End Using
         End Sub
 
         ''' <summary>Icona personalizzata per gli elementi selezionati: scelta dell'icona o dell'immagine, oppure ripristino.</summary>

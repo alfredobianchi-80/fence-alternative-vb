@@ -40,6 +40,7 @@ Namespace UI
 
             ' menu del contenitore (le altre opzioni sono nella finestra "Configura contenitore")
             fmConfigure.Text = L.T("fence.configure")
+            fmNewLink.Text = L.T("links.newLink")
             fmSort.Text = L.T("fence.sort")
             fmSortByName.Text = L.T("fence.sortName")
             fmSortByDateNewest.Text = L.T("fence.sortDateNewest")

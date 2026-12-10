@@ -16,7 +16,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
 - **Versione:** 0.5.0 (dal 10/12/2026).
-- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro sono copiati nella cartella dati `Collegamenti` (copie inutilizzate cancellate all'avvio, tenendo conto delle istantanee). Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
+- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro sono copiati nella cartella dati `Collegamenti` (copie inutilizzate cancellate all'avvio, tenendo conto delle istantanee). Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `stato.json` → `Programs`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; i programmi si cambiano con **Modifica collegamento…**. Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; dimensione del testo delle icone (7–16 punti); larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
 - **Contenitori sempre dentro lo schermo:** mai fuori dall'area di lavoro del monitor (senza la barra delle applicazioni), anche mentre si trascinano o ridimensionano; trascinandoli si passa al monitor sotto il mouse.
@@ -55,6 +55,34 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
    - da valutare: modi di uscita diversi per ciascun contenitore;
    - un'icona sulla barra del titolo del contenitore quando la modalità è attiva;
    - per ogni contenitore, l'impostazione "Includi in Gestione Privacy".
+
+---
+
+## 2026-12-10 — Programmi e file nei contenitori di collegamenti ("Nuovo collegamento…")
+
+### Cosa è stato fatto
+- Nuova finestra **Nuovo collegamento / Modifica collegamento** (`UI/LinkItemForm`, modificabile con l'editor grafico): tipo (Programma o File), percorso con **Sfoglia…**, parametri, cartella di lavoro, finestra all'avvio (normale, ridotta a icona, ingrandita), nome mostrato, icona (da file di icone, da immagine, predefinita) con anteprima. Percorso vuoto rifiutato; percorso locale inesistente salvabile dopo conferma (quelli di rete non vengono controllati per non bloccare).
+- **Programmi:** nuovo `ProgramLink` (percorso, parametri, cartella di lavoro, finestra, nome) salvato in `LayoutData.Programs` (quindi in `stato.json` e nelle istantanee, incluse quelle esportate); negli elementi del contenitore compare l'identificatore `programma:<guid>`. Aprendolo il programma parte con `UseShellExecute` (variabili d'ambiente espanse; cartella di lavoro vuota = cartella dell'eseguibile). Icona e verifica di raggiungibilità usano l'eseguibile. Niente menu di Windows (solo le voci del programma, con **Modifica collegamento…** in cima) e niente trascinamento fuori: il trascinamento usa dati interni, riconosciuti solo dai contenitori (riordino e spostamento fra contenitori di collegamenti). Salvando, restano solo i programmi ancora presenti in qualche contenitore.
+- **File:** riferimento al percorso, come il trascinamento (i `.lnk`/`.url` vengono copiati come già avviene); nome e icona scelti diventano nome e icona personalizzati.
+- Menu del contenitore: **Nuovo collegamento…** (visibile solo nei contenitori di collegamenti, disattivato se congelato).
+- "Rinomina" mostra come nome originale quello del programma o quello ricavato dal percorso senza accedere al file (prima, per un elemento di rete non raggiungibile, poteva bloccare).
+- `FenceAlternativeVB.vbproj.user` (file locale, fuori dal repository): aggiunto `LinkItemForm` come finestra per l'editor grafico.
+
+### Perché
+- Richiesta dell'utente del 10/12. Scelta dell'utente: programmi salvati in `stato.json` (scartata la proposta di file `.lnk` nella cartella `Collegamenti`). Per il resto "come previsto": solo nei contenitori di collegamenti; file come riferimento al percorso; icona scelta nella finestra con il meccanismo delle icone personalizzate; opzioni cartella di lavoro e finestra, "Esegui come amministratore" rinviato.
+- Identificatore `programma:<guid>` nella stessa lista degli elementi invece di un nuovo tipo di elemento: ordinamento, nomi e icone personalizzati, selezione, istantanee e spostamenti fra contenitori funzionano senza cambiare il resto del codice, che tratta gli elementi come stringhe.
+
+### File coinvolti
+- `Model/Models.vb` (`ProgramLink`, `LayoutData.Programs`), `Model/Storage.vb` (impronta della disposizione)
+- `Fences/FenceManager.vb`, `Fences/LinkItems.vb`, `Fences/IFenceHost.vb`, `Fences/FenceWindow.vb`
+- `UI/LinkItemForm.vb`, `UI/LinkItemForm.Designer.vb` (nuovi), `UI/TrayMenus.Designer.vb`, `UI/TrayMenus.vb`, `UI/TrayApp.vb`
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`
+
+### Questioni aperte
+- Da provare su Windows: avvio con parametri e cartella di lavoro, programmi su percorsi di rete, finestra nell'editor grafico.
+- "Esegui come amministratore" per i programmi: rinviato.
+- I programmi non si possono trascinare fuori dal contenitore (sul desktop o in una cartella).
+- Un file aggiunto con "Nuovo collegamento…" non si modifica con "Modifica collegamento…" (si toglie e si aggiunge di nuovo; nome e icona si cambiano con Rinomina e Cambia icona).
 
 ---
 

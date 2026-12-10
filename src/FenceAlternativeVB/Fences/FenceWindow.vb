@@ -33,6 +33,7 @@ Namespace Fences
         Private Const ExtraIconImage As Integer = 4
         Private Const ExtraIconReset As Integer = 5
         Private Const ExtraNameReset As Integer = 6
+        Private Const ExtraEditProgram As Integer = 7
 
         ''' <summary>Comandi di Windows tolti dal menu quando il contenuto è congelato.</summary>
         Private Shared ReadOnly FrozenBlockedVerbs As String() = {"delete", "rename", "cut"}
@@ -935,6 +936,7 @@ Namespace Fences
             items.Insert(0, id)
             Dim extra As New List(Of (Id As Integer, Text As String))()
             If Not _fence.Frozen Then
+                If items.Count = 1 AndAlso _host.IsProgramItem(items(0)) Then extra.Add((ExtraEditProgram, L.T("links.editProgram")))
                 extra.Add((ExtraRemove, L.T(If(_fence.IsDesktop, "fence.removeItem", "fence.removeLink"))))
                 extra.Add((ExtraRename, L.T("fence.renameItem")))
                 If items.Any(Function(x) _host.HasCustomName(x)) Then extra.Add((ExtraNameReset, L.T("item.resetName")))
@@ -948,6 +950,7 @@ Namespace Fences
                 ShellContextMenu.ShowExtrasOnly(Handle, screen, extra))
             If _fence.Frozen Then Return ' per sicurezza: nessuna modifica al contenuto
             Select Case If(result.ExtraId, 0)
+                Case ExtraEditProgram : _host.EditProgram(_fence, items(0))
                 Case ExtraRemove : _host.RemoveFromFence(_fence, items)
                 Case ExtraIconFile : _host.RequestCustomIcon(_fence, items, CustomIconAction.FromIconFile)
                 Case ExtraIconImage : _host.RequestCustomIcon(_fence, items, CustomIconAction.FromImage)

@@ -149,6 +149,29 @@ Namespace Model
         Public Property Items As List(Of String) = New List(Of String)()
     End Class
 
+    ''' <summary>
+    ''' Programma di un contenitore di collegamenti: eseguibile con parametri, salvato nello stato e nelle istantanee
+    ''' (non come file .lnk). Nell'elenco degli elementi del contenitore compare con un identificatore "programma:…".
+    ''' </summary>
+    Public NotInheritable Class ProgramLink
+        ''' <summary>Percorso dell'eseguibile (anche con variabili d'ambiente, es. %ProgramFiles%).</summary>
+        Public Property Path As String = ""
+        Public Property Arguments As String = ""
+
+        ''' <summary>Cartella di lavoro (vuota = quella dell'eseguibile).</summary>
+        Public Property WorkingDirectory As String = ""
+
+        ''' <summary>Finestra all'avvio: 0 = normale, 1 = ridotta a icona, 2 = ingrandita.</summary>
+        Public Property WindowStyle As Integer
+
+        ''' <summary>Nome mostrato nel contenitore (vuoto = nome dell'eseguibile).</summary>
+        Public Property Name As String = ""
+
+        Public Function Clone() As ProgramLink
+            Return DirectCast(MemberwiseClone(), ProgramLink)
+        End Function
+    End Class
+
     Public NotInheritable Class IconPosition
         Public Property Monitor As String = ""
         Public Property X As Integer
@@ -172,6 +195,9 @@ Namespace Model
         ''' "Rinomina" cambia solo questo: il file vero mantiene il suo nome.
         ''' </summary>
         Public Property CustomNames As Dictionary(Of String, String) = New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+        ''' <summary>Programmi dei contenitori di collegamenti (chiave: identificatore "programma:…" usato negli elementi).</summary>
+        Public Property Programs As Dictionary(Of String, ProgramLink) = New Dictionary(Of String, ProgramLink)(StringComparer.OrdinalIgnoreCase)
     End Class
 
     Public NotInheritable Class AppState

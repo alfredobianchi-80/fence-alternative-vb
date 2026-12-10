@@ -107,7 +107,9 @@ Namespace Model
                 .Icons = layout.Icons.OrderBy(Function(kv) kv.Key, StringComparer.OrdinalIgnoreCase) _
                                      .Select(Function(kv) New String() {kv.Key, kv.Value.Monitor, kv.Value.X.ToString(), kv.Value.Y.ToString()}),
                 .CustomIcons = layout.CustomIcons.OrderBy(Function(kv) kv.Key, StringComparer.OrdinalIgnoreCase).Select(Function(kv) New String() {kv.Key, kv.Value}),
-                .CustomNames = layout.CustomNames.OrderBy(Function(kv) kv.Key, StringComparer.OrdinalIgnoreCase).Select(Function(kv) New String() {kv.Key, kv.Value})
+                .CustomNames = layout.CustomNames.OrderBy(Function(kv) kv.Key, StringComparer.OrdinalIgnoreCase).Select(Function(kv) New String() {kv.Key, kv.Value}),
+                .Programs = If(layout.Programs, New Dictionary(Of String, ProgramLink)()).OrderBy(Function(kv) kv.Key, StringComparer.OrdinalIgnoreCase) _
+                                .Select(Function(kv) New String() {kv.Key, kv.Value.Path, kv.Value.Arguments, kv.Value.WorkingDirectory, kv.Value.WindowStyle.ToString(), kv.Value.Name})
             })
         End Function
 

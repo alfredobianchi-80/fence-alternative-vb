@@ -38,6 +38,12 @@ Namespace Fences
 
         ''' <summary>Elemento accessibile senza rischio di blocchi: del desktop, oppure di un collegamento già verificato.</summary>
         Function IsItemReachable(fence As Fence, item As String) As Boolean
+
+        ''' <summary>Elemento che è un programma (eseguibile con parametri) di un contenitore di collegamenti.</summary>
+        Function IsProgramItem(item As String) As Boolean
+
+        ''' <summary>Apre la finestra "Modifica collegamento" per un programma.</summary>
+        Sub EditProgram(fence As Fence, item As String)
         Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction)
 
         Sub ShowFenceMenu(fence As Fence, screen As Point)

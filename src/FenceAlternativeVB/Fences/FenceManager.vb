@@ -1,5 +1,6 @@
 Imports System
 Imports System.Collections.Generic
+Imports System.Diagnostics
 Imports System.Drawing
 Imports System.IO
 Imports System.Linq
@@ -133,6 +134,9 @@ Namespace Fences
 
         ' contenitori di collegamenti: elementi verificati (true = raggiungibile, false = non raggiungibile; assente = da verificare)
         Private ReadOnly _linkState As New Dictionary(Of String, Boolean)(StringComparer.OrdinalIgnoreCase)
+
+        ' programmi dei contenitori di collegamenti (chiave: identificatore "programma:…" usato negli elementi)
+        Private ReadOnly _programs As New Dictionary(Of String, ProgramLink)(StringComparer.OrdinalIgnoreCase)
         Private _linkCheckRunning As Boolean
 
         ' nuovi file del desktop in attesa di finire nel contenitore che li riceve
@@ -166,6 +170,9 @@ Namespace Fences
 
         Public Event FreePositioningChanged As Action
         Public Event FenceMenuRequested As Action(Of Fence, Point)
+
+        ''' <summary>"Modifica collegamento…" su un programma di un contenitore di collegamenti.</summary>
+        Public Event ProgramEditRequested As Action(Of Fence, String)
         Public Event FenceRenameRequested As Action(Of Fence)
         Public Event ItemRenameRequested As Action(Of Fence, String)
         Public Event CustomIconRequested As Action(Of Fence, IReadOnlyList(Of String), CustomIconAction)
@@ -417,6 +424,12 @@ Namespace Fences
                     If String.IsNullOrWhiteSpace(kv.Value) Then Continue For
                     If links.Contains(kv.Key) OrElse ShellItems.Exists(kv.Key) Then _customNames(kv.Key) = kv.Value
                 Next
+                _programs.Clear()
+                If layout.Programs IsNot Nothing Then
+                    For Each kv In layout.Programs
+                        If kv.Value IsNot Nothing Then _programs(kv.Key) = kv.Value.Clone()
+                    Next
+                End If
                 ReadVisible()
                 ApplyMembership(layout)
                 _linkState.Clear()
@@ -481,7 +494,8 @@ Namespace Fences
             For Each f In _fences
                 If Not f.IsDesktop Then
                     ' collegamenti: restano anche se ora non raggiungibili (es. rete); solo i doppioni vengono tolti
-                    Dim unique = f.Items.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+                    Dim unique = f.Items.Distinct(StringComparer.OrdinalIgnoreCase) _
+                                        .Where(Function(x) Not LinkItems.IsProgram(x) OrElse _programs.ContainsKey(x)).ToList()
                     f.Items.Clear()
                     f.Items.AddRange(unique)
                     Continue For
@@ -1016,6 +1030,11 @@ Namespace Fences
                     RaiseEvent Notice(L.F("links.unavailable", DisplayName(id)))
                     Continue For
                 End If
+                Dim pl As ProgramLink = Nothing
+                If LinkItems.IsProgram(id) Then
+                    If _programs.TryGetValue(id, pl) Then StartProgram(pl)
+                    Continue For
+                End If
                 ShellItems.Open(id)
             Next
         End Sub
@@ -1154,7 +1173,10 @@ Namespace Fences
             Dim list = items.Where(Function(x) IsVerified(x)).ToList() ' solo elementi raggiungibili
             If list.Count = 0 Then Return
             Dim hwnd = Owner(fence)
-            Dim data = ShellItems.GetDataObject(hwnd, list)
+            ' con dei programmi (non sono file): dati riconosciuti solo dai contenitori, per riordinare o spostare fra contenitori
+            Dim data As ComDataObject = If(list.Any(Function(x) LinkItems.IsProgram(x)),
+                DirectCast(New DataObject(InternalDragFormat, True), ComDataObject),
+                ShellItems.GetDataObject(hwnd, list))
             If data Is Nothing Then Return
             Dim ctx As New DragContext With {.Source = fence, .Items = list}
             ' elementi che stanno già sul desktop, rilasciati su un punto vuoto del desktop: niente da fare
@@ -1173,6 +1195,8 @@ Namespace Fences
             End Try
             If ctx.Handled Then SaveNow()
         End Sub
+
+        Private Const InternalDragFormat As String = "FenceAlternativeVB.Elementi"
 
         Private Shared Function GetPaths(data As ComDataObject) As String()
             Try
@@ -1315,7 +1339,8 @@ Namespace Fences
         ''' I collegamenti .lnk/.url vengono copiati nella cartella Collegamenti, così restano validi anche se
         ''' l'originale viene eliminato. Un elemento già presente nel contenitore viene solo spostato nel punto indicato.
         ''' </summary>
-        Private Sub AddLinks(fence As Fence, paths As IEnumerable(Of String), index As Integer)
+        ''' <returns>Elementi aggiunti (per i .lnk/.url, le copie).</returns>
+        Private Function AddLinks(fence As Fence, paths As IEnumerable(Of String), index As Integer) As List(Of String)
             Dim added As New List(Of String)()
             For Each p In paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
                 Dim item = p
@@ -1339,7 +1364,8 @@ Namespace Fences
             CheckLinks()
             fence.Window?.ItemsChanged()
             SaveNow()
-        End Sub
+            Return added
+        End Function
 
         ''' <summary>Rilascio di elementi trascinati da un contenitore su un contenitore di collegamenti.</summary>
         Private Sub DropOnLinks(fence As Fence, source As Fence, ids As IReadOnlyList(Of String), insertIndex As Integer)
@@ -1362,6 +1388,76 @@ Namespace Fences
             AddLinks(fence, ids, insertIndex)
         End Sub
 
+        ''' <summary>Percorso da verificare e da cui prendere l'icona: l'eseguibile per i programmi, l'elemento stesso per il resto.</summary>
+        Private Function Target(item As String) As String
+            If Not LinkItems.IsProgram(item) Then Return item
+            Dim pl As ProgramLink = Nothing
+            Return If(_programs.TryGetValue(item, pl), Environment.ExpandEnvironmentVariables(pl.Path), "")
+        End Function
+
+        ''' <summary>Avvia un programma con i suoi parametri, la cartella di lavoro e il tipo di finestra scelti.</summary>
+        Private Sub StartProgram(pl As ProgramLink)
+            Dim exe = Environment.ExpandEnvironmentVariables(pl.Path)
+            Try
+                Dim dir = If(String.IsNullOrWhiteSpace(pl.WorkingDirectory), If(IO.Path.GetDirectoryName(exe), ""), Environment.ExpandEnvironmentVariables(pl.WorkingDirectory))
+                Process.Start(New ProcessStartInfo(exe) With {
+                    .Arguments = If(pl.Arguments, ""),
+                    .UseShellExecute = True,
+                    .WorkingDirectory = dir,
+                    .WindowStyle = If(pl.WindowStyle = 1, ProcessWindowStyle.Minimized, If(pl.WindowStyle = 2, ProcessWindowStyle.Maximized, ProcessWindowStyle.Normal))
+                })
+            Catch ex As Exception
+                Log.Error($"Avvio non riuscito: {exe} {pl.Arguments}", ex)
+                RaiseEvent Notice(L.F("links.startFailed", IO.Path.GetFileName(exe)))
+            End Try
+        End Sub
+
+        Public Function IsProgramItem(item As String) As Boolean Implements IFenceHost.IsProgramItem
+            Return LinkItems.IsProgram(item)
+        End Function
+
+        Public Sub EditProgram(fence As Fence, item As String) Implements IFenceHost.EditProgram
+            If LinkItems.IsProgram(item) AndAlso Not fence.Frozen Then _ui.Post(Sub(state) RaiseEvent ProgramEditRequested(fence, item), Nothing)
+        End Sub
+
+        ''' <summary>Dati di un programma (copia), o null.</summary>
+        Public Function GetProgram(item As String) As ProgramLink
+            Dim pl As ProgramLink = Nothing
+            Return If(_programs.TryGetValue(item, pl), pl.Clone(), Nothing)
+        End Function
+
+        ''' <summary>Aggiunge un programma in fondo al contenitore di collegamenti e ne restituisce l'identificatore.</summary>
+        Public Function AddProgram(fence As Fence, program As ProgramLink) As String
+            If fence.IsDesktop OrElse fence.Frozen OrElse Not _fences.Contains(fence) Then Return Nothing
+            Dim id = LinkItems.NewProgramId()
+            _programs(id) = program.Clone()
+            fence.Items.Add(id)
+            CheckLinks()
+            fence.Window?.ItemsChanged()
+            SaveNow()
+            Return id
+        End Function
+
+        ''' <summary>Cambia i dati di un programma ("Modifica collegamento…"); il nome scelto qui sostituisce quello di "Rinomina".</summary>
+        Public Sub UpdateProgram(item As String, program As ProgramLink)
+            If Not _programs.ContainsKey(item) Then Return
+            _programs(item) = program.Clone()
+            _customNames.Remove(item)
+            _linkState.Remove(item) ' da verificare di nuovo (l'eseguibile può essere cambiato)
+            CheckLinks()
+            RenderFencesWith({item})
+            SaveNow()
+        End Sub
+
+        ''' <summary>
+        ''' Aggiunge al contenitore di collegamenti un riferimento a un file (come trascinandolo).
+        ''' Restituisce l'elemento aggiunto (per un .lnk/.url la copia), o null.
+        ''' </summary>
+        Public Function AddFileLink(fence As Fence, path As String) As String
+            If fence.IsDesktop OrElse fence.Frozen OrElse Not _fences.Contains(fence) Then Return Nothing
+            Return AddLinks(fence, {path}, fence.Items.Count).FirstOrDefault()
+        End Function
+
         ''' <summary>Elemento di un contenitore di collegamenti verificato e raggiungibile.</summary>
         Private Function IsVerified(item As String) As Boolean
             Dim ok As Boolean
@@ -1379,7 +1475,8 @@ Namespace Fences
         End Function
 
         Public Function IsItemReachable(fence As Fence, item As String) As Boolean Implements IFenceHost.IsItemReachable
-            Return fence.IsDesktop OrElse IsVerified(item)
+            ' i programmi non sono file: niente menu di Windows né copia
+            Return fence.IsDesktop OrElse (IsVerified(item) AndAlso Not LinkItems.IsProgram(item))
         End Function
 
         ''' <summary>
@@ -1389,14 +1486,16 @@ Namespace Fences
         Public Function ItemIcon(fence As Fence, item As String, sizePx As Integer) As Bitmap Implements IFenceHost.ItemIcon
             Dim custom = CustomIcon(item, sizePx)
             If custom IsNot Nothing Then Return custom
-            Return ShellItems.GetIcon(item, sizePx, generic:=Not fence.IsDesktop AndAlso Not IsVerified(item))
+            Dim path = If(fence.IsDesktop, item, Target(item))
+            If path.Length = 0 Then Return Nothing
+            Return ShellItems.GetIcon(path, sizePx, generic:=Not fence.IsDesktop AndAlso Not IsVerified(item))
         End Function
 
         Private Function SetLinkState(path As String, available As Boolean) As Boolean
             Dim old As Boolean
             If _linkState.TryGetValue(path, old) AndAlso old = available Then Return False
             _linkState(path) = available
-            If available Then ShellItems.InvalidateIcon(path) ' nome e icona letti di nuovo
+            If available Then ShellItems.InvalidateIcon(Target(path)) ' nome e icona letti di nuovo
             Return True
         End Function
 
@@ -1432,11 +1531,12 @@ Namespace Fences
             For Each k In _linkState.Keys.Where(Function(x) Not paths.Contains(x, StringComparer.OrdinalIgnoreCase)).ToList()
                 _linkState.Remove(k)
             Next
-            Dim remote As New List(Of String)()
+            Dim remote As New List(Of (Item As String, Path As String))()
             For Each p In paths
-                If LinkItems.IsNetworkPath(p) Then
-                    remote.Add(p)
-                ElseIf SetLinkState(p, ShellItems.Exists(p)) Then
+                Dim t = Target(p)
+                If LinkItems.IsNetworkPath(t) Then
+                    remote.Add((p, t))
+                ElseIf SetLinkState(p, t.Length > 0 AndAlso ShellItems.Exists(t)) Then
                     changed = True
                 End If
             Next
@@ -1445,7 +1545,7 @@ Namespace Fences
 
             If remote.Count = 0 OrElse _linkCheckRunning Then Return
             _linkCheckRunning = True
-            Task.Run(Function() remote.Select(Function(p) (Path:=p, Ok:=ShellItems.Exists(p))).ToList()) _
+            Task.Run(Function() remote.Select(Function(r) (Path:=r.Item, Ok:=ShellItems.Exists(r.Path))).ToList()) _
                 .ContinueWith(Sub(t)
                                   _ui.Post(Sub(state)
                                                _linkCheckRunning = False
@@ -1480,7 +1580,19 @@ Namespace Fences
         Public Function DisplayName(item As String) As String Implements IFenceHost.DisplayName
             Dim name As String = Nothing
             If _customNames.TryGetValue(item, name) Then Return name
-            ' elemento dei collegamenti non (ancora) raggiungibile: nome dal percorso, senza accedere al file
+            Return OriginalName(item)
+        End Function
+
+        ''' <summary>
+        ''' Nome senza "Rinomina": quello scelto per un programma (o il nome dell'eseguibile), quello dal percorso per gli
+        ''' elementi dei collegamenti non (ancora) raggiungibili (senza accedere al file), altrimenti quello di Windows.
+        ''' </summary>
+        Public Function OriginalName(item As String) As String
+            If LinkItems.IsProgram(item) Then
+                Dim pl As ProgramLink = Nothing
+                If Not _programs.TryGetValue(item, pl) Then Return ""
+                Return If(String.IsNullOrWhiteSpace(pl.Name), LinkItems.FallbackName(Environment.ExpandEnvironmentVariables(pl.Path)), pl.Name)
+            End If
             If Not IsVerified(item) AndAlso IsLinkItem(item) Then Return LinkItems.FallbackName(item)
             Return ShellItems.DisplayName(item)
         End Function
@@ -1496,7 +1608,7 @@ Namespace Fences
         Public Sub SetCustomName(fence As Fence, item As String, name As String)
             If fence.Frozen Then Return
             name = name?.Trim()
-            Dim original = If(fence.IsDesktop OrElse IsVerified(item), ShellItems.DisplayName(item), LinkItems.FallbackName(item))
+            Dim original = OriginalName(item)
             If String.IsNullOrEmpty(name) OrElse String.Equals(name, original) Then
                 _customNames.Remove(item)
             Else
@@ -1691,7 +1803,7 @@ Namespace Fences
             If f.Frozen Then Return
             Dim dates As New Dictionary(Of String, DateTime)(StringComparer.OrdinalIgnoreCase)
             For Each id In f.Items
-                dates(id) = If(f.IsDesktop OrElse IsVerified(id), CreationTime(id), DateTime.MinValue)
+                dates(id) = If(f.IsDesktop OrElse IsVerified(id), CreationTime(If(f.IsDesktop, id, Target(id))), DateTime.MinValue)
             Next
             f.Items.Sort(Function(a, b)
                              Dim c As Integer = DateTime.Compare(dates(a), dates(b))
@@ -1857,6 +1969,13 @@ Namespace Fences
             Next
             For Each kv In _customNames
                 layout.CustomNames(kv.Key) = kv.Value
+            Next
+            ' solo i programmi ancora presenti in qualche contenitore
+            For Each f In _fences.Where(Function(x) Not x.IsDesktop)
+                For Each id In f.Items
+                    Dim pl As ProgramLink = Nothing
+                    If LinkItems.IsProgram(id) AndAlso _programs.TryGetValue(id, pl) Then layout.Programs(id) = pl.Clone()
+                Next
             Next
             Return layout
         End Function

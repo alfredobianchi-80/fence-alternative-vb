@@ -67,6 +67,18 @@ In a links fence:
 - reordering, sorting, custom names and icons, locks, freezing and snapshots work as in the other fences.
   **Receive new desktop files** is not available.
 
+**New link…** (right-click the title of a links fence) adds an item without dragging it:
+
+- **Program**: executable path (environment variables such as `%ProgramFiles%` allowed), arguments, working folder
+  (empty = the program's folder) and start window (normal, minimized, maximized). Opening it starts the program with those
+  arguments. No file is created: the data is kept in `stato.json` (`Programs` section) and in snapshots.
+  Change it later with right-click → **Edit link…**;
+- **File**: the file path; opening it opens the file with its default Windows program (same as dragging it in).
+
+In both cases you choose the displayed name and the icon (from an icon file or an image), which can also be changed later
+with **Rename** and **Change icon…**. Programs have no Windows menu and cannot be dragged out of the fence
+(only reordered or moved to another links fence).
+
 ### Displayed names
 
 **Rename** (also F2 and the Windows menu "Rename") only changes the name shown in the fence: the file keeps its name.

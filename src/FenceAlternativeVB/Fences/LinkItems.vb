@@ -15,6 +15,18 @@ Namespace Fences
         Private Sub New()
         End Sub
 
+        ''' <summary>Prefisso degli identificatori dei programmi (ProgramLink) negli elementi dei contenitori.</summary>
+        Public Const ProgramPrefix As String = "programma:"
+
+        ''' <summary>Elemento che è un programma salvato nello stato, non un percorso.</summary>
+        Public Shared Function IsProgram(item As String) As Boolean
+            Return item IsNot Nothing AndAlso item.StartsWith(ProgramPrefix, StringComparison.OrdinalIgnoreCase)
+        End Function
+
+        Public Shared Function NewProgramId() As String
+            Return ProgramPrefix & Guid.NewGuid().ToString("N")
+        End Function
+
         ''' <summary>File di collegamento di Windows (.lnk) o collegamento Internet (.url).</summary>
         Public Shared Function IsShortcutFile(path As String) As Boolean
             Dim ext = IO.Path.GetExtension(path)
@@ -59,6 +71,7 @@ Namespace Fences
         ''' restituisce quello; altrimenti il percorso com'è.
         ''' </summary>
         Public Shared Function Remap(path As String) As String
+            If IsProgram(path) Then Return path
             Try
                 Dim dir = IO.Path.GetDirectoryName(path)
                 If dir Is Nothing OrElse IsStoredCopy(path) Then Return path

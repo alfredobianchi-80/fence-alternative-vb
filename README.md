@@ -80,6 +80,18 @@ In un contenitore di collegamenti:
 - funzionano come negli altri contenitori: riordino, ordinamento, nomi e icone personalizzati, blocchi, congelamento,
   istantanee. Non c'è **Ricevi i nuovi file del desktop**.
 
+Con **Nuovo collegamento…** (clic destro sul titolo di un contenitore di collegamenti) si aggiunge un elemento senza trascinarlo:
+
+- **Programma**: percorso dell'eseguibile (anche con variabili come `%ProgramFiles%`), parametri, cartella di lavoro
+  (vuota = quella del programma) e finestra all'avvio (normale, ridotta a icona, ingrandita). Aprendolo, il programma
+  parte con quei parametri. Non crea file: i dati stanno in `stato.json` (sezione `Programs`) e nelle istantanee.
+  Si cambia dopo con clic destro → **Modifica collegamento…**;
+- **File**: il percorso del file; aprendolo, si apre con il programma predefinito di Windows (come trascinandolo).
+
+In entrambi i casi si scelgono il nome mostrato e l'icona (da un file di icone o da un'immagine), che si possono cambiare
+anche dopo con **Rinomina** e **Cambia icona…**. I programmi non hanno il menu di Windows e non si possono trascinare fuori
+dal contenitore (solo riordinare o spostare in un altro contenitore di collegamenti).
+
 ### Nomi mostrati
 
 **Rinomina** (anche F2 e la voce "Rinomina" del menu di Windows) cambia solo il nome mostrato nel contenitore:

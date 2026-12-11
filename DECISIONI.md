@@ -59,6 +59,22 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
 
 ---
 
+## 2026-12-11 — Prove su Windows delle versioni 0.5–0.7
+
+### Cosa è stato fatto
+- L'utente ha provato su Windows le funzioni realizzate dalla 0.5 alla 0.7 (contenitori di collegamenti e "Nuovo collegamento…", contenitori Cartella con ricerca, ordinamento e numero di elementi, carattere personalizzabile, contenitore disegnato col tasto destro, finestre rigenerate): **tutto funziona**.
+
+### Perché
+- Le voci dal 10/12 all'11/12 avevano come questione aperta la prova su Windows (qui si compilava solo con un ambiente ridotto). Quelle questioni sono chiuse; restano aperti i limiti noti elencati nelle singole voci.
+
+### File coinvolti
+- Nessun file di codice.
+
+### Questioni aperte
+- Nessuna nuova.
+
+---
+
 ## 2026-12-11 — Documento di presentazione aggiornato alla versione 0.7.0
 
 ### Cosa è stato fatto

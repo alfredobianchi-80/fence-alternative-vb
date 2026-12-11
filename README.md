@@ -2,9 +2,15 @@
 
 *English: see [README.en.md](README.en.md).*
 
+![Screenshot](Documentazione/schermate/desktop.png)
+
+
 Contenitori ("fences") sul desktop di Windows per raggruppare le icone, in stile Fences.
 Dalla versione 0.2 ogni contenitore **mostra da sé** i file che contiene, con scorrimento verticale;
 gli originali restano sul desktop ma vengono nascosti (attributo "nascosto" di Windows).
+
+
+
 
 ## Requisiti
 

@@ -2,6 +2,8 @@
 
 *Italiano: vedi [README.md](README.md).*
 
+![Screenshot](Documentazione/schermate/desktop.png)
+
 Fences on the Windows desktop to group icons, in the style of Fences.
 Each fence **draws** the files it contains, with vertical scrolling; the original files stay on the desktop
 but are hidden (Windows "hidden" attribute).

@@ -23,3 +23,4 @@ if errorlevel 1 (
 )
 echo.
 echo Fatto: release\FenceAlternativeVB.exe
+pause

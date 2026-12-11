@@ -59,6 +59,23 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
 
 ---
 
+## 2026-12-11 — Documento di presentazione aggiornato alla versione 0.7.0
+
+### Cosa è stato fatto
+- `Documentazione/Fence Alternative VB - Presentazione.docx` riscritto per la versione 0.7.0 (13 pagine): tre tipi di contenitore, contenitore disegnato col tasto destro, contenitori di collegamenti con "Nuovo collegamento…", contenitori Cartella (sola visualizzazione, ordinamento, filtro, numero di elementi, ricerca), carattere personalizzabile; tabelle delle Impostazioni (Generale, Contenitori) e di "Configura contenitore" aggiornate; nuova tabella della finestra "Nuovo collegamento"; dati (copie dei collegamenti, programmi nello stato).
+- Schermate nuove o rifatte dall'utente in `Documentazione/schermate/`: `desktop`, `menu-contenitore`, `menu-ordina-cartella`, `impostazioni-generale`, `impostazioni-contenitori`, `configura-contenitore`, `nuovo-collegamento`, `cerca`, `disegna-contenitore`. Restano quelle ancora valide (menu del programma, schede Istantanee e Avanzate, "Gestisci istantanee").
+
+### Perché
+- Richiesta dell'utente dell'11/12. Stesso file sovrascritto (la versione precedente resta nella storia di git); schermate fatte dall'utente (il controllo del computer non può autorizzare il programma né usare il clic destro sul desktop).
+
+### File coinvolti
+- `Documentazione/Fence Alternative VB - Presentazione.docx`, `Documentazione/schermate/*.png`
+
+### Questioni aperte
+- Il documento va aggiornato di nuovo quando cambiano funzioni o finestre.
+
+---
+
 ## 2026-12-11 — Nuovo contenitore disegnato col tasto destro sul desktop
 
 ### Cosa è stato fatto

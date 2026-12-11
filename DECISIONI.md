@@ -30,7 +30,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
 - **Git:** repository locale nella cartella del progetto (ramo `main`, esclusi `bin/`, `obj/`, `.vs/`, `*.user`, `release/`, `Dati/`); un commit per ogni modifica approvata; **mai push** verso un server.
 - **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
-- **Richieste in attesa:** 7 richieste raccolte il 9/12, elencate nella sezione qui sotto; da analizzare solo su richiesta esplicita.
+- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12 e l'11/12; realizzate le n. 2, 5 e 6); da analizzare solo su richiesta esplicita.
 
 ---
 
@@ -56,6 +56,22 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
    - da valutare: modi di uscita diversi per ciascun contenitore;
    - un'icona sulla barra del titolo del contenitore quando la modalità è attiva;
    - per ogni contenitore, l'impostazione "Includi in Gestione Privacy".
+
+Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e discutere più avanti):
+
+8. **Elenco di elementi predefiniti per i contenitori di collegamenti:**
+   - salvato dentro il programma, in un file di configurazione a parte;
+   - finestre per gestire queste anagrafiche;
+   - nel contenitore, una voce "Nuovo collegamento da elenco…" per scegliere uno di questi elementi.
+9. **Aggiornamento dell'elenco di base** (punto 8) da un percorso HTTP o SMB indicato nelle Impostazioni.
+10. **Ricerca degli aggiornamenti del programma:**
+    - legge un file da un percorso HTTP o SMB indicato nelle Impostazioni;
+    - il file contiene l'elenco delle versioni del programma, ciascuna con il percorso del file ZIP della versione aggiornata.
+11. **Finestra "Informazioni":** aggiungere il link al repository GitHub.
+12. **Finestra "Informazioni", licenza:** mostrare il tipo di licenza d'uso e poter leggere il testo completo delle condizioni d'uso.
+13. **Salvataggio delle impostazioni del programma** a ogni loro modifica.
+14. **Backup delle sole impostazioni,** da lanciare a mano.
+15. **Contenitore di collegamenti, file `.lnk` trascinati:** creare una nuova voce in `stato.json` invece di copiare il collegamento nella cartella `Collegamenti` dei dati. *Attenzione: cambia la decisione del 10/12 (copia dei `.lnk` in `Collegamenti`); da riconsiderare nell'analisi.*
 
 ---
 

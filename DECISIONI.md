@@ -72,6 +72,11 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
 13. **Salvataggio delle impostazioni del programma** a ogni loro modifica.
 14. **Backup delle sole impostazioni,** da lanciare a mano.
 15. **Contenitore di collegamenti, file `.lnk` trascinati:** creare una nuova voce in `stato.json` invece di copiare il collegamento nella cartella `Collegamenti` dei dati. *Attenzione: cambia la decisione del 10/12 (copia dei `.lnk` in `Collegamenti`); da riconsiderare nell'analisi.*
+16. **Dati in file separati** (aggiunta il 13/12): dividere in tre file distinti
+    - la configurazione del programma (impostazioni generali);
+    - le impostazioni e i dati dei contenitori;
+    - i dati dei collegamenti creati nei contenitori di collegamenti.
+    *Collegata ai punti 13, 14 e 15: da analizzare insieme.*
 
 ---
 

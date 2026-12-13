@@ -53,6 +53,12 @@ Namespace Fences
 
         ''' <summary>Apre la finestra "Modifica collegamento" per un programma.</summary>
         Sub EditProgram(fence As Fence, item As String)
+        ''' <summary>Fra gli elementi ce n'è almeno uno copiato da un elemento dell'elenco che esiste ancora?</summary>
+        Function CanUpdateFromCatalog(items As IReadOnlyList(Of String)) As Boolean
+        ''' <summary>"Aggiorna dall'elenco": riallinea gli elementi all'elemento dell'elenco da cui vengono.</summary>
+        Sub UpdateItemsFromCatalog(fence As Fence, items As IReadOnlyList(Of String))
+        ''' <summary>"Aggiungi all'elenco": copia gli elementi nell'elenco dei collegamenti.</summary>
+        Sub AddItemsToCatalog(fence As Fence, items As IReadOnlyList(Of String))
         Sub RequestCustomIcon(fence As Fence, items As IReadOnlyList(Of String), action As CustomIconAction)
 
         Sub ShowFenceMenu(fence As Fence, screen As Point)

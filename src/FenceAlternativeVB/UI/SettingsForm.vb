@@ -95,6 +95,7 @@ Namespace UI
             titleFontLabel.Text = L.T("font.title")
             labelFontLabel.Text = L.T("font.labels")
             folderMaxLabel.Text = L.T("settings.defaultFolderMaxItems")
+            catalogButton.Text = L.T("menu.catalog")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
             languageLabel.Text = L.T("settings.language")
             autostartCheckBox.Text = L.T("settings.autostart")
@@ -314,6 +315,13 @@ Namespace UI
                 Return If(newFilesComboBox.SelectedIndex >= 0, _newFilesFences(newFilesComboBox.SelectedIndex), Nothing)
             End Get
         End Property
+
+        ''' <summary>Apre la finestra "Elenco collegamenti" (pulsante nella scheda Contenitori); impostata da chi apre la finestra.</summary>
+        Public Property OpenCatalog As Action
+
+        Private Sub catalogButton_Click(sender As Object, e As EventArgs) Handles catalogButton.Click
+            OpenCatalog?.Invoke()
+        End Sub
 
     End Class
 

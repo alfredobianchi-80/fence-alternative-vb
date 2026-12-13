@@ -211,9 +211,41 @@ Namespace Model
         ''' </summary>
         Public Property ShortcutData As String = ""
 
+        ''' <summary>
+        ''' Elemento dell'elenco collegamenti (elenco.json) da cui la voce è stata copiata, o vuoto.
+        ''' Serve a "Aggiorna dall'elenco": la voce resta una copia indipendente finché non la si riallinea.
+        ''' </summary>
+        Public Property SourceId As String = ""
+
         Public Function Clone() As ProgramLink
             Return DirectCast(MemberwiseClone(), ProgramLink)
         End Function
+    End Class
+
+    ''' <summary>Elemento dell'elenco collegamenti (elenco.json), da cui si aggiungono voci ai contenitori di collegamenti.</summary>
+    Public NotInheritable Class CatalogEntry
+        Public Property Id As String = ""
+        ''' <summary>Categoria (un livello, facoltativa).</summary>
+        Public Property Category As String = ""
+        Public Property Description As String = ""
+        ''' <summary>Provenienza: vuota = elemento creato qui (in futuro: l'elenco remoto da cui arriva).</summary>
+        Public Property Origin As String = ""
+        ''' <summary>Dati del collegamento (Name è il nome mostrato).</summary>
+        Public Property Link As ProgramLink = New ProgramLink()
+        ''' <summary>Icona in PNG, in base64 (vuota = quella del programma o del file).</summary>
+        Public Property IconPng As String = ""
+
+        Public Function Clone() As CatalogEntry
+            Dim c = DirectCast(MemberwiseClone(), CatalogEntry)
+            c.Link = If(Link, New ProgramLink()).Clone()
+            Return c
+        End Function
+    End Class
+
+    ''' <summary>File elenco.json: l'elenco dei collegamenti predefiniti.</summary>
+    Public NotInheritable Class CatalogFileData
+        Public Property Version As Integer = 1
+        Public Property Entries As List(Of CatalogEntry) = New List(Of CatalogEntry)()
     End Class
 
     ''' <summary>Carattere di un testo dei contenitori: tipo, dimensione in punti e stile (valori di System.Drawing.FontStyle).</summary>

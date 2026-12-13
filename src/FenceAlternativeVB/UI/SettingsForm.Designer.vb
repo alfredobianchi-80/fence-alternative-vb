@@ -69,6 +69,7 @@ Namespace UI
             Me.labelFontLabel = New System.Windows.Forms.Label()
             Me.labelFontButton = New System.Windows.Forms.Button()
             Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
+            Me.catalogButton = New System.Windows.Forms.Button()
             Me.folderMaxPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.folderMaxLabel = New System.Windows.Forms.Label()
             Me.folderMaxUpDown = New System.Windows.Forms.NumericUpDown()
@@ -283,10 +284,12 @@ Namespace UI
             Me.fencesPanel.Controls.Add(Me.fontsGrid, 0, 6)
             Me.fencesPanel.Controls.Add(Me.fitWidthCheckBox, 0, 7)
             Me.fencesPanel.Controls.Add(Me.folderMaxPanel, 0, 8)
+            Me.fencesPanel.Controls.Add(Me.catalogButton, 0, 9)
             Me.fencesPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.fencesPanel.Location = New System.Drawing.Point(10, 10)
             Me.fencesPanel.Name = "fencesPanel"
-            Me.fencesPanel.RowCount = 9
+            Me.fencesPanel.RowCount = 10
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -611,6 +614,16 @@ Namespace UI
             Me.fitWidthCheckBox.TabIndex = 7
             Me.fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
             Me.fitWidthCheckBox.UseVisualStyleBackColor = True
+            '
+            'catalogButton
+            '
+            Me.catalogButton.AutoSize = True
+            Me.catalogButton.Margin = New System.Windows.Forms.Padding(3, 10, 3, 3)
+            Me.catalogButton.Name = "catalogButton"
+            Me.catalogButton.Size = New System.Drawing.Size(160, 28)
+            Me.catalogButton.TabIndex = 9
+            Me.catalogButton.Text = "Elenco collegamenti…"
+            Me.catalogButton.UseVisualStyleBackColor = True
             '
             'folderMaxPanel
             '
@@ -961,6 +974,7 @@ Namespace UI
         Friend WithEvents labelFontButton As System.Windows.Forms.Button
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents folderMaxPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents catalogButton As System.Windows.Forms.Button
         Friend WithEvents folderMaxLabel As System.Windows.Forms.Label
         Friend WithEvents folderMaxUpDown As System.Windows.Forms.NumericUpDown
         Friend WithEvents tabSnapshots As System.Windows.Forms.TabPage

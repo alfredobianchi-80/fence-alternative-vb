@@ -40,7 +40,7 @@ Namespace Util
         Public Shared Function HasData(dir As String) As Boolean
             Return Directory.Exists(dir) AndAlso
                 (File.Exists(Path.Combine(dir, "stato.json")) OrElse File.Exists(Path.Combine(dir, "contenitori.json")) OrElse
-                 File.Exists(Path.Combine(dir, "impostazioni.json")) OrElse
+                 File.Exists(Path.Combine(dir, "impostazioni.json")) OrElse File.Exists(Path.Combine(dir, "elenco.json")) OrElse
                  (Directory.Exists(Path.Combine(dir, "Istantanee")) AndAlso Directory.EnumerateFileSystemEntries(Path.Combine(dir, "Istantanee")).Any()))
         End Function
 

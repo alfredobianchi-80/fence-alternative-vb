@@ -155,6 +155,7 @@ Namespace Fences
 
         ' programmi dei contenitori di collegamenti (chiave: identificatore "programma:…" usato negli elementi)
         Private ReadOnly _programs As New Dictionary(Of String, ProgramLink)(StringComparer.OrdinalIgnoreCase)
+        Private ReadOnly _catalog As New LinkCatalog()
         Private _linkCheckRunning As Boolean
 
         ' nuovi file del desktop in attesa di finire nel contenitore che li riceve
@@ -303,6 +304,7 @@ Namespace Fences
         Public Sub Start(askShowHidden As Func(Of ShowHiddenChoice))
             _ui = If(SynchronizationContext.Current, New SynchronizationContext())
             _state = Storage.LoadState()
+            _catalog.Load()
             Settings.GridSize = Math.Clamp(Settings.GridSize, 0, 200)
             Fence.GridSize = Settings.GridSize
             Fence.GridSnapSize = Settings.GridSnapSize
@@ -1524,6 +1526,135 @@ Namespace Fences
             Return LinkItems.IsProgram(item)
         End Function
 
+        ' =====================================================================
+        ' Elenco dei collegamenti predefiniti (elenco.json)
+        ' =====================================================================
+
+        Public ReadOnly Property Catalog As LinkCatalog
+            Get
+                Return _catalog
+            End Get
+        End Property
+
+        ''' <summary>Aggiunge in fondo al contenitore di collegamenti una copia di ogni elemento dell'elenco; restituisce quante.</summary>
+        Public Function AddFromCatalog(fence As Fence, entries As IEnumerable(Of CatalogEntry)) As Integer
+            If Not fence.IsLinks OrElse fence.Frozen OrElse Not _fences.Contains(fence) Then Return 0
+            Dim n As Integer = 0
+            For Each e In entries
+                Dim id = LinkItems.NewProgramId()
+                ApplyCatalogEntry(id, e)
+                fence.Items.Add(id)
+                n += 1
+            Next
+            If n = 0 Then Return 0
+            CheckLinks()
+            fence.Window?.ItemsChanged()
+            SaveNow()
+            Return n
+        End Function
+
+        ''' <summary>Copia nella voce i dati, il nome e l'icona dell'elemento dell'elenco (sostituendo quelli personalizzati).</summary>
+        Private Sub ApplyCatalogEntry(id As String, e As CatalogEntry)
+            Dim pl = e.Link.Clone()
+            pl.SourceId = e.Id
+            If String.IsNullOrWhiteSpace(pl.Name) Then pl.Name = LinkCatalog.DisplayName(e)
+            _programs(id) = pl
+            _customNames.Remove(id)
+            _customIcons.Remove(id)
+            If Not String.IsNullOrEmpty(e.IconPng) Then
+                Using bmp = IconPicker.FromPngBase64(e.IconPng, 256)
+                    Dim name = If(bmp Is Nothing, Nothing, IconPicker.Store(bmp))
+                    If name IsNot Nothing Then _customIcons(id) = name
+                End Using
+            End If
+            _linkState.Remove(id)
+            ShellItems.InvalidateIcon(Target(id))
+        End Sub
+
+        ''' <summary>Voci copiate dall'elemento dell'elenco che stanno in contenitori non congelati.</summary>
+        Private Function ItemsFromCatalog(entryId As String) As List(Of String)
+            Return _programs.Where(Function(kv) String.Equals(kv.Value.SourceId, entryId, StringComparison.OrdinalIgnoreCase)) _
+                            .Select(Function(kv) kv.Key) _
+                            .Where(Function(id) _fences.Any(Function(f) f.IsLinks AndAlso Not f.Frozen AndAlso f.Items.Contains(id, StringComparer.OrdinalIgnoreCase))) _
+                            .ToList()
+        End Function
+
+        ''' <summary>Quante voci dei contenitori (non congelati) vengono dall'elemento dell'elenco.</summary>
+        Public Function CountFromCatalog(entryId As String) As Integer
+            Return ItemsFromCatalog(entryId).Count
+        End Function
+
+        ''' <summary>Riallinea all'elemento dell'elenco tutte le voci copiate da esso; restituisce quante.</summary>
+        Public Function UpdateFromCatalog(entryId As String) As Integer
+            Dim e = _catalog.Find(entryId)
+            If e Is Nothing Then Return 0
+            Dim ids = ItemsFromCatalog(entryId)
+            For Each id In ids
+                ApplyCatalogEntry(id, e)
+            Next
+            If ids.Count = 0 Then Return 0
+            CheckLinks()
+            RenderFencesWith(ids)
+            SaveNow()
+            Return ids.Count
+        End Function
+
+        Public Function CanUpdateFromCatalog(items As IReadOnlyList(Of String)) As Boolean Implements IFenceHost.CanUpdateFromCatalog
+            Return items.Any(Function(x) SourceEntry(x) IsNot Nothing)
+        End Function
+
+        Private Function SourceEntry(item As String) As CatalogEntry
+            Dim pl As ProgramLink = Nothing
+            If Not LinkItems.IsProgram(item) OrElse Not _programs.TryGetValue(item, pl) Then Return Nothing
+            Return _catalog.Find(pl.SourceId)
+        End Function
+
+        ''' <summary>"Aggiorna dall'elenco" dal menu degli elementi selezionati.</summary>
+        Public Sub UpdateItemsFromCatalog(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.UpdateItemsFromCatalog
+            If fence.Frozen Then Return
+            Dim done As New List(Of String)()
+            For Each id In items
+                Dim e = SourceEntry(id)
+                If e Is Nothing Then Continue For
+                ApplyCatalogEntry(id, e)
+                done.Add(id)
+            Next
+            If done.Count = 0 Then Return
+            CheckLinks()
+            RenderFencesWith(done)
+            SaveNow()
+        End Sub
+
+        ''' <summary>
+        ''' "Aggiungi all'elenco": ogni elemento selezionato diventa un elemento dell'elenco, con il nome e l'icona
+        ''' mostrati. Le voci (programmi, collegamenti) restano legate al nuovo elemento per "Aggiorna dall'elenco".
+        ''' </summary>
+        Public Sub AddItemsToCatalog(fence As Fence, items As IReadOnlyList(Of String)) Implements IFenceHost.AddItemsToCatalog
+            If Not fence.IsLinks Then Return
+            Dim n As Integer = 0
+            For Each item In items
+                Dim pl As ProgramLink = Nothing
+                Dim isProgram = LinkItems.IsProgram(item)
+                If isProgram AndAlso Not _programs.TryGetValue(item, pl) Then Continue For ' voce mancante
+                Dim e As New CatalogEntry With {
+                    .Link = If(isProgram, pl.Clone(), New ProgramLink With {.Path = item})
+                }
+                e.Link.Name = DisplayName(item)
+                Dim iconName As String = Nothing
+                If _customIcons.TryGetValue(item, iconName) Then
+                    Dim bmp = IconPicker.Get(iconName, 256) ' della cache: non va liberata
+                    If bmp IsNot Nothing Then e.IconPng = If(IconPicker.ToPngBase64(bmp), "")
+                End If
+                Dim added = _catalog.Add(e)
+                If isProgram AndAlso Not fence.Frozen Then pl.SourceId = added.Id
+                n += 1
+            Next
+            If n = 0 Then Return
+            _catalog.Save()
+            SaveNow()
+            RaiseEvent Notice(L.F("catalog.addedNotice", n))
+        End Sub
+
         Public Sub EditProgram(fence As Fence, item As String) Implements IFenceHost.EditProgram
             If LinkItems.IsProgram(item) AndAlso Not fence.Frozen Then _ui.Post(Sub(state) RaiseEvent ProgramEditRequested(fence, item), Nothing)
         End Sub
@@ -1548,8 +1679,11 @@ Namespace Fences
 
         ''' <summary>Cambia i dati di un programma ("Modifica collegamento…"); il nome scelto qui sostituisce quello di "Rinomina".</summary>
         Public Sub UpdateProgram(item As String, program As ProgramLink)
-            If Not _programs.ContainsKey(item) Then Return
-            _programs(item) = program.Clone()
+            Dim old As ProgramLink = Nothing
+            If Not _programs.TryGetValue(item, old) Then Return
+            Dim updated = program.Clone()
+            updated.SourceId = old.SourceId ' resta legata all'elemento dell'elenco ("Aggiorna dall'elenco")
+            _programs(item) = updated
             _customNames.Remove(item)
             _linkState.Remove(item) ' da verificare di nuovo (l'eseguibile può essere cambiato)
             CheckLinks()

@@ -196,6 +196,38 @@ Namespace Shell
             End Try
         End Sub
 
+        ''' <summary>Immagine in PNG base64 (ridotta a 256 px, quadrata), per salvarla dentro un file JSON; null se non riesce.</summary>
+        Public Shared Function ToPngBase64(source As Bitmap) As String
+            Try
+                Using square = Fit(source, Math.Min(StoredSize, Math.Max(source.Width, source.Height)))
+                    Using ms As New MemoryStream()
+                        square.Save(ms, ImageFormat.Png)
+                        Return Convert.ToBase64String(ms.ToArray())
+                    End Using
+                End Using
+            Catch ex As Exception
+                Log.Error("Conversione dell'icona in PNG", ex)
+                Return Nothing
+            End Try
+        End Function
+
+        ''' <summary>Immagine da PNG base64, adattata alla dimensione richiesta (nuova, da liberare); null se non valida.</summary>
+        Public Shared Function FromPngBase64(data As String, sizePx As Integer) As Bitmap
+            If String.IsNullOrEmpty(data) OrElse sizePx <= 0 Then Return Nothing
+            Try
+                Using ms As New MemoryStream(Convert.FromBase64String(data))
+                    Using img = Image.FromStream(ms)
+                        Using bmp As New Bitmap(img)
+                            Return Fit(bmp, sizePx)
+                        End Using
+                    End Using
+                End Using
+            Catch ex As Exception
+                Log.Error("Icona dell'elenco non leggibile", ex)
+                Return Nothing
+            End Try
+        End Function
+
         ''' <summary>Copia quadrata della dimensione indicata, con l'immagine centrata e proporzionata.</summary>
         Private Shared Function Fit(src As Bitmap, size As Integer) As Bitmap
             size = Math.Max(1, size)

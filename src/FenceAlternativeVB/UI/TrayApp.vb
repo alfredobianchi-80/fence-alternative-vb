@@ -165,6 +165,7 @@ Namespace UI
             AddHandler m.miSaveSnapshot.Click, Sub(s, e) SaveSnapshot()
             AddHandler m.miManageSnapshots.Click, Sub(s, e) ShowSnapshots()
             AddHandler m.miSettings.Click, Sub(s, e) ShowSettings()
+            AddHandler m.miCatalog.Click, Sub(s, e) ShowCatalog()
             AddHandler m.miAutostart.Click, Sub(s, e) SetAutostart(Not Autostart.IsEnabled)
             AddHandler m.miTrayVisible.Click, Sub(s, e) SetTrayIconAlwaysVisible(Not _manager.Settings.TrayIconAlwaysVisible, interactive:=True)
             AddHandler m.miPublic.Click, Sub(s, e)
@@ -279,6 +280,9 @@ Namespace UI
             AddHandler m.fmNewLink.Click, Sub(s, e)
                                               If _menuFence IsNot Nothing Then ShowLinkItemForm(_menuFence, Nothing)
                                           End Sub
+            AddHandler m.fmNewLinkFromCatalog.Click, Sub(s, e)
+                                                         If _menuFence IsNot Nothing Then ShowCatalogPick(_menuFence)
+                                                     End Sub
             AddHandler m.fmNewDesktopFence.Click, Sub(s, e) NewFence(FenceKind.Desktop)
             AddHandler m.fmNewLinksFence.Click, Sub(s, e) NewFence(FenceKind.Links)
             AddHandler m.fmNewFolderFence.Click, Sub(s, e) NewFence(FenceKind.Folder)
@@ -310,6 +314,8 @@ Namespace UI
             ' "Nuovo collegamento…" solo nei contenitori di collegamenti
             _menus.fmNewLink.Visible = f.IsLinks
             _menus.fmNewLink.Enabled = Not f.Frozen
+            _menus.fmNewLinkFromCatalog.Visible = f.IsLinks
+            _menus.fmNewLinkFromCatalog.Enabled = Not f.Frozen
             ' cartella: ordinamento salvato (con il segno di spunta) anche per tipo; niente congelamento
             _menus.fmSort.Enabled = Not f.Frozen OrElse f.IsFolder
             _menus.fmSortByType.Visible = f.IsFolder
@@ -585,9 +591,30 @@ Namespace UI
             _manager.SaveNow() ' dimensioni, larghezza dell'elenco e filtro della finestra
         End Sub
 
+        ''' <summary>Finestra "Elenco collegamenti" (gestione dell'elenco dei collegamenti predefiniti).</summary>
+        Private Sub ShowCatalog()
+            Using form As New CatalogForm(_manager.Catalog, AddressOf _manager.CountFromCatalog, AddressOf _manager.UpdateFromCatalog)
+                form.ShowDialog()
+            End Using
+        End Sub
+
+        ''' <summary>"Nuovo collegamento da elenco…": gli elementi scelti vengono copiati in fondo al contenitore.</summary>
+        Private Sub ShowCatalogPick(f As Fence)
+            If Not f.IsLinks OrElse f.Frozen Then Return
+            If _manager.Catalog.Entries.Count = 0 Then
+                If MessageBox.Show(L.T("catalog.empty"), Program.DisplayName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
+                ShowCatalog()
+                If _manager.Catalog.Entries.Count = 0 Then Return
+            End If
+            Using form As New CatalogPickForm(f.Title, _manager.Catalog, AddressOf ShowCatalog)
+                If form.ShowDialog() <> DialogResult.OK OrElse Not _manager.Fences.Contains(f) Then Return
+                _manager.AddFromCatalog(f, form.SelectedEntries)
+            End Using
+        End Sub
+
         Private Sub ShowSettings()
             Dim s = _manager.Settings
-            Using form As New SettingsForm(s, _manager.Fences, _manager.NewFilesFence)
+            Using form As New SettingsForm(s, _manager.Fences, _manager.NewFilesFence) With {.OpenCatalog = AddressOf ShowCatalog}
                 If form.ShowDialog() <> DialogResult.OK Then Return
                 s.RestoreLooseIconsAtStartup = form.RestoreLoose
                 Dim languageChanged As Boolean = Not String.Equals(If(s.Language, ""), form.Language, StringComparison.OrdinalIgnoreCase)

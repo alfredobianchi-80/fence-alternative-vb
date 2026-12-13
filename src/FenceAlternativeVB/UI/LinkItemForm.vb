@@ -1,4 +1,5 @@
 Imports System
+Imports System.Collections.Generic
 Imports System.Drawing
 Imports System.IO
 Imports System.Windows.Forms
@@ -30,6 +31,8 @@ Namespace UI
         Private _settingName As Boolean
         ' collegamento di Windows salvato intero (app dello Store e simili): si cambiano solo nome e icona
         Private ReadOnly _stored As ProgramLink
+        ' finestra usata per un elemento dell'elenco dei collegamenti (con categoria e descrizione)
+        Private _catalogMode As Boolean
         Private _nameEdited As Boolean
 
         ''' <param name="existing">Programma da modificare, o null per un nuovo collegamento.</param>
@@ -79,6 +82,8 @@ Namespace UI
             windowComboBox.Items.Clear()
             windowComboBox.Items.AddRange(New Object() {L.T("linkItem.windowNormal"), L.T("linkItem.windowMinimized"), L.T("linkItem.windowMaximized")})
             nameLabel.Text = L.T("linkItem.name")
+            categoryLabel.Text = L.T("linkItem.category")
+            descriptionLabel.Text = L.T("linkItem.description")
             iconLabel.Text = L.T("linkItem.icon")
             iconFileButton.Text = L.T("linkItem.iconFromFile")
             iconImageButton.Text = L.T("linkItem.iconFromImage")
@@ -86,6 +91,51 @@ Namespace UI
             buttonOk.Text = L.T("common.ok")
             buttonCancel.Text = L.T("common.cancel")
         End Sub
+
+        ''' <summary>
+        ''' Usa la finestra per un elemento dell'elenco dei collegamenti: mostra categoria (con quelle già usate) e
+        ''' descrizione. Da chiamare prima di ShowDialog.
+        ''' </summary>
+        Public Sub SetCatalogMode(isNew As Boolean, categories As IEnumerable(Of String), category As String, description As String)
+            _catalogMode = True
+            Text = L.T(If(isNew, "linkItem.catalogNewTitle", "linkItem.catalogEditTitle"))
+            categoryComboBox.Items.Clear()
+            For Each c In categories
+                categoryComboBox.Items.Add(c)
+            Next
+            categoryComboBox.Text = If(category, "")
+            descriptionTextBox.Text = If(description, "")
+            categoryLabel.Visible = True
+            categoryComboBox.Visible = True
+            descriptionLabel.Visible = True
+            descriptionTextBox.Visible = True
+        End Sub
+
+        Private Sub LinkItemForm_Load(sender As Object, e As EventArgs) Handles Me.Load
+            If Not _catalogMode Then Return
+            ' due righe in più: la finestra si allunga quanto serve
+            ClientSize = New Size(ClientSize.Width, Padding.Vertical + mainPanel.GetPreferredSize(New Size(mainPanel.Width, 0)).Height + buttonsPanel.Height)
+        End Sub
+
+        Public ReadOnly Property Category As String
+            Get
+                Return categoryComboBox.Text.Trim()
+            End Get
+        End Property
+
+        Public ReadOnly Property Description As String
+            Get
+                Return descriptionTextBox.Text.Trim()
+            End Get
+        End Property
+
+        ''' <summary>Dati scelti come voce, sia per un programma sia per un file (solo il percorso e il nome).</summary>
+        Public ReadOnly Property Link As ProgramLink
+            Get
+                If IsProgram OrElse _stored IsNot Nothing Then Return Program
+                Return New ProgramLink With {.Path = FilePath, .Name = ChosenName}
+            End Get
+        End Property
 
         ' ---------------------------------------------------------------- Risultato
 

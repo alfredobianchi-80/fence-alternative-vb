@@ -34,6 +34,8 @@ Namespace Fences
         Private Const ExtraIconReset As Integer = 5
         Private Const ExtraNameReset As Integer = 6
         Private Const ExtraEditProgram As Integer = 7
+        Private Const ExtraUpdateFromCatalog As Integer = 8
+        Private Const ExtraAddToCatalog As Integer = 9
 
         ''' <summary>Comandi di Windows tolti dal menu quando il contenuto è congelato.</summary>
         Private Shared ReadOnly FrozenBlockedVerbs As String() = {"delete", "rename", "cut"}
@@ -992,6 +994,8 @@ Namespace Fences
             Dim extra As New List(Of (Id As Integer, Text As String))()
             If Not _fence.Frozen Then
                 If items.Count = 1 AndAlso _host.IsProgramItem(items(0)) Then extra.Add((ExtraEditProgram, L.T("links.editProgram")))
+                If _fence.IsLinks AndAlso _host.CanUpdateFromCatalog(items) Then extra.Add((ExtraUpdateFromCatalog, L.T("links.updateFromCatalog")))
+                If _fence.IsLinks Then extra.Add((ExtraAddToCatalog, L.T("links.addToCatalog")))
                 If Not _fence.IsFolder Then extra.Add((ExtraRemove, L.T(If(_fence.IsDesktop, "fence.removeItem", "fence.removeLink"))))
                 extra.Add((ExtraRename, L.T("fence.renameItem")))
                 If items.Any(Function(x) _host.HasCustomName(x)) Then extra.Add((ExtraNameReset, L.T("item.resetName")))
@@ -1006,6 +1010,8 @@ Namespace Fences
             If _fence.Frozen Then Return ' per sicurezza: nessuna modifica al contenuto
             Select Case If(result.ExtraId, 0)
                 Case ExtraEditProgram : _host.EditProgram(_fence, items(0))
+                Case ExtraUpdateFromCatalog : _host.UpdateItemsFromCatalog(_fence, items)
+                Case ExtraAddToCatalog : _host.AddItemsToCatalog(_fence, items)
                 Case ExtraRemove : _host.RemoveFromFence(_fence, items)
                 Case ExtraIconFile : _host.RequestCustomIcon(_fence, items, CustomIconAction.FromIconFile)
                 Case ExtraIconImage : _host.RequestCustomIcon(_fence, items, CustomIconAction.FromImage)

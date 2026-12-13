@@ -39,6 +39,7 @@ Namespace UI
             Me.miManageSnapshots = New System.Windows.Forms.ToolStripMenuItem()
             Me.sepMain2 = New System.Windows.Forms.ToolStripSeparator()
             Me.miSettings = New System.Windows.Forms.ToolStripMenuItem()
+            Me.miCatalog = New System.Windows.Forms.ToolStripMenuItem()
             Me.miAutostart = New System.Windows.Forms.ToolStripMenuItem()
             Me.miTrayVisible = New System.Windows.Forms.ToolStripMenuItem()
             Me.miLanguage = New System.Windows.Forms.ToolStripMenuItem()
@@ -65,6 +66,7 @@ Namespace UI
             Me.sepFence3 = New System.Windows.Forms.ToolStripSeparator()
             Me.fmNewFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmNewLink = New System.Windows.Forms.ToolStripMenuItem()
+            Me.fmNewLinkFromCatalog = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
             Me.fmNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
@@ -81,7 +83,7 @@ Namespace UI
             '
             'TrayMenu
             '
-            Me.TrayMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewFence, Me.miHide, Me.miLock, Me.sepMain1, Me.miSaveSnapshot, Me.miRestore, Me.miManageSnapshots, Me.sepMain2, Me.miSettings, Me.miAutostart, Me.miTrayVisible, Me.miLanguage, Me.miPublic, Me.miOpenData, Me.miAbout, Me.sepMain3, Me.miExit})
+            Me.TrayMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewFence, Me.miHide, Me.miLock, Me.sepMain1, Me.miSaveSnapshot, Me.miRestore, Me.miManageSnapshots, Me.sepMain2, Me.miSettings, Me.miCatalog, Me.miAutostart, Me.miTrayVisible, Me.miLanguage, Me.miPublic, Me.miOpenData, Me.miAbout, Me.sepMain3, Me.miExit})
             Me.TrayMenu.Name = "TrayMenu"
             Me.TrayMenu.Size = New System.Drawing.Size(300, 330)
             '
@@ -155,6 +157,12 @@ Namespace UI
             Me.miSettings.Name = "miSettings"
             Me.miSettings.Size = New System.Drawing.Size(299, 22)
             Me.miSettings.Text = "Impostazioni…"
+            '
+            'miCatalog
+            '
+            Me.miCatalog.Name = "miCatalog"
+            Me.miCatalog.Size = New System.Drawing.Size(299, 22)
+            Me.miCatalog.Text = "Elenco collegamenti…"
             '
             'miAutostart
             '
@@ -240,7 +248,7 @@ Namespace UI
             '
             'FenceMenu
             '
-            Me.FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmConfigure, Me.fmNewLink, Me.fmSort, Me.sepFence1, Me.fmFrozen, Me.fmLockPosition, Me.fmLockSize, Me.sepFence2, Me.fmProgramSettings, Me.sepFence3, Me.fmNewFence, Me.fmDelete})
+            Me.FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmConfigure, Me.fmNewLink, Me.fmNewLinkFromCatalog, Me.fmSort, Me.sepFence1, Me.fmFrozen, Me.fmLockPosition, Me.fmLockSize, Me.sepFence2, Me.fmProgramSettings, Me.sepFence3, Me.fmNewFence, Me.fmDelete})
             Me.FenceMenu.Name = "FenceMenu"
             Me.FenceMenu.Size = New System.Drawing.Size(300, 214)
             '
@@ -301,6 +309,12 @@ Namespace UI
             Me.fmNewLink.Name = "fmNewLink"
             Me.fmNewLink.Size = New System.Drawing.Size(299, 22)
             Me.fmNewLink.Text = "Nuovo collegamento…"
+            '
+            'fmNewLinkFromCatalog
+            '
+            Me.fmNewLinkFromCatalog.Name = "fmNewLinkFromCatalog"
+            Me.fmNewLinkFromCatalog.Size = New System.Drawing.Size(299, 22)
+            Me.fmNewLinkFromCatalog.Text = "Nuovo collegamento da elenco…"
             '
             'fmNewFence
             '
@@ -398,6 +412,7 @@ Namespace UI
         Friend WithEvents miManageSnapshots As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepMain2 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents miSettings As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents miCatalog As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miAutostart As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miTrayVisible As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miLanguage As System.Windows.Forms.ToolStripMenuItem
@@ -417,6 +432,7 @@ Namespace UI
         Friend WithEvents sepFence3 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents fmNewFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewLink As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmNewLinkFromCatalog As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewDesktopFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewLinksFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewFolderFence As System.Windows.Forms.ToolStripMenuItem

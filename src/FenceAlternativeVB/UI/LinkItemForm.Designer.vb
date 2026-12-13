@@ -43,6 +43,10 @@ Partial Class LinkItemForm
             Me.nameTextBox = New System.Windows.Forms.TextBox()
             Me.iconLabel = New System.Windows.Forms.Label()
             Me.iconPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.categoryLabel = New System.Windows.Forms.Label()
+            Me.categoryComboBox = New System.Windows.Forms.ComboBox()
+            Me.descriptionLabel = New System.Windows.Forms.Label()
+            Me.descriptionTextBox = New System.Windows.Forms.TextBox()
             Me.iconPictureBox = New System.Windows.Forms.PictureBox()
             Me.iconFileButton = New System.Windows.Forms.Button()
             Me.iconImageButton = New System.Windows.Forms.Button()
@@ -80,10 +84,16 @@ Partial Class LinkItemForm
             Me.mainPanel.Controls.Add(Me.nameTextBox, 1, 5)
             Me.mainPanel.Controls.Add(Me.iconLabel, 0, 6)
             Me.mainPanel.Controls.Add(Me.iconPanel, 1, 6)
+            Me.mainPanel.Controls.Add(Me.categoryLabel, 0, 7)
+            Me.mainPanel.Controls.Add(Me.categoryComboBox, 1, 7)
+            Me.mainPanel.Controls.Add(Me.descriptionLabel, 0, 8)
+            Me.mainPanel.Controls.Add(Me.descriptionTextBox, 1, 8)
             Me.mainPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.mainPanel.Location = New System.Drawing.Point(12, 12)
             Me.mainPanel.Name = "mainPanel"
-            Me.mainPanel.RowCount = 7
+            Me.mainPanel.RowCount = 9
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -295,6 +305,45 @@ Partial Class LinkItemForm
             Me.iconResetButton.Text = "Predefinita"
             Me.iconResetButton.UseVisualStyleBackColor = True
             '
+            'categoryLabel
+            '
+            Me.categoryLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.categoryLabel.AutoSize = True
+            Me.categoryLabel.Name = "categoryLabel"
+            Me.categoryLabel.Size = New System.Drawing.Size(100, 15)
+            Me.categoryLabel.TabIndex = 14
+            Me.categoryLabel.Text = "Categoria:"
+            Me.categoryLabel.Visible = False
+            Me.mainPanel.SetColumnSpan(Me.categoryComboBox, 2)
+            '
+            'categoryComboBox
+            '
+            Me.categoryComboBox.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+            Me.categoryComboBox.FormattingEnabled = True
+            Me.categoryComboBox.Name = "categoryComboBox"
+            Me.categoryComboBox.Size = New System.Drawing.Size(300, 23)
+            Me.categoryComboBox.TabIndex = 15
+            Me.categoryComboBox.Visible = False
+            '
+            'descriptionLabel
+            '
+            Me.descriptionLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.descriptionLabel.AutoSize = True
+            Me.descriptionLabel.Name = "descriptionLabel"
+            Me.descriptionLabel.Size = New System.Drawing.Size(100, 15)
+            Me.descriptionLabel.TabIndex = 16
+            Me.descriptionLabel.Text = "Descrizione:"
+            Me.descriptionLabel.Visible = False
+            Me.mainPanel.SetColumnSpan(Me.descriptionTextBox, 2)
+            '
+            'descriptionTextBox
+            '
+            Me.descriptionTextBox.Anchor = CType((System.Windows.Forms.AnchorStyles.Left Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+            Me.descriptionTextBox.Name = "descriptionTextBox"
+            Me.descriptionTextBox.Size = New System.Drawing.Size(300, 23)
+            Me.descriptionTextBox.TabIndex = 17
+            Me.descriptionTextBox.Visible = False
+            '
             'buttonsPanel
             '
             Me.buttonsPanel.AutoSize = True
@@ -357,6 +406,10 @@ Partial Class LinkItemForm
         End Sub
 
         Friend WithEvents mainPanel As System.Windows.Forms.TableLayoutPanel
+        Friend WithEvents categoryLabel As System.Windows.Forms.Label
+        Friend WithEvents categoryComboBox As System.Windows.Forms.ComboBox
+        Friend WithEvents descriptionLabel As System.Windows.Forms.Label
+        Friend WithEvents descriptionTextBox As System.Windows.Forms.TextBox
         Friend WithEvents kindLabel As System.Windows.Forms.Label
         Friend WithEvents kindPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents programRadioButton As System.Windows.Forms.RadioButton

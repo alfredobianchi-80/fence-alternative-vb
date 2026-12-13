@@ -164,6 +164,34 @@ Namespace Model
             last = content
         End Sub
 
+        ''' <summary>Elenco dei collegamenti predefiniti (elenco.json); vuoto se il file manca o non si legge.</summary>
+        Public Shared Function LoadCatalog() As CatalogFileData
+            Try
+                If File.Exists(AppPaths.CatalogFile) Then
+                    Dim data = JsonSerializer.Deserialize(Of CatalogFileData)(File.ReadAllText(AppPaths.CatalogFile, Encoding.UTF8), Options)
+                    If data IsNot Nothing Then
+                        data.Entries = If(data.Entries, New List(Of CatalogEntry)()).Where(Function(e) e IsNot Nothing).ToList()
+                        For Each e In data.Entries
+                            If String.IsNullOrEmpty(e.Id) Then e.Id = Guid.NewGuid().ToString("N")
+                            If e.Link Is Nothing Then e.Link = New ProgramLink()
+                            If e.Category Is Nothing Then e.Category = ""
+                            If e.Description Is Nothing Then e.Description = ""
+                            If e.IconPng Is Nothing Then e.IconPng = ""
+                        Next
+                        Return data
+                    End If
+                End If
+            Catch ex As Exception
+                Log.Error("Lettura di elenco.json non riuscita, ne conservo una copia", ex)
+                TryBackupCorrupt(AppPaths.CatalogFile)
+            End Try
+            Return New CatalogFileData()
+        End Function
+
+        Public Shared Sub SaveCatalog(data As CatalogFileData)
+            WriteAtomic(AppPaths.CatalogFile, JsonSerializer.Serialize(data, Options))
+        End Sub
+
         ''' <summary>Dimentica i contenuti ricordati (dopo un cambio di cartella dati i file vanno riscritti).</summary>
         Public Shared Sub ResetWriteCache()
             _lastSettings = Nothing

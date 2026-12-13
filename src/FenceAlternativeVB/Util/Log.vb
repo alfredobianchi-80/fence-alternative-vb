@@ -109,6 +109,13 @@ Namespace Util
             End Get
         End Property
 
+        ''' <summary>Elenco dei collegamenti predefiniti ("Nuovo collegamento da elenco…").</summary>
+        Public Shared ReadOnly Property CatalogFile As String
+            Get
+                Return Path.Combine(DataDir, "elenco.json")
+            End Get
+        End Property
+
         ''' <summary>Voci dei contenitori di collegamenti (programmi, collegamenti convertiti).</summary>
         Public Shared ReadOnly Property LinksFile As String
             Get

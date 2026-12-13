@@ -110,8 +110,8 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
   al primo controllo dei collegamenti, quindi all'avvio e quando si apre un'istantanea; le copie non più usate né dalla disposizione
   né dalle istantanee vengono cancellate all'avvio (come prima). `LinkItems.StoreCopy` tolta.
 - **Trascinamento:** le voci convertite sono `programma:` come i programmi, quindi non si trascinano fuori dal contenitore (desktop,
-  cartelle, altri programmi); restano riordino e spostamento fra contenitori di collegamenti. *Assunzione dichiarata all'utente
-  (blocco del solo trascinamento verso l'esterno); in attesa di conferma.*
+  cartelle, altri programmi); restano riordino e spostamento fra contenitori di collegamenti. *Confermato dall'utente il 13/12: bloccato
+  solo il trascinamento verso l'esterno, lo spostamento all'interno resta possibile.*
 - README (italiano e inglese): contenitori di collegamenti e sezione Dati.
 
 ### Perché
@@ -134,7 +134,6 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
 ### Questioni aperte
 - Da provare su Windows: passaggio da una cartella dati 0.7 (con copie in `Collegamenti` e istantanee), trascinamento di `.lnk` di
   programmi, di app dello Store e del Pannello di controllo, di `.url`; apertura e modifica delle voci; cambio della cartella dati.
-- Confermare se anche il trascinamento interno (riordino, spostamento fra contenitori) va bloccato per le voci convertite.
 - Il controllo dei `.lnk` su percorsi di rete avviene nel thread dell'interfaccia (solo al momento della conversione).
 - Le istantanee salvate prima della 0.8 contengono ancora i percorsi delle copie: vengono convertite solo quando si aprono.
 - Documento di presentazione da aggiornare alla 0.8.0.

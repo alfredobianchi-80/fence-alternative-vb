@@ -106,6 +106,22 @@ Ready-made links to add to links fences, saved in `elenco.json`:
   program asks whether to update its copies in the (non-frozen) fences right away;
 - **Add to list** (right-click items of a links fence) copies them to the list, with their displayed name and icon.
 
+**Base list (updated from the network).** In **Settings** → **Fences** → **Base list from:** enter an `http://…`, `https://…`,
+`\\server\folder\file.json` or local file (`https://` is recommended: `http://` is not encrypted). The program reads it at
+startup (**Update at startup**), then every 1, 4, 8, 24 hours or 7 days, or with **Update now** (in Settings and in the list
+window):
+
+- the file's items enter the list with origin **Base list**: new ones are added, changed ones replaced, missing ones removed.
+  **Personal** items are never touched;
+- base items are **read-only**: **Duplicate** creates an editable personal copy;
+- copies already in fences **do not change by themselves**: an automatic update only shows a notice (use **Update from list**);
+  with **Update now** the program asks whether to realign them;
+- if the file cannot be reached the last downloaded list is kept; the result of the last update is shown in Settings.
+  Clearing the path removes the base items from the list (copies in fences are kept);
+- to prepare the file: create the items in the list window and use **Export…** (the selected items or, with no selection, the
+  personal ones). The file has the same format as `elenco.json`; export again from the same PC to update it, so items keep
+  their identifier.
+
 ### Folder fences
 
 Since version 0.6 there is a third kind: **New fence** → **Folder…** asks for a folder, local or on the network, and the fence

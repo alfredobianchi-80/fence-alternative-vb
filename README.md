@@ -123,6 +123,22 @@ Collegamenti pronti da aggiungere ai contenitori di collegamenti, salvati in `el
 - **Aggiungi all'elenco** (clic destro su elementi di un contenitore di collegamenti) li copia nell'elenco, con nome e icona
   mostrati.
 
+**Elenco di base (aggiornato dalla rete).** In **Impostazioni** → **Contenitori** → **Elenco di base da:** si indica un file
+`http://…`, `https://…`, `\\server\cartella\file.json` o locale (si consiglia `https://`: `http://` non è cifrato).
+Il programma lo legge all'avvio (opzione **Aggiorna all'avvio**), poi ogni 1, 4, 8, 24 ore o 7 giorni, oppure con
+**Aggiorna ora** (nelle Impostazioni e nella finestra dell'elenco):
+
+- gli elementi del file entrano nell'elenco con origine **Elenco di base**: nuovi aggiunti, cambiati sostituiti, quelli non più
+  presenti tolti. Gli elementi **personali** non vengono toccati;
+- gli elementi di base sono in **sola lettura**: con **Duplica** se ne crea una copia personale modificabile;
+- le copie già nei contenitori **non cambiano da sole**: dopo un aggiornamento automatico compare solo un avviso (si usa
+  **Aggiorna dall'elenco**); con **Aggiorna ora** il programma chiede se riallinearle;
+- se il file non si raggiunge resta l'ultimo elenco scaricato; l'esito dell'ultimo aggiornamento è scritto nelle Impostazioni.
+  Togliendo il percorso, gli elementi di base vengono tolti dall'elenco (le copie nei contenitori restano);
+- per preparare il file: crea gli elementi nella finestra dell'elenco e usa **Esporta…** (gli elementi selezionati oppure,
+  senza selezione, quelli personali). Il file ha lo stesso formato di `elenco.json`; per aggiornarlo si esporta di nuovo dallo
+  stesso PC, così gli elementi mantengono il loro identificatore.
+
 ### Contenitori Cartella
 
 Dalla versione 0.6 c'è un terzo tipo: **Nuovo contenitore** → **Cartella…** chiede una cartella, locale o di rete, e il

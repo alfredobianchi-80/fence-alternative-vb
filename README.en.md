@@ -64,8 +64,12 @@ the kind cannot be changed later):
 
 In a links fence:
 
-- dragging files or folders in only adds a reference: nothing is moved, copied or hidden. `.lnk`/`.url` shortcuts are copied
-  into the `Collegamenti` data folder, so they keep working if the original (e.g. the one on the desktop) is deleted;
+- dragging files or folders in only adds a reference: nothing is moved, copied or hidden. `.lnk`/`.url` shortcuts
+  instead become program entries (in `collegamenti.json`: target, arguments, working folder, window and icon), editable with
+  **Edit link…**, so they keep working if the original (e.g. the one on the desktop) is deleted. Shortcuts that do not point
+  to a file (Store apps, Control Panel, some installers) are saved whole: only their name and icon can be changed. Like
+  programs, these entries cannot be dragged out of the fence. Copies in the `Collegamenti` folder made by versions up to
+  0.7 are converted automatically;
 - an icon dragged from the desktop stays on the desktop; the same item can be in several links fences;
 - **Del** and **Remove from fence** only remove the reference: the real file is not touched. **Delete**, **Rename** and **Cut**
   are removed from the Windows menu;
@@ -79,7 +83,7 @@ In a links fence:
 
 - **Program**: executable path (environment variables such as `%ProgramFiles%` allowed), arguments, working folder
   (empty = the program's folder) and start window (normal, minimized, maximized). Opening it starts the program with those
-  arguments. No file is created: the data is kept in `stato.json` (`Programs` section) and in snapshots.
+  arguments. No file is created: the data is kept in `collegamenti.json` and in snapshots. The path can also be a web address (`https://…`).
   Change it later with right-click → **Edit link…**;
 - **File**: the file path; opening it opens the file with its default Windows program (same as dragging it in).
 
@@ -193,7 +197,8 @@ Menu → **Start with Windows** (or the checkbox in **Settings**). It uses the "
 
 ### Data
 
-Normally `%AppData%\FenceAlternativeVB\` (menu → **Open the data folder**): `stato.json`, `Istantanee\*.json`, `Icone\*.png`, `Collegamenti\` (copies of the shortcuts in links fences), `Lingue\`, `registro.log`.
+Normally `%AppData%\FenceAlternativeVB\` (menu → **Open the data folder**): `impostazioni.json` (settings), `contenitori.json` (fences, icon positions, custom names and icons), `collegamenti.json` (links-fence entries), `Istantanee\*.json`, `Icone\*.png`, `Lingue\`, `registro.log`.
+Each file is rewritten only when its part changes. Up to version 0.7 there was a single `stato.json`: the first start of 0.8 splits it and keeps it as `stato-0.7.json` (0.7 cannot read 0.8 data).
 With **Data folder inside the program folder** (in **Settings**) the data is in `Dati\` next to `FenceAlternativeVB.exe`
 (portable mode); changing the option moves the files, and if the destination already has data you choose which to keep
 (the other is kept in a `Backup yyyymmdd-hhmmss` subfolder). Not possible in protected folders such as Program Files

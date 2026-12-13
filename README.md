@@ -78,8 +78,12 @@ oppure **Collegamenti**; il tipo non si cambia dopo):
 In un contenitore di collegamenti:
 
 - trascinando dentro file o cartelle si aggiunge solo un riferimento: niente viene spostato, copiato o nascosto.
-  I collegamenti `.lnk`/`.url` vengono copiati nella cartella `Collegamenti` dei dati, così funzionano anche se
-  l'originale (per esempio quello sul desktop) viene eliminato;
+  I collegamenti `.lnk`/`.url` diventano invece voci del programma (in `collegamenti.json`, con destinazione, parametri,
+  cartella di lavoro, finestra e icona), modificabili con **Modifica collegamento…**: funzionano anche se l'originale
+  (per esempio quello sul desktop) viene eliminato. I collegamenti che non puntano a un file (app dello Store,
+  Pannello di controllo, alcune installazioni) vengono salvati interi: di questi si cambiano solo nome e icona.
+  Come i programmi, queste voci non si trascinano fuori dal contenitore (solo riordino e spostamento fra contenitori di
+  collegamenti). Le copie nella cartella `Collegamenti` delle versioni fino alla 0.7 vengono convertite automaticamente;
 - un'icona trascinata dal desktop resta al suo posto sul desktop; lo stesso elemento può stare in più contenitori di collegamenti;
 - **Canc** e **Togli dal contenitore** tolgono solo il riferimento: il file vero non viene toccato. Dal menu di Windows
   spariscono **Elimina**, **Rinomina** e **Taglia**;
@@ -94,7 +98,8 @@ Con **Nuovo collegamento…** (clic destro sul titolo di un contenitore di colle
 
 - **Programma**: percorso dell'eseguibile (anche con variabili come `%ProgramFiles%`), parametri, cartella di lavoro
   (vuota = quella del programma) e finestra all'avvio (normale, ridotta a icona, ingrandita). Aprendolo, il programma
-  parte con quei parametri. Non crea file: i dati stanno in `stato.json` (sezione `Programs`) e nelle istantanee.
+  parte con quei parametri. Non crea file: i dati stanno in `collegamenti.json` e nelle istantanee. Il percorso può
+  essere anche un indirizzo Internet (`https://…`).
   Si cambia dopo con clic destro → **Modifica collegamento…**;
 - **File**: il percorso del file; aprendolo, si apre con il programma predefinito di Windows (come trascinandolo).
 
@@ -242,8 +247,17 @@ Se il programma viene spostato, il percorso si aggiorna al primo avvio.
 
 ### Dati
 
-Normalmente in `%AppData%\FenceAlternativeVB\` (menu → **Apri la cartella dei dati**): `stato.json`, `Istantanee\*.json`,
-`Icone\*.png`, `Collegamenti\` (copie dei collegamenti dei contenitori di collegamenti), `Lingue\` (lingue aggiunte), `registro.log`.
+Normalmente in `%AppData%\FenceAlternativeVB\` (menu → **Apri la cartella dei dati**):
+
+- `impostazioni.json`: le impostazioni del programma;
+- `contenitori.json`: contenitori, posizioni delle icone, nomi e icone personalizzati;
+- `collegamenti.json`: le voci dei contenitori di collegamenti (programmi e collegamenti convertiti);
+- `Istantanee\*.json`, `Icone\*.png`, `Lingue\` (lingue aggiunte), `registro.log`.
+
+Ogni file viene riscritto solo quando cambia la sua parte. Se manca `collegamenti.json` gli elementi restano nei
+contenitori, come "(Collegamento mancante)". Fino alla versione 0.7 c'era un solo `stato.json`: al primo avvio della 0.8
+viene diviso nei tre file e conservato come `stato-0.7.json`. Non si può tornare alla 0.7 con i dati della 0.8 (si può
+rimettere `stato-0.7.json` col nome `stato.json`, perdendo le modifiche fatte dopo).
 
 Con **Cartella dati nella cartella del programma** (in **Impostazioni**) i dati stanno invece in `Dati\` accanto a
 `FenceAlternativeVB.exe` (modalità portatile: basta copiare la cartella del programma). Cambiando l'opzione i file vengono

@@ -81,6 +81,26 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
 
 ---
 
+## 2026-12-14 — Prove su Windows delle versioni 0.8 e 0.9
+
+### Cosa è stato fatto
+- L'utente ha provato su Windows le funzioni della 0.8 (dati in tre file con passaggio dalla 0.7, `.lnk`/`.url` convertiti in voci,
+  voci mancanti) e della 0.9 (elenco dei collegamenti, "Nuovo collegamento da elenco…", "Aggiorna dall'elenco", "Aggiungi
+  all'elenco"): **tutto funziona**.
+- **Confermato dall'utente:** l'aggiornamento dall'elenco sostituisce anche nome e icona personalizzati delle copie, solo nei
+  contenitori non congelati.
+
+### Perché
+- Le voci del 13/12 e del 14/12 avevano come questione aperta la prova su Windows e la conferma di questo comportamento: chiuse.
+
+### File coinvolti
+- Nessun file di codice.
+
+### Questioni aperte
+- Restano il documento di presentazione da aggiornare (0.8 e 0.9) e il punto 9 (uso di `Origin` per gli elementi remoti).
+
+---
+
 ## 2026-12-14 — Versione 0.9.0: elenco dei collegamenti predefiniti
 
 ### Cosa è stato fatto

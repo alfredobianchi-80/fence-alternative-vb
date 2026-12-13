@@ -192,6 +192,7 @@
   "links.copyFailed": "Non è stato possibile copiare il collegamento \"{0}\" nella cartella dei dati.",
   "links.newLink": "Nuovo collegamento…",
   "links.editProgram": "Modifica collegamento…",
+  "links.missingEntry": "(Collegamento mancante)",
   "links.startFailed": "Non è stato possibile avviare \"{0}\".",
   "linkItem.newTitle": "Nuovo collegamento",
   "linkItem.editTitle": "Modifica collegamento",

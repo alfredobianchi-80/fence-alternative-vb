@@ -288,6 +288,29 @@ Namespace Model
         Public Property ShowHiddenDisabledByApp As Boolean
     End Class
 
+    ''' <summary>File impostazioni.json: la configurazione del programma.</summary>
+    Public NotInheritable Class SettingsFileData
+        Public Property Version As Integer = 2
+        Public Property Settings As AppSettings = New AppSettings()
+    End Class
+
+    ''' <summary>
+    ''' File contenitori.json: contenitori, posizioni delle icone libere, nomi e icone personalizzati,
+    ''' file nascosti dal programma. Le voci dei collegamenti stanno in collegamenti.json.
+    ''' </summary>
+    Public NotInheritable Class FencesFileData
+        Public Property Version As Integer = 2
+        Public Property Current As LayoutData = New LayoutData()
+        Public Property HiddenByApp As List(Of String) = New List(Of String)()
+        Public Property ShowHiddenDisabledByApp As Boolean
+    End Class
+
+    ''' <summary>File collegamenti.json: voci dei contenitori di collegamenti (chiave: identificatore "programma:…").</summary>
+    Public NotInheritable Class LinksFileData
+        Public Property Version As Integer = 2
+        Public Property Links As Dictionary(Of String, ProgramLink) = New Dictionary(Of String, ProgramLink)(StringComparer.OrdinalIgnoreCase)
+    End Class
+
     ''' <summary>Risposta alla domanda su "Elementi nascosti" all'avvio.</summary>
     ''' <remarks>In C# era un record; VB non ha i record, quindi è una classe immutabile.</remarks>
     Public NotInheritable Class ShowHiddenChoice

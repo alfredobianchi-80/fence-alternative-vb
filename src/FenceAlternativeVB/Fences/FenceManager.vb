@@ -165,7 +165,7 @@ Namespace Fences
             Public GiveUp As Long
             Public LastSize As Long = -1
         End Class
-        Private _lastSavedFingerprint As String   ' disposizione dell'ultimo salvataggio di stato.json
+        Private _lastSavedFingerprint As String   ' disposizione dell'ultimo salvataggio (contenitori.json)
         Private _lastAutoFingerprint As String    ' disposizione dell'ultimo salvataggio automatico
         Private ReadOnly _hook As New DoubleClickHook()
         Private ReadOnly _watchers As New List(Of FileSystemWatcher)()
@@ -544,9 +544,9 @@ Namespace Fences
             For Each f In _fences
                 If f.IsFolder Then Continue For ' elementi letti dalla cartella (RefreshFolder)
                 If f.IsLinks Then
-                    ' collegamenti: restano anche se ora non raggiungibili (es. rete); solo i doppioni vengono tolti
-                    Dim unique = f.Items.Distinct(StringComparer.OrdinalIgnoreCase) _
-                                        .Where(Function(x) Not LinkItems.IsProgram(x) OrElse _programs.ContainsKey(x)).ToList()
+                    ' collegamenti: restano anche se ora non raggiungibili (es. rete) o se manca la loro voce in
+                    ' collegamenti.json (mostrati come non disponibili); solo i doppioni vengono tolti
+                    Dim unique = f.Items.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
                     f.Items.Clear()
                     f.Items.AddRange(unique)
                     Continue For
@@ -1875,7 +1875,7 @@ Namespace Fences
         Public Function OriginalName(item As String) As String
             If LinkItems.IsProgram(item) Then
                 Dim pl As ProgramLink = Nothing
-                If Not _programs.TryGetValue(item, pl) Then Return ""
+                If Not _programs.TryGetValue(item, pl) Then Return L.T("links.missingEntry")
                 Return If(String.IsNullOrWhiteSpace(pl.Name), LinkItems.FallbackName(Environment.ExpandEnvironmentVariables(pl.Path)), pl.Name)
             End If
             If Not IsVerified(item) AndAlso IsLinkItem(item) Then Return LinkItems.FallbackName(item)

@@ -192,6 +192,7 @@
   "links.copyFailed": "The shortcut \"{0}\" could not be copied to the data folder.",
   "links.newLink": "New link…",
   "links.editProgram": "Edit link…",
+  "links.missingEntry": "(Missing link)",
   "links.startFailed": "\"{0}\" could not be started.",
   "linkItem.newTitle": "New link",
   "linkItem.editTitle": "Edit link",

@@ -44,7 +44,7 @@ Friend NotInheritable Class Program
                     CommandRelay.TrySendWithRetry(command, 10000)
                     Return 0
                 End If
-                Localization.L.Apply(Model.Storage.LoadState().Settings.Language)
+                Localization.L.Apply(Model.Storage.LoadSettings().Language)
                 MessageBox.Show(Localization.L.T("app.alreadyRunning"), DisplayName,
                     MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return 0
@@ -54,7 +54,7 @@ Friend NotInheritable Class Program
             Dim other As Mutex = Nothing
             If Mutex.TryOpenExisting(CSharpVersionMutex, other) Then
                 other.Dispose()
-                Localization.L.Apply(Model.Storage.LoadState().Settings.Language)
+                Localization.L.Apply(Model.Storage.LoadSettings().Language)
                 MessageBox.Show(Localization.L.T("app.otherVersionRunning"), DisplayName,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 mutex.ReleaseMutex()
@@ -78,7 +78,7 @@ Friend NotInheritable Class Program
             Application.OleRequired()
 
             ' lingua dell'interfaccia (prima di creare menu e finestre)
-            Localization.L.Apply(Model.Storage.LoadState().Settings.Language)
+            Localization.L.Apply(Model.Storage.LoadSettings().Language)
 
             ' contesto del thread dell'interfaccia, usato per rimandare il lavoro fuori da hook e WndProc
             SynchronizationContext.SetSynchronizationContext(New WindowsFormsSynchronizationContext())

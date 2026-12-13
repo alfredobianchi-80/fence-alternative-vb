@@ -39,7 +39,8 @@ Namespace Util
         ''' <summary>La cartella contiene dati del programma (stato o istantanee)?</summary>
         Public Shared Function HasData(dir As String) As Boolean
             Return Directory.Exists(dir) AndAlso
-                (File.Exists(Path.Combine(dir, "stato.json")) OrElse
+                (File.Exists(Path.Combine(dir, "stato.json")) OrElse File.Exists(Path.Combine(dir, "contenitori.json")) OrElse
+                 File.Exists(Path.Combine(dir, "impostazioni.json")) OrElse
                  (Directory.Exists(Path.Combine(dir, "Istantanee")) AndAlso Directory.EnumerateFileSystemEntries(Path.Combine(dir, "Istantanee")).Any()))
         End Function
 

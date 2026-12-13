@@ -78,11 +78,41 @@ Namespace Util
         ''' <summary>Cambia la cartella dati in uso (dopo che i file sono stati spostati).</summary>
         Public Shared Sub SetDataDir(dir As String)
             DataDir = dir
+            Model.Storage.ResetWriteCache() ' i file della nuova cartella vanno riscritti al prossimo salvataggio
         End Sub
 
+        ''' <summary>File unico dei dati fino alla versione 0.7 (letto solo per il passaggio ai tre file).</summary>
         Public Shared ReadOnly Property StateFile As String
             Get
                 Return Path.Combine(DataDir, "stato.json")
+            End Get
+        End Property
+
+        ''' <summary>Copia del vecchio stato.json lasciata dopo il passaggio ai tre file.</summary>
+        Public Shared ReadOnly Property LegacyStateBackupFile As String
+            Get
+                Return Path.Combine(DataDir, "stato-0.7.json")
+            End Get
+        End Property
+
+        ''' <summary>Configurazione del programma (impostazioni).</summary>
+        Public Shared ReadOnly Property SettingsFile As String
+            Get
+                Return Path.Combine(DataDir, "impostazioni.json")
+            End Get
+        End Property
+
+        ''' <summary>Contenitori, posizioni delle icone, nomi e icone personalizzati, file nascosti dal programma.</summary>
+        Public Shared ReadOnly Property FencesFile As String
+            Get
+                Return Path.Combine(DataDir, "contenitori.json")
+            End Get
+        End Property
+
+        ''' <summary>Voci dei contenitori di collegamenti (programmi, collegamenti convertiti).</summary>
+        Public Shared ReadOnly Property LinksFile As String
+            Get
+                Return Path.Combine(DataDir, "collegamenti.json")
             End Get
         End Property
 

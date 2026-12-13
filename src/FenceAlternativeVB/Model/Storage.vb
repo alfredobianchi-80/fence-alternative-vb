@@ -19,21 +19,156 @@ Namespace Model
             .PropertyNameCaseInsensitive = True
         }
 
+        ' ---------------------------------------------------------------- Stato in tre file
+        '
+        ' Dalla versione 0.8 i dati stanno in tre file della cartella dati:
+        '   impostazioni.json  configurazione del programma (AppSettings)
+        '   contenitori.json   disposizione (senza le voci dei collegamenti), file nascosti dal programma
+        '   collegamenti.json  voci dei contenitori di collegamenti (LayoutData.Programs)
+        ' In memoria resta un unico AppState. Ogni file viene riscritto solo se il suo contenuto è cambiato.
+        ' Fino alla 0.7 c'era un solo stato.json: al primo avvio viene diviso e rinominato stato-0.7.json.
+
+        ' ultimo contenuto scritto o letto di ogni file (per non riscrivere quelli che non cambiano)
+        Private Shared _lastSettings As String
+        Private Shared _lastFences As String
+        Private Shared _lastLinks As String
+
         Public Shared Function LoadState() As AppState
+            If Not File.Exists(AppPaths.FencesFile) AndAlso Not File.Exists(AppPaths.SettingsFile) AndAlso File.Exists(AppPaths.StateFile) Then
+                Return MigrateLegacyState()
+            End If
+            Dim state As New AppState With {.Settings = LoadSettings()}
             Try
-                If File.Exists(AppPaths.StateFile) Then
-                    Dim state = JsonSerializer.Deserialize(Of AppState)(File.ReadAllText(AppPaths.StateFile, Encoding.UTF8), Options)
-                    If state IsNot Nothing Then Return Normalize(state)
+                If File.Exists(AppPaths.FencesFile) Then
+                    Dim text = File.ReadAllText(AppPaths.FencesFile, Encoding.UTF8)
+                    Dim fences = JsonSerializer.Deserialize(Of FencesFileData)(text, Options)
+                    If fences IsNot Nothing Then
+                        state.Current = If(fences.Current, New LayoutData())
+                        state.HiddenByApp = If(fences.HiddenByApp, New List(Of String)())
+                        state.ShowHiddenDisabledByApp = fences.ShowHiddenDisabledByApp
+                    End If
+                    _lastFences = text
                 End If
+            Catch ex As Exception
+                Log.Error("Lettura di contenitori.json non riuscita, ne conservo una copia e riparto senza contenitori", ex)
+                TryBackupCorrupt(AppPaths.FencesFile)
+                _lastFences = Nothing
+            End Try
+            ' le voci dei collegamenti: se il file manca o è danneggiato gli elementi restano nei contenitori
+            ' (mostrati come non disponibili), non vengono tolti
+            Dim programs As New Dictionary(Of String, ProgramLink)(StringComparer.OrdinalIgnoreCase)
+            Try
+                If File.Exists(AppPaths.LinksFile) Then
+                    Dim text = File.ReadAllText(AppPaths.LinksFile, Encoding.UTF8)
+                    Dim links = JsonSerializer.Deserialize(Of LinksFileData)(text, Options)
+                    If links?.Links IsNot Nothing Then
+                        For Each kv In links.Links
+                            If kv.Value IsNot Nothing Then programs(kv.Key) = kv.Value
+                        Next
+                    End If
+                    _lastLinks = text
+                End If
+            Catch ex As Exception
+                Log.Error("Lettura di collegamenti.json non riuscita, ne conservo una copia", ex)
+                TryBackupCorrupt(AppPaths.LinksFile)
+                _lastLinks = Nothing
+            End Try
+            state = Normalize(state)
+            state.Current.Programs = programs
+            Return state
+        End Function
+
+        ''' <summary>
+        ''' Solo le impostazioni (es. la lingua, prima di avviare il programma): da impostazioni.json, oppure
+        ''' dal vecchio stato.json se il passaggio ai tre file non è ancora avvenuto. Non scrive niente.
+        ''' </summary>
+        Public Shared Function LoadSettings() As AppSettings
+            Try
+                If File.Exists(AppPaths.SettingsFile) Then
+                    Dim text = File.ReadAllText(AppPaths.SettingsFile, Encoding.UTF8)
+                    Dim data = JsonSerializer.Deserialize(Of SettingsFileData)(text, Options)
+                    _lastSettings = text
+                    Return If(data?.Settings, New AppSettings())
+                End If
+                If File.Exists(AppPaths.StateFile) Then
+                    Dim legacy = JsonSerializer.Deserialize(Of AppState)(File.ReadAllText(AppPaths.StateFile, Encoding.UTF8), Options)
+                    Return If(legacy?.Settings, New AppSettings())
+                End If
+            Catch ex As Exception
+                Log.Error("Lettura delle impostazioni non riuscita, uso quelle predefinite", ex)
+                If File.Exists(AppPaths.SettingsFile) Then TryBackupCorrupt(AppPaths.SettingsFile)
+                _lastSettings = Nothing
+            End Try
+            Return New AppSettings()
+        End Function
+
+        ''' <summary>Passaggio dalla 0.7: legge stato.json, scrive i tre file e lo rinomina stato-0.7.json.</summary>
+        Private Shared Function MigrateLegacyState() As AppState
+            Dim state As AppState = Nothing
+            Try
+                state = JsonSerializer.Deserialize(Of AppState)(File.ReadAllText(AppPaths.StateFile, Encoding.UTF8), Options)
             Catch ex As Exception
                 Log.Error("Lettura di stato.json non riuscita, ne conservo una copia e riparto da zero", ex)
                 TryBackupCorrupt(AppPaths.StateFile)
             End Try
-            Return New AppState()
+            state = Normalize(If(state, New AppState()))
+            Try
+                SaveState(state)
+                If File.Exists(AppPaths.StateFile) Then
+                    Dim backup = AppPaths.LegacyStateBackupFile
+                    If File.Exists(backup) Then backup = Path.Combine(AppPaths.DataDir, $"stato-0.7-{DateTime.Now:yyyyMMdd-HHmmss}.json")
+                    File.Move(AppPaths.StateFile, backup)
+                    Log.Info($"Dati divisi in impostazioni.json, contenitori.json e collegamenti.json; il vecchio stato.json è ora {Path.GetFileName(backup)}")
+                End If
+            Catch ex As Exception
+                Log.Error("Passaggio ai tre file dei dati non riuscito (resta stato.json)", ex)
+            End Try
+            Return state
         End Function
 
+        ''' <summary>
+        ''' Salva lo stato nei tre file, riscrivendo solo quelli cambiati: prima i collegamenti, poi i contenitori
+        ''' (che citano le voci dei collegamenti), infine le impostazioni.
+        ''' </summary>
         Public Shared Sub SaveState(state As AppState)
-            WriteAtomic(AppPaths.StateFile, JsonSerializer.Serialize(state, Options))
+            Dim layout = If(state.Current, New LayoutData())
+            Dim links As New LinksFileData With {
+                .Links = New Dictionary(Of String, ProgramLink)(If(layout.Programs, New Dictionary(Of String, ProgramLink)()), StringComparer.OrdinalIgnoreCase)
+            }
+            WriteIfChanged(AppPaths.LinksFile, JsonSerializer.Serialize(links, Options), _lastLinks)
+            Dim withoutLinks As New LayoutData With {
+                .Fences = layout.Fences,
+                .Icons = layout.Icons,
+                .CustomIcons = layout.CustomIcons,
+                .CustomNames = layout.CustomNames,
+                .Programs = New Dictionary(Of String, ProgramLink)(StringComparer.OrdinalIgnoreCase)
+            }
+            Dim fences As New FencesFileData With {
+                .Current = withoutLinks,
+                .HiddenByApp = If(state.HiddenByApp, New List(Of String)()),
+                .ShowHiddenDisabledByApp = state.ShowHiddenDisabledByApp
+            }
+            WriteIfChanged(AppPaths.FencesFile, JsonSerializer.Serialize(fences, Options), _lastFences)
+            SaveSettings(state.Settings)
+        End Sub
+
+        ''' <summary>Salva solo le impostazioni (impostazioni.json), se sono cambiate.</summary>
+        Public Shared Sub SaveSettings(settings As AppSettings)
+            Dim data As New SettingsFileData With {.Settings = If(settings, New AppSettings())}
+            WriteIfChanged(AppPaths.SettingsFile, JsonSerializer.Serialize(data, Options), _lastSettings)
+        End Sub
+
+        Private Shared Sub WriteIfChanged(path As String, content As String, ByRef last As String)
+            If last IsNot Nothing AndAlso String.Equals(last, content, StringComparison.Ordinal) AndAlso File.Exists(path) Then Return
+            WriteAtomic(path, content)
+            last = content
+        End Sub
+
+        ''' <summary>Dimentica i contenuti ricordati (dopo un cambio di cartella dati i file vanno riscritti).</summary>
+        Public Shared Sub ResetWriteCache()
+            _lastSettings = Nothing
+            _lastFences = Nothing
+            _lastLinks = Nothing
         End Sub
 
         ''' <summary>Istantanee salvate dall'utente (con un nome), dalla più recente.</summary>
@@ -177,6 +312,7 @@ Namespace Model
             l.Icons = New Dictionary(Of String, IconPosition)(If(l.Icons, New Dictionary(Of String, IconPosition)()), StringComparer.OrdinalIgnoreCase)
             l.CustomIcons = New Dictionary(Of String, String)(If(l.CustomIcons, New Dictionary(Of String, String)()), StringComparer.OrdinalIgnoreCase)
             l.CustomNames = New Dictionary(Of String, String)(If(l.CustomNames, New Dictionary(Of String, String)()), StringComparer.OrdinalIgnoreCase)
+            l.Programs = New Dictionary(Of String, ProgramLink)(If(l.Programs, New Dictionary(Of String, ProgramLink)()), StringComparer.OrdinalIgnoreCase)
             For Each f In l.Fences
                 If f.Items Is Nothing Then f.Items = New List(Of String)()
                 If f.Bounds Is Nothing Then f.Bounds = New RectData()

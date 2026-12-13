@@ -204,6 +204,13 @@ Namespace Model
         ''' <summary>Nome mostrato nel contenitore (vuoto = nome dell'eseguibile).</summary>
         Public Property Name As String = ""
 
+        ''' <summary>
+        ''' Collegamento di Windows (.lnk) salvato intero, in base64, quando non punta a un percorso (app dello Store,
+        ''' collegamenti di Windows Installer, Pannello di controllo): all'avvio viene ricreato per un momento in una
+        ''' cartella temporanea e aperto. Vuoto per le voci normali (Path è il programma, il file o l'indirizzo Internet).
+        ''' </summary>
+        Public Property ShortcutData As String = ""
+
         Public Function Clone() As ProgramLink
             Return DirectCast(MemberwiseClone(), ProgramLink)
         End Function

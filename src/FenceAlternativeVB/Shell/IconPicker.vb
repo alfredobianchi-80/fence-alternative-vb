@@ -106,6 +106,11 @@ Namespace Shell
             End Try
         End Function
 
+        ''' <summary>Icona numero index (o con identificatore -index) di un file .ico, .exe, .dll; null se non c'è.</summary>
+        Public Shared Function ExtractFrom(file As String, index As Integer) As Bitmap
+            Return ExtractIcon(file, index)
+        End Function
+
         Private Shared Function ExtractIcon(file As String, index As Integer) As Bitmap
             ' prima la dimensione grande, poi dimensioni via via più piccole se il file non le ha
             For Each iconSize As UInteger In New UInteger() {256UI, 128UI, 64UI, 48UI, 32UI}

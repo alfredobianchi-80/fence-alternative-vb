@@ -28,6 +28,8 @@ Namespace UI
         Private _iconImage As Bitmap
         Private ReadOnly _currentIcon As Bitmap
         Private _settingName As Boolean
+        ' collegamento di Windows salvato intero (app dello Store e simili): si cambiano solo nome e icona
+        Private ReadOnly _stored As ProgramLink
         Private _nameEdited As Boolean
 
         ''' <param name="existing">Programma da modificare, o null per un nuovo collegamento.</param>
@@ -44,7 +46,13 @@ Namespace UI
                 ' il tipo non si cambia: si modifica solo un programma
                 programRadioButton.Enabled = False
                 fileRadioButton.Enabled = False
-                pathTextBox.Text = existing.Path
+                If Not String.IsNullOrEmpty(existing.ShortcutData) Then
+                    _stored = existing.Clone()
+                    pathTextBox.Text = L.T("linkItem.storedShortcut")
+                    pathTextBox.ReadOnly = True
+                    browseButton.Enabled = False
+                End If
+                If _stored Is Nothing Then pathTextBox.Text = existing.Path
                 argumentsTextBox.Text = existing.Arguments
                 workingDirTextBox.Text = existing.WorkingDirectory
                 windowComboBox.SelectedIndex = Math.Clamp(existing.WindowStyle, 0, 2)
@@ -90,6 +98,11 @@ Namespace UI
         ''' <summary>Programma scelto (solo se IsProgram).</summary>
         Public ReadOnly Property Program As ProgramLink
             Get
+                If _stored IsNot Nothing Then
+                    Dim copy = _stored.Clone()
+                    copy.Name = nameTextBox.Text.Trim()
+                    Return copy
+                End If
                 Return New ProgramLink With {
                     .Path = pathTextBox.Text.Trim().Trim(""""c),
                     .Arguments = argumentsTextBox.Text.Trim(),
@@ -103,6 +116,7 @@ Namespace UI
         ''' <summary>Percorso del file (solo se non IsProgram).</summary>
         Public ReadOnly Property FilePath As String
             Get
+                If _stored IsNot Nothing Then Return ""
                 Return pathTextBox.Text.Trim().Trim(""""c)
             End Get
         End Property
@@ -192,6 +206,11 @@ Namespace UI
         End Sub
 
         Private Sub buttonOk_Click(sender As Object, e As EventArgs) Handles buttonOk.Click
+            If _stored IsNot Nothing Then
+                DialogResult = DialogResult.OK
+                Close()
+                Return
+            End If
             Dim p = Expanded(FilePath)
             If p.Length = 0 Then
                 MessageBox.Show(Me, L.T("linkItem.pathRequired"), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -199,7 +218,8 @@ Namespace UI
                 Return
             End If
             ' percorso non trovato (sulla rete non si controlla: potrebbe bloccare): si può salvare comunque
-            If Not LinkItems.IsNetworkPath(p) AndAlso Not ShellItems.Exists(p) AndAlso
+            ' indirizzi Internet (https://…, mailto:…): nessun controllo
+            If Not LinkItems.IsUrl(p) AndAlso Not LinkItems.IsNetworkPath(p) AndAlso Not ShellItems.Exists(p) AndAlso
                 MessageBox.Show(Me, L.F("linkItem.pathMissing", p), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then
                 pathTextBox.Focus()
                 Return
@@ -220,7 +240,7 @@ Namespace UI
 
         ''' <summary>Parametri, cartella di lavoro e finestra valgono solo per i programmi.</summary>
         Private Sub UpdateKind()
-            Dim program As Boolean = IsProgram
+            Dim program As Boolean = IsProgram AndAlso _stored Is Nothing
             argumentsTextBox.Enabled = program
             workingDirTextBox.Enabled = program
             workingDirButton.Enabled = program
@@ -258,7 +278,11 @@ Namespace UI
                 img = _currentIcon
             Else
                 Dim p = Expanded(FilePath)
-                If p.Length > 0 Then
+                If _stored IsNot Nothing Then
+                    img = ShellItems.GetIcon("collegamento.lnk", size, generic:=True)
+                ElseIf LinkItems.IsUrl(p) Then
+                    img = ShellItems.GetIcon("collegamento.url", size, generic:=True)
+                ElseIf p.Length > 0 Then
                     ' sulla rete l'icona generica del tipo di file: leggere quella vera potrebbe bloccare
                     Dim generic As Boolean = LinkItems.IsNetworkPath(p) OrElse Not ShellItems.Exists(p)
                     img = ShellItems.GetIcon(p, size, generic)

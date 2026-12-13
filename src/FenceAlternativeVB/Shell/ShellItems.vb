@@ -59,8 +59,9 @@ Namespace Shell
         ''' Icona generica del tipo di file (dall'estensione; cartella se non ce l'ha) senza accedere al file:
         ''' per gli elementi non raggiungibili o non ancora verificati, che potrebbero bloccare la lettura (rete).
         ''' </param>
-        Public Shared Function GetIcon(path As String, sizePx As Integer, Optional generic As Boolean = False) As Bitmap
-            Dim key = path & "|" & sizePx & If(generic, "|g", "")
+        ''' <param name="overlay">False = senza sovrapposizioni (es. la freccia dei collegamenti).</param>
+        Public Shared Function GetIcon(path As String, sizePx As Integer, Optional generic As Boolean = False, Optional overlay As Boolean = True) As Bitmap
+            Dim key = path & "|" & sizePx & If(generic, "|g", "") & If(overlay, "", "|n")
             Dim cached As Bitmap = Nothing
             If IconCache.TryGetValue(key, cached) Then Return cached
             Dim result As Bitmap = Nothing
@@ -77,14 +78,14 @@ Namespace Shell
                 End If
                 If info.hIcon <> IntPtr.Zero Then ShellNative.DestroyIcon(info.hIcon)
                 Dim index As Integer = info.iIcon And &HFFFFFF
-                Dim overlay As Integer = (info.iIcon >> 24) And &HFF
+                Dim overlayIndex As Integer = If(overlay, (info.iIcon >> 24) And &HFF, 0)
 
                 Dim list As Integer = If(sizePx <= 32, ShellNative.SHIL_LARGE, If(sizePx <= 56, ShellNative.SHIL_EXTRALARGE, ShellNative.SHIL_JUMBO))
-                Dim bmp = IconFromList(list, index, overlay)
+                Dim bmp = IconFromList(list, index, overlayIndex)
                 ' Molti file hanno solo l'icona da 48 px: nella lista "jumbo" appare piccola in un angolo.
                 If bmp IsNot Nothing AndAlso list = ShellNative.SHIL_JUMBO AndAlso VisibleExtent(bmp) <= 64 Then
                     bmp.Dispose()
-                    bmp = IconFromList(ShellNative.SHIL_EXTRALARGE, index, overlay)
+                    bmp = IconFromList(ShellNative.SHIL_EXTRALARGE, index, overlayIndex)
                 End If
                 If bmp Is Nothing Then Return Nothing
                 result = Scale(bmp, sizePx)

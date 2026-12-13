@@ -1,14 +1,18 @@
 Imports System
 Imports System.Collections.Generic
+Imports System.Diagnostics
 Imports System.IO
+Imports System.Threading.Tasks
+Imports FenceAlternative.Model
 Imports System.Linq
 Imports FenceAlternative.Util
 
 Namespace Fences
 
     ''' <summary>
-    ''' Funzioni per gli elementi dei contenitori di collegamenti: copie dei file .lnk/.url nella cartella
-    ''' Collegamenti dei dati, riconoscimento dei percorsi di rete, nome da mostrare senza accedere al file.
+    ''' Funzioni per gli elementi dei contenitori di collegamenti: voci di collegamenti.json (programmi, indirizzi,
+    ''' collegamenti salvati interi), copie .lnk/.url della cartella Collegamenti (fino alla 0.7, ora convertite in voci),
+    ''' riconoscimento dei percorsi di rete, nome da mostrare senza accedere al file.
     ''' </summary>
     Friend NotInheritable Class LinkItems
 
@@ -18,7 +22,7 @@ Namespace Fences
         ''' <summary>Prefisso degli identificatori dei programmi (ProgramLink) negli elementi dei contenitori.</summary>
         Public Const ProgramPrefix As String = "programma:"
 
-        ''' <summary>Elemento che è un programma salvato nello stato, non un percorso.</summary>
+        ''' <summary>Elemento che è una voce di collegamenti.json, non un percorso.</summary>
         Public Shared Function IsProgram(item As String) As Boolean
             Return item IsNot Nothing AndAlso item.StartsWith(ProgramPrefix, StringComparison.OrdinalIgnoreCase)
         End Function
@@ -26,6 +30,57 @@ Namespace Fences
         Public Shared Function NewProgramId() As String
             Return ProgramPrefix & Guid.NewGuid().ToString("N")
         End Function
+
+        ''' <summary>Indirizzo Internet o altro URI non di file (https://…, mailto:…), non un percorso.</summary>
+        Public Shared Function IsUrl(path As String) As Boolean
+            If String.IsNullOrWhiteSpace(path) Then Return False
+            Dim u As Uri = Nothing
+            Return Uri.TryCreate(path.Trim(), UriKind.Absolute, u) AndAlso Not u.IsFile AndAlso u.Scheme.Length > 1
+        End Function
+
+        ''' <summary>
+        ''' Voce che non corrisponde a un file da verificare (indirizzo Internet o collegamento salvato intero):
+        ''' è sempre considerata disponibile.
+        ''' </summary>
+        Public Shared Function IsAlwaysAvailable(pl As ProgramLink) As Boolean
+            Return pl IsNot Nothing AndAlso (Not String.IsNullOrEmpty(pl.ShortcutData) OrElse IsUrl(pl.Path))
+        End Function
+
+        ' cartella temporanea per i collegamenti salvati interi, ricreati al momento dell'avvio
+        Private Shared ReadOnly Property TempDir As String
+            Get
+                Return IO.Path.Combine(IO.Path.GetTempPath(), "FenceAlternativeVB-collegamenti")
+            End Get
+        End Property
+
+        ''' <summary>Ricrea il collegamento salvato in una cartella temporanea, lo apre e lo cancella dopo un minuto.</summary>
+        Public Shared Sub LaunchStoredShortcut(pl As ProgramLink)
+            Directory.CreateDirectory(TempDir)
+            Dim file = IO.Path.Combine(TempDir, Guid.NewGuid().ToString("N") & ".lnk")
+            IO.File.WriteAllBytes(file, Convert.FromBase64String(pl.ShortcutData))
+            Process.Start(New ProcessStartInfo(file) With {.UseShellExecute = True})?.Dispose()
+            Task.Delay(60000).ContinueWith(Sub(t)
+                                                Try
+                                                    IO.File.Delete(file)
+                                                Catch
+                                                End Try
+                                            End Sub, TaskScheduler.Default)
+        End Sub
+
+        ''' <summary>All'avvio: cancella i collegamenti temporanei rimasti (es. programma chiuso prima della pulizia).</summary>
+        Public Shared Sub CleanupTemp()
+            Try
+                If Not Directory.Exists(TempDir) Then Return
+                For Each file In Directory.GetFiles(TempDir, "*.lnk")
+                    Try
+                        IO.File.Delete(file)
+                    Catch
+                    End Try
+                Next
+            Catch ex As Exception
+                Log.Error("Pulizia dei collegamenti temporanei", ex)
+            End Try
+        End Sub
 
         ''' <summary>File di collegamento di Windows (.lnk) o collegamento Internet (.url).</summary>
         Public Shared Function IsShortcutFile(path As String) As Boolean
@@ -36,33 +91,6 @@ Namespace Fences
         ''' <summary>Il percorso è una copia nella cartella Collegamenti dei dati?</summary>
         Public Shared Function IsStoredCopy(path As String) As Boolean
             Return String.Equals(IO.Path.GetDirectoryName(path)?.TrimEnd("\"c), AppPaths.LinksDir.TrimEnd("\"c), StringComparison.OrdinalIgnoreCase)
-        End Function
-
-        ''' <summary>
-        ''' Copia un collegamento (.lnk/.url) nella cartella Collegamenti, con un nome libero, e restituisce il percorso
-        ''' della copia. Così il contenitore funziona anche se l'originale (sul desktop, nel menu Start…) viene eliminato.
-        ''' Una copia già presente nella cartella resta com'è. Restituisce Nothing se la copia non riesce.
-        ''' </summary>
-        Public Shared Function StoreCopy(path As String) As String
-            If IsStoredCopy(path) Then Return path
-            Try
-                Directory.CreateDirectory(AppPaths.LinksDir)
-                Dim name = IO.Path.GetFileNameWithoutExtension(path)
-                Dim ext = IO.Path.GetExtension(path)
-                Dim target = IO.Path.Combine(AppPaths.LinksDir, name & ext)
-                Dim n As Integer = 2
-                While File.Exists(target)
-                    target = IO.Path.Combine(AppPaths.LinksDir, $"{name} ({n}){ext}")
-                    n += 1
-                End While
-                File.Copy(path, target)
-                ' la copia non deve risultare nascosta anche se l'originale lo era (es. un'icona di un contenitore del desktop)
-                File.SetAttributes(target, File.GetAttributes(target) And Not (FileAttributes.Hidden Or FileAttributes.System Or FileAttributes.ReadOnly))
-                Return target
-            Catch ex As Exception
-                Log.Error($"Copia del collegamento {path}", ex)
-                Return Nothing
-            End Try
         End Function
 
         ''' <summary>

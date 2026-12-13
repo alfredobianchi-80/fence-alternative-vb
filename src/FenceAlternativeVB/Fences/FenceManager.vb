@@ -317,6 +317,7 @@ Namespace Fences
             Next
             CleanupCustomIcons()
             CleanupLinkCopies()
+            LinkItems.CleanupTemp()
             _screenSignature = ScreenSignature()
             _hook.CanStartDraw = AddressOf CanStartDraw
             _hook.DoubleClickEnabled = Settings.DoubleClickToHide
@@ -1397,10 +1398,11 @@ Namespace Fences
             Dim added As New List(Of String)()
             For Each p In paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
                 Dim item = p
-                If LinkItems.IsShortcutFile(p) AndAlso Not LinkItems.IsStoredCopy(p) Then
-                    item = LinkItems.StoreCopy(p)
+                If LinkItems.IsShortcutFile(p) Then
+                    ' .lnk/.url: diventa una voce di collegamenti.json (il file originale non serve più)
+                    item = ConvertShortcut(p)
                     If item Is Nothing Then
-                        RaiseEvent Notice(L.F("links.copyFailed", Path.GetFileName(p)))
+                        RaiseEvent Notice(L.F("links.convertFailed", Path.GetFileName(p)))
                         Continue For
                     End If
                 End If
@@ -1445,11 +1447,64 @@ Namespace Fences
         Private Function Target(item As String) As String
             If Not LinkItems.IsProgram(item) Then Return item
             Dim pl As ProgramLink = Nothing
-            Return If(_programs.TryGetValue(item, pl), Environment.ExpandEnvironmentVariables(pl.Path), "")
+            If Not _programs.TryGetValue(item, pl) OrElse LinkItems.IsAlwaysAvailable(pl) Then Return "" ' nessun file da verificare
+            Return Environment.ExpandEnvironmentVariables(pl.Path)
         End Function
+
+        ''' <summary>
+        ''' Converte un collegamento (.lnk/.url) in una voce di collegamenti.json, con la sua icona (se ne ha una propria)
+        ''' come icona personalizzata. Restituisce l'identificatore della voce, o null se il file non si legge.
+        ''' </summary>
+        Private Function ConvertShortcut(path As String) As String
+            Dim r = ShellLinkReader.Read(path)
+            If r?.Program Is Nothing Then Return Nothing
+            Dim id = LinkItems.NewProgramId()
+            _programs(id) = r.Program
+            If r.Icon IsNot Nothing Then
+                Try
+                    Dim name = IconPicker.Store(r.Icon)
+                    If name IsNot Nothing Then _customIcons(id) = name
+                Finally
+                    r.Icon.Dispose()
+                End Try
+            End If
+            Log.Info($"Collegamento {path} convertito in voce {id}")
+            Return id
+        End Function
+
+        ''' <summary>Nome e icona personalizzati di un elemento passano al nuovo identificatore (conversione delle copie).</summary>
+        Private Sub MoveItemData(oldId As String, newId As String)
+            Dim value As String = Nothing
+            If _customNames.TryGetValue(oldId, value) Then
+                _customNames.Remove(oldId)
+                _customNames(newId) = value
+            End If
+            If _customIcons.TryGetValue(oldId, value) Then
+                _customIcons.Remove(oldId)
+                _customIcons(newId) = value ' quella scelta dall'utente prevale su quella del collegamento
+            End If
+        End Sub
 
         ''' <summary>Avvia un programma con i suoi parametri, la cartella di lavoro e il tipo di finestra scelti.</summary>
         Private Sub StartProgram(pl As ProgramLink)
+            If Not String.IsNullOrEmpty(pl.ShortcutData) Then
+                Try
+                    LinkItems.LaunchStoredShortcut(pl)
+                Catch ex As Exception
+                    Log.Error($"Avvio del collegamento salvato {pl.Name}", ex)
+                    RaiseEvent Notice(L.F("links.startFailed", pl.Name))
+                End Try
+                Return
+            End If
+            If LinkItems.IsUrl(pl.Path) Then
+                Try
+                    Process.Start(New ProcessStartInfo(pl.Path.Trim()) With {.UseShellExecute = True})?.Dispose()
+                Catch ex As Exception
+                    Log.Error($"Apertura dell'indirizzo {pl.Path}", ex)
+                    RaiseEvent Notice(L.F("links.startFailed", pl.Path))
+                End Try
+                Return
+            End If
             Dim exe = Environment.ExpandEnvironmentVariables(pl.Path)
             Try
                 Dim dir = If(String.IsNullOrWhiteSpace(pl.WorkingDirectory), If(IO.Path.GetDirectoryName(exe), ""), Environment.ExpandEnvironmentVariables(pl.WorkingDirectory))
@@ -1539,6 +1594,11 @@ Namespace Fences
         Public Function ItemIcon(fence As Fence, item As String, sizePx As Integer) As Bitmap Implements IFenceHost.ItemIcon
             Dim custom = CustomIcon(item, sizePx)
             If custom IsNot Nothing Then Return custom
+            Dim pl As ProgramLink = Nothing
+            If fence.IsLinks AndAlso LinkItems.IsProgram(item) AndAlso _programs.TryGetValue(item, pl) AndAlso LinkItems.IsAlwaysAvailable(pl) Then
+                ' senza un file da cui prenderla: l'icona generica dei collegamenti Internet o dei collegamenti
+                Return ShellItems.GetIcon(If(String.IsNullOrEmpty(pl.ShortcutData), "collegamento.url", "collegamento.lnk"), sizePx, generic:=True)
+            End If
             Dim path = If(fence.IsLinks, Target(item), item)
             If path.Length = 0 Then Return Nothing
             Return ShellItems.GetIcon(path, sizePx, generic:=fence.IsLinks AndAlso Not IsVerified(item))
@@ -1570,6 +1630,14 @@ Namespace Fences
                 Dim fenceChanged As Boolean = False
                 For i As Integer = 0 To f.Items.Count - 1
                     Dim mapped = LinkItems.Remap(f.Items(i))
+                    ' copie dei collegamenti salvate fino alla 0.7 nella cartella Collegamenti: diventano voci
+                    If LinkItems.IsShortcutFile(mapped) AndAlso LinkItems.IsStoredCopy(mapped) AndAlso File.Exists(mapped) Then
+                        Dim converted = ConvertShortcut(mapped)
+                        If converted IsNot Nothing Then
+                            MoveItemData(f.Items(i), converted)
+                            mapped = converted
+                        End If
+                    End If
                     If String.Equals(mapped, f.Items(i), StringComparison.OrdinalIgnoreCase) Then Continue For
                     f.Items(i) = mapped
                     fenceChanged = True
@@ -1586,6 +1654,11 @@ Namespace Fences
             Next
             Dim remote As New List(Of (Item As String, Path As String))()
             For Each p In paths
+                Dim pl As ProgramLink = Nothing
+                If LinkItems.IsProgram(p) AndAlso _programs.TryGetValue(p, pl) AndAlso LinkItems.IsAlwaysAvailable(pl) Then
+                    If SetLinkState(p, True) Then changed = True
+                    Continue For
+                End If
                 Dim t = Target(p)
                 If LinkItems.IsNetworkPath(t) Then
                     remote.Add((p, t))

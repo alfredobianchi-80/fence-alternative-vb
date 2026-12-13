@@ -5,6 +5,7 @@ Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.IO
 Imports System.Linq
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports FenceAlternative.Desktop
 Imports FenceAlternative.Fences
@@ -593,10 +594,37 @@ Namespace UI
 
         ''' <summary>Finestra "Elenco collegamenti" (gestione dell'elenco dei collegamenti predefiniti).</summary>
         Private Sub ShowCatalog()
-            Using form As New CatalogForm(_manager.Catalog, AddressOf _manager.CountFromCatalog, AddressOf _manager.UpdateFromCatalog)
+            Dim updateNow As Func(Of IWin32Window, Task) = Nothing
+            If Not String.IsNullOrWhiteSpace(_manager.Settings.CatalogSourcePath) Then
+                updateNow = Function(owner) UpdateCatalogInteractive(owner, Nothing)
+            End If
+            Using form As New CatalogForm(_manager.Catalog, AddressOf _manager.CountFromCatalog, AddressOf _manager.UpdateFromCatalog, updateNow)
                 form.ShowDialog()
             End Using
         End Sub
+
+        ''' <summary>
+        ''' "Aggiorna ora" (Impostazioni o finestra dell'elenco): scarica l'elenco di base, mostra l'esito e, se ci sono
+        ''' copie nei contenitori degli elementi cambiati, chiede se riallinearle. Restituisce il testo dell'esito.
+        ''' </summary>
+        ''' <param name="source">Percorso da usare (null = quello delle Impostazioni).</param>
+        Private Async Function UpdateCatalogInteractive(owner As IWin32Window, source As String) As Task(Of String)
+            Dim r = Await _manager.UpdateCatalogAsync(source, manual:=True)
+            If Not r.Ok Then
+                MessageBox.Show(owner, L.F("catalog.remoteFailed", r.Message), Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return r.Status
+            End If
+            Dim text = L.F("catalog.remoteDone", r.Merge.Total, r.Merge.Added, r.Merge.Changed, r.Merge.Removed)
+            If r.Copies > 0 Then
+                If MessageBox.Show(owner, text & vbLf & vbLf & L.F("catalog.remoteUpdateCopies", r.Copies), Program.DisplayName,
+                                   MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+                    _manager.UpdateCopiesFromCatalog(r.Merge.ChangedIds)
+                End If
+            Else
+                MessageBox.Show(owner, text, Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information)
+            End If
+            Return r.Status
+        End Function
 
         ''' <summary>"Nuovo collegamento da elenco…": gli elementi scelti vengono copiati in fondo al contenitore.</summary>
         Private Sub ShowCatalogPick(f As Fence)
@@ -614,7 +642,10 @@ Namespace UI
 
         Private Sub ShowSettings()
             Dim s = _manager.Settings
-            Using form As New SettingsForm(s, _manager.Fences, _manager.NewFilesFence) With {.OpenCatalog = AddressOf ShowCatalog}
+            Using form As New SettingsForm(s, _manager.Fences, _manager.NewFilesFence) With {
+                .OpenCatalog = AddressOf ShowCatalog,
+                .UpdateCatalogNow = AddressOf UpdateCatalogInteractive
+            }
                 If form.ShowDialog() <> DialogResult.OK Then Return
                 s.RestoreLooseIconsAtStartup = form.RestoreLoose
                 Dim languageChanged As Boolean = Not String.Equals(If(s.Language, ""), form.Language, StringComparison.OrdinalIgnoreCase)
@@ -635,6 +666,18 @@ Namespace UI
                 s.DefaultFolderMaxItems = FolderItems.ClampMaxItems(form.DefaultFolderMaxItems)
                 s.DefaultFitWidth = form.DefaultFitWidth
                 s.AutoSnapshotDelaySeconds = form.AutoSnapshotDelaySeconds
+                ' elenco di base: con un percorso nuovo si aggiorna subito; senza percorso i suoi elementi vengono tolti
+                Dim catalogSourceChanged As Boolean = Not String.Equals(If(s.CatalogSourcePath, ""), form.CatalogSource, StringComparison.OrdinalIgnoreCase)
+                s.CatalogSourcePath = form.CatalogSource
+                s.CatalogUpdateAtStartup = form.CatalogUpdateAtStartup
+                s.CatalogUpdateHours = form.CatalogUpdateHours
+                If catalogSourceChanged Then
+                    If s.CatalogSourcePath.Length = 0 Then
+                        _manager.ClearRemoteCatalog()
+                    Else
+                        _manager.UpdateCatalogInBackground()
+                    End If
+                End If
                 s.AutoSnapshotKeep = form.AutoSnapshotKeep
                 _manager.ApplyAutoSnapshotSettings()
                 _manager.SetDoubleClickToHide(form.DoubleClickToHide)

@@ -29,6 +29,11 @@ Namespace UI
             CatalogListView.Setup(listView, _images)
             ApplyTexts(fenceTitle)
             RefreshList(Nothing)
+            AddHandler _catalog.Changed, AddressOf Catalog_Changed
+        End Sub
+
+        Private Sub Catalog_Changed(sender As Object, e As EventArgs)
+            If Not IsDisposed Then RefreshList(SelectedIds())
         End Sub
 
         ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova).</summary>
@@ -97,6 +102,7 @@ Namespace UI
         End Sub
 
         Private Sub CatalogPickForm_FormClosed(sender As Object, e As FormClosedEventArgs) Handles Me.FormClosed
+            RemoveHandler _catalog.Changed, AddressOf Catalog_Changed
             listView.SmallImageList = Nothing
             _images.Dispose()
         End Sub

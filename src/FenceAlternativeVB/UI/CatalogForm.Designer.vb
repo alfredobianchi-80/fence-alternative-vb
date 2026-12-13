@@ -35,6 +35,8 @@ Namespace UI
             Me.deleteButton = New System.Windows.Forms.Button()
             Me.upButton = New System.Windows.Forms.Button()
             Me.downButton = New System.Windows.Forms.Button()
+            Me.exportButton = New System.Windows.Forms.Button()
+            Me.updateButton = New System.Windows.Forms.Button()
             Me.bottomPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.closeButton = New System.Windows.Forms.Button()
             Me.hintLabel = New System.Windows.Forms.Label()
@@ -89,11 +91,13 @@ Namespace UI
             Me.sidePanel.Controls.Add(Me.deleteButton)
             Me.sidePanel.Controls.Add(Me.upButton)
             Me.sidePanel.Controls.Add(Me.downButton)
+            Me.sidePanel.Controls.Add(Me.exportButton)
+            Me.sidePanel.Controls.Add(Me.updateButton)
             Me.sidePanel.Dock = System.Windows.Forms.DockStyle.Right
             Me.sidePanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
             Me.sidePanel.Name = "sidePanel"
             Me.sidePanel.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
-            Me.sidePanel.Size = New System.Drawing.Size(124, 340)
+            Me.sidePanel.Size = New System.Drawing.Size(124, 360)
             Me.sidePanel.TabIndex = 2
             Me.sidePanel.WrapContents = False
             '
@@ -146,6 +150,23 @@ Namespace UI
             Me.downButton.Text = "Giù"
             Me.downButton.UseVisualStyleBackColor = True
             '
+            'exportButton
+            '
+            Me.exportButton.Margin = New System.Windows.Forms.Padding(3, 15, 3, 3)
+            Me.exportButton.Name = "exportButton"
+            Me.exportButton.Size = New System.Drawing.Size(110, 28)
+            Me.exportButton.TabIndex = 6
+            Me.exportButton.Text = "Esporta…"
+            Me.exportButton.UseVisualStyleBackColor = True
+            '
+            'updateButton
+            '
+            Me.updateButton.Name = "updateButton"
+            Me.updateButton.Size = New System.Drawing.Size(110, 28)
+            Me.updateButton.TabIndex = 7
+            Me.updateButton.Text = "Aggiorna ora"
+            Me.updateButton.UseVisualStyleBackColor = True
+            '
             'bottomPanel
             '
             Me.bottomPanel.AutoSize = True
@@ -182,13 +203,13 @@ Namespace UI
             Me.AutoScaleDimensions = New System.Drawing.SizeF(96.0!, 96.0!)
             Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi
             Me.CancelButton = Me.closeButton
-            Me.ClientSize = New System.Drawing.Size(760, 460)
+            Me.ClientSize = New System.Drawing.Size(820, 480)
             Me.Controls.Add(Me.listView)
             Me.Controls.Add(Me.sidePanel)
             Me.Controls.Add(Me.topPanel)
             Me.Controls.Add(Me.bottomPanel)
             Me.MinimizeBox = False
-            Me.MinimumSize = New System.Drawing.Size(560, 340)
+            Me.MinimumSize = New System.Drawing.Size(560, 420)
             Me.Name = "CatalogForm"
             Me.Padding = New System.Windows.Forms.Padding(12)
             Me.ShowInTaskbar = False
@@ -216,6 +237,8 @@ Namespace UI
         Friend WithEvents deleteButton As System.Windows.Forms.Button
         Friend WithEvents upButton As System.Windows.Forms.Button
         Friend WithEvents downButton As System.Windows.Forms.Button
+        Friend WithEvents exportButton As System.Windows.Forms.Button
+        Friend WithEvents updateButton As System.Windows.Forms.Button
         Friend WithEvents bottomPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents closeButton As System.Windows.Forms.Button
         Friend WithEvents hintLabel As System.Windows.Forms.Label

@@ -70,6 +70,18 @@ Namespace UI
             Me.labelFontButton = New System.Windows.Forms.Button()
             Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
             Me.catalogButton = New System.Windows.Forms.Button()
+            Me.catalogHeader = New System.Windows.Forms.Label()
+            Me.catalogSourcePanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.catalogSourceLabel = New System.Windows.Forms.Label()
+            Me.catalogSourceTextBox = New System.Windows.Forms.TextBox()
+            Me.catalogUpdatePanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.catalogStartupCheckBox = New System.Windows.Forms.CheckBox()
+            Me.catalogIntervalLabel = New System.Windows.Forms.Label()
+            Me.catalogIntervalComboBox = New System.Windows.Forms.ComboBox()
+            Me.catalogStatusPanel = New System.Windows.Forms.FlowLayoutPanel()
+            Me.catalogUpdateButton = New System.Windows.Forms.Button()
+            Me.catalogStatusLabel = New System.Windows.Forms.Label()
+            Me.catalogHttpLabel = New System.Windows.Forms.Label()
             Me.folderMaxPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.folderMaxLabel = New System.Windows.Forms.Label()
             Me.folderMaxUpDown = New System.Windows.Forms.NumericUpDown()
@@ -284,11 +296,21 @@ Namespace UI
             Me.fencesPanel.Controls.Add(Me.fontsGrid, 0, 6)
             Me.fencesPanel.Controls.Add(Me.fitWidthCheckBox, 0, 7)
             Me.fencesPanel.Controls.Add(Me.folderMaxPanel, 0, 8)
-            Me.fencesPanel.Controls.Add(Me.catalogButton, 0, 9)
+            Me.fencesPanel.Controls.Add(Me.catalogHeader, 0, 9)
+            Me.fencesPanel.Controls.Add(Me.catalogButton, 0, 10)
+            Me.fencesPanel.Controls.Add(Me.catalogSourcePanel, 0, 11)
+            Me.fencesPanel.Controls.Add(Me.catalogHttpLabel, 0, 12)
+            Me.fencesPanel.Controls.Add(Me.catalogUpdatePanel, 0, 13)
+            Me.fencesPanel.Controls.Add(Me.catalogStatusPanel, 0, 14)
             Me.fencesPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.fencesPanel.Location = New System.Drawing.Point(10, 10)
             Me.fencesPanel.Name = "fencesPanel"
-            Me.fencesPanel.RowCount = 10
+            Me.fencesPanel.RowCount = 15
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
+            Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -618,12 +640,123 @@ Namespace UI
             'catalogButton
             '
             Me.catalogButton.AutoSize = True
-            Me.catalogButton.Margin = New System.Windows.Forms.Padding(3, 10, 3, 3)
+            Me.catalogButton.Margin = New System.Windows.Forms.Padding(3, 3, 3, 3)
             Me.catalogButton.Name = "catalogButton"
             Me.catalogButton.Size = New System.Drawing.Size(160, 28)
             Me.catalogButton.TabIndex = 9
             Me.catalogButton.Text = "Elenco collegamenti…"
             Me.catalogButton.UseVisualStyleBackColor = True
+            '
+            'catalogHeader
+            '
+            Me.catalogHeader.AutoSize = True
+            Me.catalogHeader.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Bold)
+            Me.catalogHeader.Margin = New System.Windows.Forms.Padding(0, 12, 0, 4)
+            Me.catalogHeader.Name = "catalogHeader"
+            Me.catalogHeader.Size = New System.Drawing.Size(200, 15)
+            Me.catalogHeader.TabIndex = 10
+            Me.catalogHeader.Text = "Elenco collegamenti"
+            '
+            'catalogSourcePanel
+            '
+            Me.catalogSourcePanel.AutoSize = True
+            Me.catalogSourcePanel.Controls.Add(Me.catalogSourceLabel)
+            Me.catalogSourcePanel.Controls.Add(Me.catalogSourceTextBox)
+            Me.catalogSourcePanel.Name = "catalogSourcePanel"
+            Me.catalogSourcePanel.Size = New System.Drawing.Size(500, 29)
+            Me.catalogSourcePanel.TabIndex = 11
+            '
+            'catalogSourceLabel
+            '
+            Me.catalogSourceLabel.AutoSize = True
+            Me.catalogSourceLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.catalogSourceLabel.Name = "catalogSourceLabel"
+            Me.catalogSourceLabel.Size = New System.Drawing.Size(120, 15)
+            Me.catalogSourceLabel.TabIndex = 0
+            Me.catalogSourceLabel.Text = "Elenco di base da:"
+            '
+            'catalogSourceTextBox
+            '
+            Me.catalogSourceTextBox.Name = "catalogSourceTextBox"
+            Me.catalogSourceTextBox.Size = New System.Drawing.Size(340, 23)
+            Me.catalogSourceTextBox.TabIndex = 1
+            '
+            'catalogHttpLabel
+            '
+            Me.catalogHttpLabel.AutoSize = True
+            Me.catalogHttpLabel.ForeColor = System.Drawing.Color.DarkOrange
+            Me.catalogHttpLabel.Margin = New System.Windows.Forms.Padding(3, 0, 3, 3)
+            Me.catalogHttpLabel.Name = "catalogHttpLabel"
+            Me.catalogHttpLabel.Size = New System.Drawing.Size(300, 15)
+            Me.catalogHttpLabel.TabIndex = 12
+            Me.catalogHttpLabel.Text = "http:// non è cifrato: si consiglia https://"
+            Me.catalogHttpLabel.Visible = False
+            '
+            'catalogUpdatePanel
+            '
+            Me.catalogUpdatePanel.AutoSize = True
+            Me.catalogUpdatePanel.Controls.Add(Me.catalogStartupCheckBox)
+            Me.catalogUpdatePanel.Controls.Add(Me.catalogIntervalLabel)
+            Me.catalogUpdatePanel.Controls.Add(Me.catalogIntervalComboBox)
+            Me.catalogUpdatePanel.Name = "catalogUpdatePanel"
+            Me.catalogUpdatePanel.Size = New System.Drawing.Size(500, 29)
+            Me.catalogUpdatePanel.TabIndex = 13
+            '
+            'catalogStartupCheckBox
+            '
+            Me.catalogStartupCheckBox.AutoSize = True
+            Me.catalogStartupCheckBox.Margin = New System.Windows.Forms.Padding(3, 5, 12, 3)
+            Me.catalogStartupCheckBox.Name = "catalogStartupCheckBox"
+            Me.catalogStartupCheckBox.Size = New System.Drawing.Size(130, 19)
+            Me.catalogStartupCheckBox.TabIndex = 0
+            Me.catalogStartupCheckBox.Text = "Aggiorna all'avvio"
+            Me.catalogStartupCheckBox.UseVisualStyleBackColor = True
+            '
+            'catalogIntervalLabel
+            '
+            Me.catalogIntervalLabel.AutoSize = True
+            Me.catalogIntervalLabel.Margin = New System.Windows.Forms.Padding(0, 6, 6, 0)
+            Me.catalogIntervalLabel.Name = "catalogIntervalLabel"
+            Me.catalogIntervalLabel.Size = New System.Drawing.Size(80, 15)
+            Me.catalogIntervalLabel.TabIndex = 1
+            Me.catalogIntervalLabel.Text = "Aggiorna ogni:"
+            '
+            'catalogIntervalComboBox
+            '
+            Me.catalogIntervalComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+            Me.catalogIntervalComboBox.FormattingEnabled = True
+            Me.catalogIntervalComboBox.Name = "catalogIntervalComboBox"
+            Me.catalogIntervalComboBox.Size = New System.Drawing.Size(180, 23)
+            Me.catalogIntervalComboBox.TabIndex = 2
+            '
+            'catalogStatusPanel
+            '
+            Me.catalogStatusPanel.AutoSize = True
+            Me.catalogStatusPanel.Controls.Add(Me.catalogUpdateButton)
+            Me.catalogStatusPanel.Controls.Add(Me.catalogStatusLabel)
+            Me.catalogStatusPanel.Name = "catalogStatusPanel"
+            Me.catalogStatusPanel.Size = New System.Drawing.Size(500, 34)
+            Me.catalogStatusPanel.TabIndex = 14
+            '
+            'catalogUpdateButton
+            '
+            Me.catalogUpdateButton.AutoSize = True
+            Me.catalogUpdateButton.Name = "catalogUpdateButton"
+            Me.catalogUpdateButton.Size = New System.Drawing.Size(110, 28)
+            Me.catalogUpdateButton.TabIndex = 0
+            Me.catalogUpdateButton.Text = "Aggiorna ora"
+            Me.catalogUpdateButton.UseVisualStyleBackColor = True
+            '
+            'catalogStatusLabel
+            '
+            Me.catalogStatusLabel.AutoSize = True
+            Me.catalogStatusLabel.ForeColor = System.Drawing.SystemColors.GrayText
+            Me.catalogStatusLabel.Margin = New System.Windows.Forms.Padding(6, 9, 3, 0)
+            Me.catalogStatusLabel.MaximumSize = New System.Drawing.Size(380, 0)
+            Me.catalogStatusLabel.Name = "catalogStatusLabel"
+            Me.catalogStatusLabel.Size = New System.Drawing.Size(200, 15)
+            Me.catalogStatusLabel.TabIndex = 1
+            Me.catalogStatusLabel.Text = "Ultimo aggiornamento: –"
             '
             'folderMaxPanel
             '
@@ -975,6 +1108,18 @@ Namespace UI
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents folderMaxPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents catalogButton As System.Windows.Forms.Button
+        Friend WithEvents catalogHeader As System.Windows.Forms.Label
+        Friend WithEvents catalogSourcePanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents catalogSourceLabel As System.Windows.Forms.Label
+        Friend WithEvents catalogSourceTextBox As System.Windows.Forms.TextBox
+        Friend WithEvents catalogUpdatePanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents catalogStartupCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents catalogIntervalLabel As System.Windows.Forms.Label
+        Friend WithEvents catalogIntervalComboBox As System.Windows.Forms.ComboBox
+        Friend WithEvents catalogStatusPanel As System.Windows.Forms.FlowLayoutPanel
+        Friend WithEvents catalogUpdateButton As System.Windows.Forms.Button
+        Friend WithEvents catalogStatusLabel As System.Windows.Forms.Label
+        Friend WithEvents catalogHttpLabel As System.Windows.Forms.Label
         Friend WithEvents folderMaxLabel As System.Windows.Forms.Label
         Friend WithEvents folderMaxUpDown As System.Windows.Forms.NumericUpDown
         Friend WithEvents tabSnapshots As System.Windows.Forms.TabPage

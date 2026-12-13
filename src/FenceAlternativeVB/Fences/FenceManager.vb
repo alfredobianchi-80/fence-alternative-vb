@@ -131,6 +131,9 @@ Namespace Fences
         Private ReadOnly _autoSnapshotTimer As New Timer() With {.Interval = 30000}
         Private ReadOnly _newFilesTimer As New Timer() With {.Interval = 1000}
         Private ReadOnly _linkTimer As New Timer() With {.Interval = 30000}
+        Private ReadOnly _catalogTimer As New Timer() With {.Interval = 15 * 60 * 1000} ' elenco di base: controlla se è ora di aggiornare
+        Private _catalogUpdating As Boolean
+        Private _catalogLastAttempt As DateTime = DateTime.MinValue
         Private ReadOnly _folderTimer As New Timer() With {.Interval = 700} ' raggruppa le modifiche a una cartella
 
         ' contenitori Cartella: lettura e osservazione della cartella
@@ -279,6 +282,7 @@ Namespace Fences
                                                     CreateAutoSnapshot()
                                                 End Sub
             AddHandler _newFilesTimer.Tick, Sub(s, e) ProcessNewFiles()
+            AddHandler _catalogTimer.Tick, Sub(s, e) CatalogTimerTick()
             AddHandler _linkTimer.Tick, Sub(s, e)
                                             CheckLinks()
                                             RefreshAllFolders()
@@ -336,6 +340,13 @@ Namespace Fences
             StartWatcher()
             _pollTimer.Start()
             _linkTimer.Start()
+            _catalogTimer.Start()
+            ' elenco di base: all'avvio (in background); altrimenti il primo controllo del timer conta dall'avvio
+            If Settings.CatalogUpdateAtStartup Then
+                UpdateCatalogInBackground()
+            Else
+                _catalogLastAttempt = DateTime.Now
+            End If
         End Sub
 
         Public Sub OnExplorerRestarted()
@@ -1599,6 +1610,95 @@ Namespace Fences
             Return ids.Count
         End Function
 
+        ' ---- Elenco di base (aggiornamento da rete) ----
+
+        ''' <summary>Esito di un aggiornamento dell'elenco di base.</summary>
+        Public NotInheritable Class CatalogUpdateResult
+            Public Property Ok As Boolean
+            Public Property Message As String = ""
+            Public Property Merge As LinkCatalog.MergeResult
+            ''' <summary>Copie nei contenitori (non congelati) degli elementi cambiati.</summary>
+            Public Property Copies As Integer
+            ''' <summary>Testo dell'esito per le Impostazioni (data e numero di elementi, oppure l'errore).</summary>
+            Public Property Status As String = ""
+        End Class
+
+        ''' <summary>
+        ''' Scarica l'elenco di base e lo unisce all'elenco locale. Automatico (avvio, timer): in caso di errore solo il
+        ''' registro; se qualcosa è cambiato, un avviso. A mano: l'esito lo mostra chi chiama. Le copie nei contenitori
+        ''' non vengono mai cambiate qui.
+        ''' </summary>
+        ''' <param name="source">Percorso da usare (null = quello delle Impostazioni).</param>
+        Public Async Function UpdateCatalogAsync(source As String, manual As Boolean) As Task(Of CatalogUpdateResult)
+            Dim r As New CatalogUpdateResult()
+            source = If(source, Settings.CatalogSourcePath)?.Trim()
+            If String.IsNullOrEmpty(source) Then
+                r.Message = L.T("catalog.remoteNoSource")
+                Return r
+            End If
+            If _catalogUpdating Then
+                r.Message = L.T("catalog.remoteBusy")
+                Return r
+            End If
+            _catalogUpdating = True
+            _catalogLastAttempt = DateTime.Now
+            Try
+                Dim text = Await RemoteFile.ReadTextAsync(source, TimeSpan.FromSeconds(15))
+                Dim data = Await Task.Run(Function() Storage.ParseCatalog(text))
+                If _shutDown Then Return r
+                r.Merge = _catalog.Merge(data, source)
+                _catalog.Save()
+                r.Copies = r.Merge.ChangedIds.Sum(Function(id) CountFromCatalog(id))
+                r.Ok = True
+                r.Status = L.F("catalog.remoteStatusOk", DateTime.Now.ToString("g"), r.Merge.Total)
+                Log.Info($"Elenco di base aggiornato da {source}: {r.Merge.Total} elementi ({r.Merge.Added} nuovi, {r.Merge.Changed} cambiati, {r.Merge.Removed} tolti)")
+                If Not manual AndAlso r.Merge.Added + r.Merge.Changed + r.Merge.Removed > 0 Then
+                    Dim notice = L.F("catalog.remoteUpdated", r.Merge.Added, r.Merge.Changed, r.Merge.Removed)
+                    If r.Copies > 0 Then notice &= " " & L.F("catalog.remoteCopiesHint", r.Copies)
+                    RaiseEvent Notice(notice)
+                End If
+            Catch ex As Exception
+                Log.Error($"Aggiornamento dell'elenco di base da {source}", ex)
+                r.Message = ex.Message
+                r.Status = L.F("catalog.remoteStatusError", DateTime.Now.ToString("g"), ex.Message)
+            Finally
+                _catalogUpdating = False
+            End Try
+            Settings.CatalogLastResult = r.Status
+            If Not _shutDown Then SaveNow()
+            Return r
+        End Function
+
+        ''' <summary>Aggiornamento automatico in background (senza attendere l'esito).</summary>
+        Public Sub UpdateCatalogInBackground()
+            If String.IsNullOrWhiteSpace(Settings.CatalogSourcePath) Then Return
+            Dim ignored = UpdateCatalogAsync(Nothing, manual:=False)
+        End Sub
+
+        ''' <summary>Riallinea all'elenco le copie nei contenitori degli elementi indicati; restituisce quante.</summary>
+        Public Function UpdateCopiesFromCatalog(entryIds As IEnumerable(Of String)) As Integer
+            Dim n As Integer = 0
+            For Each id In entryIds
+                n += UpdateFromCatalog(id)
+            Next
+            Return n
+        End Function
+
+        ''' <summary>Fonte tolta dalle Impostazioni: via gli elementi dell'elenco di base (le copie nei contenitori restano).</summary>
+        Public Sub ClearRemoteCatalog()
+            If _catalog.RemoveRemote() = 0 Then Return
+            _catalog.Save()
+            Settings.CatalogLastResult = ""
+        End Sub
+
+        ''' <summary>Ogni 15 minuti: aggiornamento automatico se è passato l'intervallo scelto.</summary>
+        Private Sub CatalogTimerTick()
+            Dim hours = Settings.CatalogUpdateHours
+            If hours <= 0 OrElse String.IsNullOrWhiteSpace(Settings.CatalogSourcePath) Then Return
+            If DateTime.Now - _catalogLastAttempt < TimeSpan.FromHours(hours) Then Return
+            UpdateCatalogInBackground()
+        End Sub
+
         Public Function CanUpdateFromCatalog(items As IReadOnlyList(Of String)) As Boolean Implements IFenceHost.CanUpdateFromCatalog
             Return items.Any(Function(x) SourceEntry(x) IsNot Nothing)
         End Function
@@ -2700,6 +2800,7 @@ Namespace Fences
             _autoSnapshotTimer.Dispose()
             _newFilesTimer.Stop()
             _linkTimer.Stop()
+            _catalogTimer.Stop()
             _folderTimer.Stop()
             StopAllFolders()
             _pollTimer.Stop()
@@ -2730,6 +2831,7 @@ Namespace Fences
             _saveTimer.Dispose()
             _recoverTimer.Dispose()
             _linkTimer.Dispose()
+            _catalogTimer.Dispose()
             _folderTimer.Dispose()
         End Sub
 

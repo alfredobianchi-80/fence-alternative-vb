@@ -3,6 +3,7 @@ Imports System.Collections.Generic
 Imports System.Drawing
 Imports System.IO
 Imports System.Linq
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports FenceAlternative.Fences
 Imports FenceAlternative.Localization
@@ -24,18 +25,29 @@ Namespace UI
         Private ReadOnly _countItems As Func(Of String, Integer)
         Private ReadOnly _updateItems As Func(Of String, Integer)
         Private ReadOnly _images As New ImageList()
+        Private ReadOnly _updateNow As Func(Of IWin32Window, Task)
 
         ''' <param name="countItems">Quante voci dei contenitori vengono dall'elemento (per la domanda dopo la modifica).</param>
         ''' <param name="updateItems">Riallinea quelle voci all'elemento modificato.</param>
-        Public Sub New(catalog As LinkCatalog, countItems As Func(Of String, Integer), updateItems As Func(Of String, Integer))
+        ''' <param name="updateNow">"Aggiorna ora": scarica l'elenco di base e mostra l'esito (null = pulsante nascosto).</param>
+        Public Sub New(catalog As LinkCatalog, countItems As Func(Of String, Integer), updateItems As Func(Of String, Integer),
+                       updateNow As Func(Of IWin32Window, Task))
             InitializeComponent()
             Icon = AppIcon.Get(SystemInformation.SmallIconSize)
             _catalog = catalog
             _countItems = countItems
             _updateItems = updateItems
+            _updateNow = updateNow
+            updateButton.Visible = updateNow IsNot Nothing
             CatalogListView.Setup(listView, _images)
             ApplyTexts()
             RefreshList(Nothing)
+            ' l'elenco di base può cambiare mentre la finestra è aperta (aggiornamento automatico)
+            AddHandler _catalog.Changed, AddressOf Catalog_Changed
+        End Sub
+
+        Private Sub Catalog_Changed(sender As Object, e As EventArgs)
+            If Not IsDisposed Then RefreshList(SelectedIds())
         End Sub
 
         ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova).</summary>
@@ -47,13 +59,23 @@ Namespace UI
             duplicateButton.Text = L.T("catalog.duplicate")
             deleteButton.Text = L.T("catalog.delete")
             upButton.Text = L.T("catalog.up")
+            exportButton.Text = L.T("catalog.export")
+            updateButton.Text = L.T("catalog.updateNow")
             downButton.Text = L.T("catalog.down")
             closeButton.Text = L.T("catalog.close")
             hintLabel.Text = L.T("catalog.dropHint")
         End Sub
 
+        Private _refreshing As Boolean
+
         Private Sub RefreshList(selectIds As IEnumerable(Of String))
-            CatalogListView.Fill(listView, _images, _catalog, searchTextBox.Text, selectIds)
+            If _refreshing Then Return
+            _refreshing = True
+            Try
+                CatalogListView.Fill(listView, _images, _catalog, searchTextBox.Text, selectIds)
+            Finally
+                _refreshing = False
+            End Try
             UpdateButtons()
         End Sub
 
@@ -66,12 +88,15 @@ Namespace UI
         End Function
 
         Private Sub UpdateButtons()
-            Dim n = listView.SelectedItems.Count
+            Dim selected = SelectedEntries()
+            Dim n = selected.Count
+            ' elementi dell'elenco di base: in sola lettura (Duplica ne crea una copia personale)
+            Dim anyRemote = selected.Any(Function(x) LinkCatalog.IsRemote(x))
             editButton.Enabled = n = 1
             duplicateButton.Enabled = n > 0
-            deleteButton.Enabled = n > 0
-            upButton.Enabled = n = 1
-            downButton.Enabled = n = 1
+            deleteButton.Enabled = n > 0 AndAlso Not anyRemote
+            upButton.Enabled = n = 1 AndAlso Not anyRemote
+            downButton.Enabled = n = 1 AndAlso Not anyRemote
         End Sub
 
         ' ---------------------------------------------------------------- Comandi
@@ -98,6 +123,10 @@ Namespace UI
         Private Sub editButton_Click(sender As Object, e As EventArgs) Handles editButton.Click
             Dim selected = SelectedEntries()
             If selected.Count <> 1 Then Return
+            If LinkCatalog.IsRemote(selected(0)) Then
+                MessageBox.Show(Me, L.F("catalog.remoteReadOnly", LinkCatalog.DisplayName(selected(0))), Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
             Dim entry = selected(0).Clone()
             Dim currentIcon = If(String.IsNullOrEmpty(entry.IconPng), Nothing, _catalog.Icon(entry, 48))
             Using f As New LinkItemForm(entry.Link, LinkCatalog.DisplayName(entry), currentIcon)
@@ -139,7 +168,7 @@ Namespace UI
 
         Private Sub deleteButton_Click(sender As Object, e As EventArgs) Handles deleteButton.Click
             Dim selected = SelectedEntries()
-            If selected.Count = 0 Then Return
+            If selected.Count = 0 OrElse selected.Any(Function(x) LinkCatalog.IsRemote(x)) Then Return
             Dim question = If(selected.Count = 1, L.F("catalog.deleteOne", LinkCatalog.DisplayName(selected(0))), L.F("catalog.deleteMany", selected.Count))
             If MessageBox.Show(Me, question, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
             For Each entry In selected
@@ -158,10 +187,50 @@ Namespace UI
         End Sub
 
         Private Sub MoveSelected(delta As Integer)
+            If SelectedEntries().Any(Function(x) LinkCatalog.IsRemote(x)) Then Return
             Dim ids = SelectedIds()
             If ids.Count <> 1 OrElse Not _catalog.Move(ids(0), delta) Then Return
             _catalog.Save()
             RefreshList(ids)
+        End Sub
+
+        ''' <summary>
+        ''' "Esporta…": salva gli elementi selezionati (o, senza selezione, quelli personali) in un file nello stesso
+        ''' formato di elenco.json, da pubblicare come elenco di base.
+        ''' </summary>
+        Private Sub exportButton_Click(sender As Object, e As EventArgs) Handles exportButton.Click
+            Dim entries = SelectedEntries()
+            If entries.Count = 0 Then entries = _catalog.Entries.Where(Function(x) Not LinkCatalog.IsRemote(x)).ToList()
+            If entries.Count = 0 Then entries = _catalog.Entries.ToList()
+            If entries.Count = 0 Then Return
+            Using dlg As New SaveFileDialog With {
+                .Title = L.T("catalog.exportTitle"),
+                .Filter = L.T("catalog.exportFilter"),
+                .FileName = "elenco-collegamenti.json",
+                .OverwritePrompt = True
+            }
+                If dlg.ShowDialog(Me) <> DialogResult.OK Then Return
+                Try
+                    Storage.ExportCatalog(LinkCatalog.ForExport(entries), dlg.FileName)
+                    MessageBox.Show(Me, L.F("catalog.exported", entries.Count, dlg.FileName), Text, MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Catch ex As Exception
+                    Log.Error($"Esportazione dell'elenco in {dlg.FileName}", ex)
+                    MessageBox.Show(Me, L.F("catalog.exportFailed", ex.Message), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                End Try
+            End Using
+        End Sub
+
+        Private Async Sub updateButton_Click(sender As Object, e As EventArgs) Handles updateButton.Click
+            If _updateNow Is Nothing Then Return
+            updateButton.Enabled = False
+            Try
+                Await _updateNow(Me)
+            Finally
+                If Not IsDisposed Then
+                    updateButton.Enabled = True
+                    RefreshList(SelectedIds())
+                End If
+            End Try
         End Sub
 
         ' ---------------------------------------------------------------- Elenco
@@ -236,6 +305,7 @@ Namespace UI
         End Sub
 
         Private Sub CatalogForm_FormClosed(sender As Object, e As FormClosedEventArgs) Handles Me.FormClosed
+            RemoveHandler _catalog.Changed, AddressOf Catalog_Changed
             listView.SmallImageList = Nothing
             _images.Dispose()
         End Sub

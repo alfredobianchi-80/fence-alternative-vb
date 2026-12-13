@@ -192,6 +192,37 @@ Namespace Model
             WriteAtomic(AppPaths.CatalogFile, JsonSerializer.Serialize(data, Options))
         End Sub
 
+        ''' <summary>Scrive un elenco in un file scelto dall'utente ("Esporta…"), nello stesso formato di elenco.json.</summary>
+        Public Shared Sub ExportCatalog(data As CatalogFileData, path As String)
+            WriteAtomic(path, JsonSerializer.Serialize(data, Options))
+        End Sub
+
+        ''' <summary>
+        ''' Legge un elenco scaricato (elenco di base). Errore se il testo non è JSON o non ha la proprietà Entries:
+        ''' un file sbagliato non deve svuotare l'elenco locale.
+        ''' </summary>
+        Public Shared Function ParseCatalog(text As String) As CatalogFileData
+            Using doc = JsonDocument.Parse(text)
+                Dim hasEntries As Boolean = False
+                If doc.RootElement.ValueKind = JsonValueKind.Object Then
+                    For Each p In doc.RootElement.EnumerateObject()
+                        If String.Equals(p.Name, "Entries", StringComparison.OrdinalIgnoreCase) AndAlso p.Value.ValueKind = JsonValueKind.Array Then hasEntries = True
+                    Next
+                End If
+                If Not hasEntries Then Throw New InvalidDataException("Il file non è un elenco di collegamenti (manca Entries).")
+            End Using
+            Dim data = JsonSerializer.Deserialize(Of CatalogFileData)(text, Options)
+            data.Entries = data.Entries.Where(Function(e) e IsNot Nothing AndAlso Not String.IsNullOrWhiteSpace(e.Id)).ToList()
+            For Each e In data.Entries
+                If e.Link Is Nothing Then e.Link = New ProgramLink()
+                e.Link.SourceId = ""
+                If e.Category Is Nothing Then e.Category = ""
+                If e.Description Is Nothing Then e.Description = ""
+                If e.IconPng Is Nothing Then e.IconPng = ""
+            Next
+            Return data
+        End Function
+
         ''' <summary>Dimentica i contenuti ricordati (dopo un cambio di cartella dati i file vanno riscritti).</summary>
         Public Shared Sub ResetWriteCache()
             _lastSettings = Nothing

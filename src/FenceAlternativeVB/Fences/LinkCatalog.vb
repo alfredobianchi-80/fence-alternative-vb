@@ -52,6 +52,7 @@ Namespace Fences
         Public Function Add(entry As CatalogEntry, Optional afterId As String = Nothing) As CatalogEntry
             Dim e = entry.Clone()
             e.Id = Guid.NewGuid().ToString("N")
+            e.Origin = "" ' una copia (es. "Duplica" di un elemento di base) è sempre locale
             e.Link.SourceId = ""
             Dim index = _data.Entries.FindIndex(Function(x) String.Equals(x.Id, afterId, StringComparison.OrdinalIgnoreCase))
             If index >= 0 Then
@@ -93,6 +94,86 @@ Namespace Fences
             list(index) = list(other)
             list(other) = tmp
             Return True
+        End Function
+
+        ' ---------------------------------------------------------------- Elenco di base (da rete)
+
+        ''' <summary>Elemento arrivato dall'elenco di base: in sola lettura (si duplica per personalizzarlo).</summary>
+        Public Shared Function IsRemote(e As CatalogEntry) As Boolean
+            Return e IsNot Nothing AndAlso Not String.IsNullOrEmpty(e.Origin)
+        End Function
+
+        ''' <summary>Risultato dell'unione dell'elenco di base in quello locale.</summary>
+        Public NotInheritable Class MergeResult
+            Public Property Added As Integer
+            Public Property Changed As Integer
+            Public Property Removed As Integer
+            Public Property Total As Integer
+            ''' <summary>Elementi cambiati (le loro copie nei contenitori si possono riallineare).</summary>
+            Public Property ChangedIds As New List(Of String)()
+        End Class
+
+        ''' <summary>
+        ''' Porta nell'elenco gli elementi dell'elenco di base, riconosciuti dall'identificatore: aggiunge i nuovi,
+        ''' sostituisce i cambiati, toglie quelli non più presenti (anche di una fonte precedente). Gli elementi locali
+        ''' non vengono toccati; un elemento remoto con lo stesso identificatore di uno locale viene ignorato.
+        ''' L'elenco risultante ha prima gli elementi di base (nel loro ordine), poi quelli locali. Non salva.
+        ''' </summary>
+        Public Function Merge(remote As CatalogFileData, origin As String) As MergeResult
+            Dim result As New MergeResult()
+            Dim local = _data.Entries.Where(Function(e) Not IsRemote(e)).ToList()
+            Dim localIds As New HashSet(Of String)(local.Select(Function(e) e.Id), StringComparer.OrdinalIgnoreCase)
+            Dim oldRemote = _data.Entries.Where(Function(e) IsRemote(e)).ToDictionary(Function(e) e.Id, StringComparer.OrdinalIgnoreCase)
+            Dim incoming As New List(Of CatalogEntry)()
+            Dim seen As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
+            For Each r In remote.Entries
+                If localIds.Contains(r.Id) OrElse Not seen.Add(r.Id) Then Continue For
+                Dim e = r.Clone()
+                e.Origin = origin
+                e.Link.SourceId = ""
+                Dim old As CatalogEntry = Nothing
+                If Not oldRemote.TryGetValue(e.Id, old) Then
+                    result.Added += 1
+                ElseIf Not SameContent(old, e) Then
+                    result.Changed += 1
+                    result.ChangedIds.Add(e.Id)
+                    ClearIcons(e.Id)
+                End If
+                incoming.Add(e)
+            Next
+            For Each id In oldRemote.Keys
+                If seen.Contains(id) Then Continue For
+                result.Removed += 1
+                ClearIcons(id)
+            Next
+            _data.Entries = incoming.Concat(local).ToList()
+            result.Total = incoming.Count
+            Return result
+        End Function
+
+        ''' <summary>Toglie tutti gli elementi dell'elenco di base (fonte tolta dalle Impostazioni). Non salva.</summary>
+        Public Function RemoveRemote() As Integer
+            Dim ids = _data.Entries.Where(Function(e) IsRemote(e)).Select(Function(e) e.Id).ToList()
+            For Each id In ids
+                Remove(id)
+            Next
+            Return ids.Count
+        End Function
+
+        Private Shared Function SameContent(a As CatalogEntry, b As CatalogEntry) As Boolean
+            Return String.Equals(System.Text.Json.JsonSerializer.Serialize(a), System.Text.Json.JsonSerializer.Serialize(b), StringComparison.Ordinal)
+        End Function
+
+        ''' <summary>Elenco da esportare: copie degli elementi indicati, senza provenienza (diventano un elenco di base).</summary>
+        Public Shared Function ForExport(entries As IEnumerable(Of CatalogEntry)) As CatalogFileData
+            Dim data As New CatalogFileData()
+            For Each e In entries
+                Dim c = e.Clone()
+                c.Origin = ""
+                c.Link.SourceId = ""
+                data.Entries.Add(c)
+            Next
+            Return data
         End Function
 
         ' ---------------------------------------------------------------- Nome e icona

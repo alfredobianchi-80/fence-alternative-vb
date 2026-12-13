@@ -53,6 +53,21 @@ Namespace Model
         ''' <summary>Numero massimo di elementi mostrati per i nuovi contenitori Cartella (10–2000).</summary>
         Public Property DefaultFolderMaxItems As Integer = 500
 
+        ''' <summary>
+        ''' Elenco collegamenti di base: file da cui aggiornare l'elenco (http://, https://, \\server\…, percorso locale);
+        ''' vuoto = nessuno.
+        ''' </summary>
+        Public Property CatalogSourcePath As String = ""
+
+        ''' <summary>Aggiorna l'elenco di base all'avvio del programma.</summary>
+        Public Property CatalogUpdateAtStartup As Boolean = True
+
+        ''' <summary>Ore fra un aggiornamento automatico e l'altro (0 = solo all'avvio o a mano).</summary>
+        Public Property CatalogUpdateHours As Integer = 24
+
+        ''' <summary>Esito dell'ultimo aggiornamento dell'elenco di base (testo mostrato nelle Impostazioni).</summary>
+        Public Property CatalogLastResult As String = ""
+
         ''' <summary>Secondi senza modifiche dopo i quali viene creato un salvataggio automatico (5–3600).</summary>
         Public Property AutoSnapshotDelaySeconds As Integer = 30
 

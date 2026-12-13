@@ -33,7 +33,8 @@ Namespace UI
             list.Columns.Clear()
             list.Columns.Add(L.T("catalog.colName"), 220)
             list.Columns.Add(L.T("catalog.colPath"), 260)
-            list.Columns.Add(L.T("catalog.colDescription"), 220)
+            list.Columns.Add(L.T("catalog.colDescription"), 200)
+            list.Columns.Add(L.T("catalog.colOrigin"), 110)
         End Sub
 
         ''' <summary>
@@ -71,6 +72,7 @@ Namespace UI
                     Dim item As New ListViewItem(LinkCatalog.DisplayName(e), imageIndex) With {.Tag = e.Id}
                     item.SubItems.Add(LinkCatalog.PathText(e))
                     item.SubItems.Add(e.Description)
+                    item.SubItems.Add(L.T(If(LinkCatalog.IsRemote(e), "catalog.originRemote", "catalog.originLocal")))
                     Dim c = e.Category.Trim()
                     If c.Length > 0 Then
                         item.Group = groups(c)

@@ -2,6 +2,7 @@ Imports System
 Imports System.Collections.Generic
 Imports System.Drawing
 Imports System.Linq
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports FenceAlternative.Fences
 Imports FenceAlternative.Localization
@@ -58,6 +59,14 @@ Namespace UI
             portableCheckBox.Checked = AppPaths.IsPortable
             dataPathLabel.Text = L.F("settings.dataPathNow", AppPaths.DataDir)
 
+            ' elenco collegamenti di base
+            catalogSourceTextBox.Text = If(s.CatalogSourcePath, "")
+            catalogStartupCheckBox.Checked = s.CatalogUpdateAtStartup
+            Dim ci = Array.IndexOf(CatalogIntervals, s.CatalogUpdateHours)
+            catalogIntervalComboBox.SelectedIndex = If(ci < 0, Array.IndexOf(CatalogIntervals, 24), ci)
+            ShowCatalogStatus(s.CatalogLastResult)
+            UpdateCatalogControls()
+
             ' contenitore che riceve i nuovi file del desktop
             newFilesComboBox.Items.Add(L.T("settings.newFilesNone"))
             _newFilesFences.Add(Nothing)
@@ -96,6 +105,17 @@ Namespace UI
             labelFontLabel.Text = L.T("font.labels")
             folderMaxLabel.Text = L.T("settings.defaultFolderMaxItems")
             catalogButton.Text = L.T("menu.catalog")
+            catalogHeader.Text = L.T("settings.catalogHeader")
+            catalogSourceLabel.Text = L.T("settings.catalogSource")
+            catalogHttpLabel.Text = L.T("settings.catalogHttpWarning")
+            catalogStartupCheckBox.Text = L.T("settings.catalogAtStartup")
+            catalogIntervalLabel.Text = L.T("settings.catalogInterval")
+            catalogUpdateButton.Text = L.T("catalog.updateNow")
+            catalogIntervalComboBox.Items.Clear()
+            For Each h In CatalogIntervals
+                catalogIntervalComboBox.Items.Add(If(h = 0, L.T("settings.catalogIntervalNever"),
+                                                     If(h < 24, L.F("settings.catalogIntervalHours", h), L.F("settings.catalogIntervalDays", h \ 24))))
+            Next
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
             languageLabel.Text = L.T("settings.language")
             autostartCheckBox.Text = L.T("settings.autostart")
@@ -321,6 +341,64 @@ Namespace UI
 
         Private Sub catalogButton_Click(sender As Object, e As EventArgs) Handles catalogButton.Click
             OpenCatalog?.Invoke()
+        End Sub
+
+        ' ---------------------------------------------------------------- Elenco collegamenti di base
+
+        ''' <summary>Intervalli di aggiornamento proposti, in ore (0 = solo all'avvio o a mano).</summary>
+        Private Shared ReadOnly CatalogIntervals As Integer() = {0, 1, 4, 8, 24, 168}
+
+        ''' <summary>"Aggiorna ora": scarica l'elenco dal percorso scritto qui e restituisce il testo dell'esito.</summary>
+        Public Property UpdateCatalogNow As Func(Of IWin32Window, String, Task(Of String))
+
+        Public ReadOnly Property CatalogSource As String
+            Get
+                Return catalogSourceTextBox.Text.Trim()
+            End Get
+        End Property
+
+        Public ReadOnly Property CatalogUpdateAtStartup As Boolean
+            Get
+                Return catalogStartupCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property CatalogUpdateHours As Integer
+            Get
+                Return CatalogIntervals(Math.Max(0, catalogIntervalComboBox.SelectedIndex))
+            End Get
+        End Property
+
+        Private Sub ShowCatalogStatus(status As String)
+            catalogStatusLabel.Text = If(String.IsNullOrEmpty(status), L.T("settings.catalogNeverUpdated"), status)
+        End Sub
+
+        Private Sub UpdateCatalogControls()
+            Dim hasSource = CatalogSource.Length > 0
+            catalogUpdateButton.Enabled = hasSource AndAlso UpdateCatalogNow IsNot Nothing
+            catalogStartupCheckBox.Enabled = hasSource
+            catalogIntervalComboBox.Enabled = hasSource
+            catalogHttpLabel.Visible = RemoteFile.IsPlainHttp(CatalogSource)
+        End Sub
+
+        Private Sub catalogSourceTextBox_TextChanged(sender As Object, e As EventArgs) Handles catalogSourceTextBox.TextChanged
+            UpdateCatalogControls()
+        End Sub
+
+        Private Sub SettingsForm_Shown(sender As Object, e As EventArgs) Handles Me.Shown
+            UpdateCatalogControls() ' UpdateCatalogNow viene impostato dopo il costruttore
+        End Sub
+
+        Private Async Sub catalogUpdateButton_Click(sender As Object, e As EventArgs) Handles catalogUpdateButton.Click
+            If UpdateCatalogNow Is Nothing OrElse CatalogSource.Length = 0 Then Return
+            catalogUpdateButton.Enabled = False
+            catalogStatusLabel.Text = L.T("settings.catalogUpdating")
+            Try
+                Dim status = Await UpdateCatalogNow(Me, CatalogSource)
+                If Not IsDisposed Then ShowCatalogStatus(status)
+            Finally
+                If Not IsDisposed Then UpdateCatalogControls()
+            End Try
         End Sub
 
     End Class

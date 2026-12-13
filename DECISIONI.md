@@ -130,6 +130,10 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
   prossimo aggiornamento non riallinea l'elenco alla fonte salvata.
 - Una sola fonte; firma del file rinviata.
 - Punto 14 (backup delle impostazioni): decidere se includere gli elementi di base o solo quelli personali.
+- **Correzione (14/12):** Visual Studio segnalava `vbLf` non dichiarato in `UI/TrayApp.vb` (il progetto non importa
+  `Microsoft.VisualBasic`; la compilazione di prova qui aggiungeva per errore gli Imports globali). Sostituito con
+  `Environment.NewLine`, come in `Util/Log.vb` (scartati `Imports Microsoft.VisualBasic`, contrario alla scelta del progetto, e
+  le righe vuote nel testo della lingua). La compilazione di prova ora usa gli stessi Imports del progetto.
 - Documento di presentazione da aggiornare (0.8–0.10).
 
 ---

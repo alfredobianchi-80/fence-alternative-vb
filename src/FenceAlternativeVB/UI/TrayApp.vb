@@ -616,7 +616,7 @@ Namespace UI
             End If
             Dim text = L.F("catalog.remoteDone", r.Merge.Total, r.Merge.Added, r.Merge.Changed, r.Merge.Removed)
             If r.Copies > 0 Then
-                If MessageBox.Show(owner, text & vbLf & vbLf & L.F("catalog.remoteUpdateCopies", r.Copies), Program.DisplayName,
+                If MessageBox.Show(owner, text & Environment.NewLine & Environment.NewLine & L.F("catalog.remoteUpdateCopies", r.Copies), Program.DisplayName,
                                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
                     _manager.UpdateCopiesFromCatalog(r.Merge.ChangedIds)
                 End If

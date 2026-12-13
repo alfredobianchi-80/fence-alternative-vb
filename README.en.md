@@ -91,6 +91,21 @@ In both cases you choose the displayed name and the icon (from an icon file or a
 with **Rename** and **Change icon…**. Programs have no Windows menu and cannot be dragged out of the fence
 (only reordered or moved to another links fence).
 
+#### Link list
+
+Ready-made links to add to links fences, saved in `elenco.json`:
+
+- **Link list…** (tray icon menu, or **Settings** → **Fences**) opens the list window: **New…**, **Edit…**, **Duplicate**,
+  **Delete**, **Up**/**Down**, search. Each item has the same data as "New link" plus a **category** (items are grouped by
+  category) and a **description**; the icon is stored inside the file. Dropping `.lnk`/`.url` shortcuts, programs or files on
+  the window creates new items;
+- **New link from list…** (right-click the title of a links fence) lets you pick one or more items (search, Ctrl/Shift for
+  multiple selection, double-click) and adds them at the end of the fence;
+- added items are **copies**: they can be changed in the fence without touching the list. They remember which item they come
+  from: **Update from list** (right-click the item) realigns them, replacing data, name and icon. After editing a list item the
+  program asks whether to update its copies in the (non-frozen) fences right away;
+- **Add to list** (right-click items of a links fence) copies them to the list, with their displayed name and icon.
+
 ### Folder fences
 
 Since version 0.6 there is a third kind: **New fence** → **Folder…** asks for a folder, local or on the network, and the fence
@@ -197,7 +212,7 @@ Menu → **Start with Windows** (or the checkbox in **Settings**). It uses the "
 
 ### Data
 
-Normally `%AppData%\FenceAlternativeVB\` (menu → **Open the data folder**): `impostazioni.json` (settings), `contenitori.json` (fences, icon positions, custom names and icons), `collegamenti.json` (links-fence entries), `Istantanee\*.json`, `Icone\*.png`, `Lingue\`, `registro.log`.
+Normally `%AppData%\FenceAlternativeVB\` (menu → **Open the data folder**): `impostazioni.json` (settings), `contenitori.json` (fences, icon positions, custom names and icons), `collegamenti.json` (links-fence entries), `elenco.json` (link list, not part of snapshots), `Istantanee\*.json`, `Icone\*.png`, `Lingue\`, `registro.log`.
 Each file is rewritten only when its part changes. Up to version 0.7 there was a single `stato.json`: the first start of 0.8 splits it and keeps it as `stato-0.7.json` (0.7 cannot read 0.8 data).
 With **Data folder inside the program folder** (in **Settings**) the data is in `Dati\` next to `FenceAlternativeVB.exe`
 (portable mode); changing the option moves the files, and if the destination already has data you choose which to keep

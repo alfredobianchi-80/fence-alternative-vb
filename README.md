@@ -107,6 +107,22 @@ In entrambi i casi si scelgono il nome mostrato e l'icona (da un file di icone o
 anche dopo con **Rinomina** e **Cambia icona…**. I programmi non hanno il menu di Windows e non si possono trascinare fuori
 dal contenitore (solo riordinare o spostare in un altro contenitore di collegamenti).
 
+#### Elenco collegamenti
+
+Collegamenti pronti da aggiungere ai contenitori di collegamenti, salvati in `elenco.json`:
+
+- **Elenco collegamenti…** (menu dell'icona vicino all'orologio, oppure **Impostazioni** → **Contenitori**) apre la finestra
+  dell'elenco: **Nuovo…**, **Modifica…**, **Duplica**, **Elimina**, **Su**/**Giù**, ricerca. Ogni elemento ha gli stessi dati
+  di "Nuovo collegamento" più una **categoria** (gli elementi sono raggruppati per categoria) e una **descrizione**; l'icona è
+  salvata dentro il file. Trascinando nella finestra collegamenti `.lnk`/`.url`, programmi o file si creano nuovi elementi;
+- **Nuovo collegamento da elenco…** (clic destro sul titolo di un contenitore di collegamenti) permette di scegliere uno o più
+  elementi (ricerca, Ctrl/Maiusc per la selezione multipla, doppio clic) e li aggiunge in fondo al contenitore;
+- gli elementi aggiunti sono **copie**: si possono modificare nel contenitore senza toccare l'elenco. Ricordano però da quale
+  elemento vengono: **Aggiorna dall'elenco** (clic destro sull'elemento) li riallinea, sostituendo dati, nome e icona.
+  Modificando un elemento nell'elenco, il programma chiede se aggiornare subito le copie nei contenitori (non congelati);
+- **Aggiungi all'elenco** (clic destro su elementi di un contenitore di collegamenti) li copia nell'elenco, con nome e icona
+  mostrati.
+
 ### Contenitori Cartella
 
 Dalla versione 0.6 c'è un terzo tipo: **Nuovo contenitore** → **Cartella…** chiede una cartella, locale o di rete, e il
@@ -252,6 +268,7 @@ Normalmente in `%AppData%\FenceAlternativeVB\` (menu → **Apri la cartella dei 
 - `impostazioni.json`: le impostazioni del programma;
 - `contenitori.json`: contenitori, posizioni delle icone, nomi e icone personalizzati;
 - `collegamenti.json`: le voci dei contenitori di collegamenti (programmi e collegamenti convertiti);
+- `elenco.json`: l'elenco dei collegamenti predefiniti (non fa parte delle istantanee);
 - `Istantanee\*.json`, `Icone\*.png`, `Lingue\` (lingue aggiunte), `registro.log`.
 
 Ogni file viene riscritto solo quando cambia la sua parte. Se manca `collegamenti.json` gli elementi restano nei

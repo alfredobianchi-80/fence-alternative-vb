@@ -6,7 +6,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 
 ---
 
-## Riepilogo delle decisioni in vigore (aggiornato al 2026-12-13)
+## Riepilogo delle decisioni in vigore (aggiornato al 2026-12-14)
 
 - **Tecnologia:** VB.NET con .NET 8 e WinForms, x64, PerMonitorV2 (convertito dalla versione C# il 16/11/2026; lo sviluppo continua solo in VB). `Option Strict On`, aritmetica intera senza controllo di overflow come in C#. Il programma vive nell'area di notifica; può girare una sola copia (mutex) e non parte se è aperta la versione C#.
 - **Approccio B** (l'approccio A, icone vere spostate, è abbandonato): i contenitori disegnano da sé icone e nomi dei file; gli originali sono nascosti con l'attributo "nascosto" (solo quelli nascosti dal programma, elenco `HiddenByApp`). Alla chiusura tornano visibili nell'area del proprio contenitore, all'avvio vengono nascosti di nuovo; chiusura rapida allo spegnimento di Windows.
@@ -15,8 +15,8 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
-- **Versione:** 0.8.0 (dal 13/12/2026).
-- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data o tipo; ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
+- **Versione:** 0.9.0 (dal 14/12/2026).
+- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. **Elenco collegamenti** (`elenco.json`, dal 14/12): elementi predefiniti con categoria, descrizione e icona nel file, gestiti nella finestra "Elenco collegamenti"; "Nuovo collegamento da elenco…" ne aggiunge copie che ricordano l'origine (`SourceId`) e si riallineano con "Aggiorna dall'elenco" o dopo la modifica dell'elemento; "Aggiungi all'elenco" dal menu degli elementi; l'elenco non fa parte delle istantanee. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data o tipo; ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti, Cartella…), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
 - **Nuovo contenitore disegnato:** tasto destro premuto e trascinato su un punto vuoto del desktop → rettangolo, poi menu del tipo; il clic destro senza trascinamento viene rimandato a Windows (menu del desktop invariato). Si spegne nelle Impostazioni (Generale).
@@ -24,13 +24,13 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Per singola icona in un contenitore:** icona personalizzata e nome mostrato ("Rinomina" non rinomina il file), solo visualizzati, legati al file e salvati nelle istantanee.
 - **Finestre e menu:** modificabili con l'editor grafico di Visual Studio (un file `.vb` + `.Designer.vb` per finestra; Impostazioni generali in 4 schede: Generale, Contenitori, Istantanee, Avanzate; i due menu dell'icona in `TrayMenus`, finestra mai mostrata). Nell'editor i testi sono di prova: quelli veri li mette `ApplyTexts()` dai file di lingua.
 - **Lingue:** italiano incluso nell'exe; inglese e altre lingue come file JSON nella cartella `Lingue` (accanto all'exe o nella cartella dati).
-- **Dati:** in `%AppData%\FenceAlternativeVB`, oppure in `Dati` accanto all'exe (modalità portatile, riconosciuta dalla presenza della cartella); `impostazioni.json`, `contenitori.json`, `collegamenti.json` (dal 13/12, ognuno riscritto solo se cambia; il vecchio `stato.json` diviso al primo avvio e conservato come `stato-0.7.json`; niente ritorno alla 0.7), `Istantanee`, `Icone`, `Collegamenti` (solo copie delle versioni precedenti), `Lingue`, `registro.log`.
+- **Dati:** in `%AppData%\FenceAlternativeVB`, oppure in `Dati` accanto all'exe (modalità portatile, riconosciuta dalla presenza della cartella); `impostazioni.json`, `contenitori.json`, `collegamenti.json`, `elenco.json` (dal 13/12, ognuno riscritto solo se cambia; il vecchio `stato.json` diviso al primo avvio e conservato come `stato-0.7.json`; niente ritorno alla 0.7), `Istantanee`, `Icone`, `Collegamenti` (solo copie delle versioni precedenti), `Lingue`, `registro.log`.
 - **Istantanee:** con un nome, automatiche dopo un periodo senza modifiche (30 s, ne restano 20), copia automatica prima di ogni ripristino; ognuna con l'immagine del desktop in `.jpg`, mostrata in "Gestisci istantanee" (comandi in alto, filtro Tutte / Solo automatiche / Solo manuali, divisore trascinabile tra elenco e anteprima, anteprima a piena risoluzione adattata alla finestra; dimensioni, divisore e filtro ricordati in `impostazioni.json`).
 - **Integrazione con Windows:** avvio con Windows (`HKCU\…\Run`); icona sempre visibile accanto all'orologio (`IsPromoted`, Windows 11); voce "Fence Alternative VB" nel menu del clic destro sul desktop (comandi passati alla copia aperta con `WM_COPYDATA`); icona del programma `app.ico`.
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
 - **Git:** repository locale nella cartella del progetto (ramo `main`, esclusi `bin/`, `obj/`, `.vs/`, `*.user`, `release/`, `Dati/`); un commit per ogni modifica approvata; **mai push** verso un server.
 - **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
-- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12, l'11/12 e il 13/12; realizzate le n. 2, 5, 6, 15 e 16); da analizzare solo su richiesta esplicita.
+- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12, l'11/12 e il 13/12; realizzate le n. 2, 5, 6, 8, 15 e 16); da analizzare solo su richiesta esplicita.
 
 ---
 
@@ -63,6 +63,7 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
    - salvato dentro il programma, in un file di configurazione a parte;
    - finestre per gestire queste anagrafiche;
    - nel contenitore, una voce "Nuovo collegamento da elenco…" per scegliere uno di questi elementi.
+   **→ Realizzata nella 0.9.0 (14/12): `elenco.json`, finestra "Elenco collegamenti", copie con "Aggiorna dall'elenco".**
 9. **Aggiornamento dell'elenco di base** (punto 8) da un percorso HTTP o SMB indicato nelle Impostazioni.
 10. **Ricerca degli aggiornamenti del programma:**
     - legge un file da un percorso HTTP o SMB indicato nelle Impostazioni;
@@ -77,6 +78,59 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
     - le impostazioni e i dati dei contenitori;
     - i dati dei collegamenti creati nei contenitori di collegamenti.
     *Collegata ai punti 13, 14 e 15: da analizzare insieme.* **→ Realizzata nella 0.8.0 (13/12): `impostazioni.json`, `contenitori.json`, `collegamenti.json`; i punti 13 e 14 restano da fare.**
+
+---
+
+## 2026-12-14 — Versione 0.9.0: elenco dei collegamenti predefiniti
+
+### Cosa è stato fatto
+- **Versione 0.9.0** (commit a parte).
+- **Nuovo file `elenco.json`** nella cartella dati (`CatalogFileData`): per ogni elemento (`CatalogEntry`) identificatore,
+  categoria (un livello, facoltativa), descrizione, `Origin` (vuoto = creato qui; per il punto 9), dati del collegamento
+  (`ProgramLink`) e icona PNG in base64 dentro il file (vuota = icona del programma o del file). Classe `Fences/LinkCatalog.vb`
+  (caricamento, salvataggio, aggiunta, modifica, eliminazione, ordine, icone in cache). Non fa parte delle istantanee.
+- **Finestra "Elenco collegamenti"** (`UI/CatalogForm`, modificabile con l'editor grafico), dal menu dell'icona e dal pulsante
+  in Impostazioni → Contenitori: elenco con icone raggruppato per categoria (in fondo "Senza categoria"), ricerca su nome,
+  percorso, parametri, descrizione e categoria; Nuovo, Modifica, Duplica, Elimina (con conferma), Su/Giù (all'interno della
+  categoria), Canc, Invio, Ctrl+A; trascinando `.lnk`/`.url` (letti con `ShellLinkReader`), programmi o file si creano elementi
+  (categoria dell'elemento selezionato). Ogni modifica viene salvata subito. La finestra "Nuovo/Modifica collegamento" è riusata,
+  con in più i campi Categoria (con le categorie già usate) e Descrizione.
+- **"Nuovo collegamento da elenco…"** nel menu dei contenitori di collegamenti (non congelati): finestra `UI/CatalogPickForm` con
+  ricerca, categorie, selezione multipla, doppio clic, "Gestisci elenco…"; con l'elenco vuoto propone di aprire la gestione.
+- **Copia con origine (scelta 1.c):** ogni elemento aggiunto diventa una voce di `collegamenti.json` indipendente, con
+  `ProgramLink.SourceId` = identificatore dell'elemento dell'elenco. Nome e icona dell'elenco vengono copiati (l'icona come icona
+  personalizzata). **"Aggiorna dall'elenco"** nel menu degli elementi (se almeno uno viene da un elemento che esiste ancora)
+  riallinea dati, nome e icona, sostituendo nome e icona personalizzati. Dopo la modifica di un elemento dell'elenco il programma
+  chiede se aggiornare subito le copie nei contenitori non congelati. "Modifica collegamento…" su una copia mantiene il legame.
+- **"Aggiungi all'elenco"** nel menu degli elementi dei contenitori di collegamenti: copia nell'elenco programmi, collegamenti e
+  riferimenti a file con il nome e l'icona mostrati; i programmi restano legati al nuovo elemento.
+- `DataFolder.HasData` riconosce anche `elenco.json`. README (italiano e inglese), lingue.
+
+### Perché
+- Richiesta in attesa n. 8, analizzata il 13/12. Scelte dell'utente: 1.c (copia con origine; scartate la copia semplice, che non
+  si può riallineare, e il riferimento, che rompe gli elementi tolti dall'elenco e lega le istantanee all'elenco); per il resto
+  come suggerito: un solo elenco modificabile con campo di provenienza, file nella cartella dati, categorie a un livello, finestra
+  di scelta con ricerca e selezione multipla, "Aggiungi all'elenco", elenco escluso dalle istantanee (da includere nel backup del
+  punto 14), versione 0.9.0.
+- Icona dentro il file: il file basta da solo e si potrà distribuire con il punto 9.
+
+### File coinvolti
+- `FenceAlternativeVB.vbproj`, `UI/AboutForm.vb`, `UI/AboutForm.Designer.vb` (versione)
+- `Model/Models.vb` (`CatalogEntry`, `CatalogFileData`, `ProgramLink.SourceId`), `Model/Storage.vb` (`LoadCatalog`, `SaveCatalog`),
+  `Util/Log.vb` (`AppPaths.CatalogFile`), `Util/DataFolder.vb`, `Shell/IconPicker.vb` (`ToPngBase64`, `FromPngBase64`)
+- `Fences/LinkCatalog.vb` (nuovo), `Fences/FenceManager.vb`, `Fences/IFenceHost.vb`, `Fences/FenceWindow.vb`
+- `UI/CatalogListView.vb`, `UI/CatalogForm.vb` + `.Designer.vb`, `UI/CatalogPickForm.vb` + `.Designer.vb` (nuovi)
+- `UI/LinkItemForm.vb` + `.Designer.vb`, `UI/TrayMenus.vb` + `.Designer.vb`, `UI/SettingsForm.vb` + `.Designer.vb`, `UI/TrayApp.vb`
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`, `DECISIONI.md`
+
+### Questioni aperte
+- Da provare su Windows: gestione dell'elenco, trascinamento di file nella finestra, scelta multipla, "Aggiorna dall'elenco",
+  domanda dopo la modifica, "Aggiungi all'elenco", aspetto delle finestre ad alti DPI (altezza di "Nuovo/Modifica collegamento"
+  con i due campi in più).
+- Le copie nei contenitori congelati non vengono aggiornate dalla domanda dopo la modifica (si aggiornano dopo lo scongelamento
+  con "Aggiorna dall'elenco").
+- Punto 9 (aggiornamento dell'elenco da HTTP/SMB): usare `Origin` per distinguere gli elementi remoti.
+- Documento di presentazione da aggiornare (0.8 e 0.9).
 
 ---
 

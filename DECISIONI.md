@@ -152,6 +152,27 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 
 ---
 
+## 2026-12-14 — Prove su Windows delle versioni 0.10.0–0.11.1
+
+### Cosa è stato fatto
+- L'utente ha provato su Windows le funzioni delle versioni 0.10.0 (elenco di base dalla rete: fonti https/http/rete, anche
+  irraggiungibili, file non valido, aggiornamento all'avvio e periodico, "Aggiorna ora", sola lettura, Duplica, Esporta, cambio e
+  rimozione del percorso), 0.10.1 (menu del programma riorganizzato, finestra Impostazioni più alta, compilazione senza
+  `My.Settings`) e 0.11.0/0.11.1 (margini e altezza adattata, "Mostra solo disponibili", "Ordina A→Z", vista Dettagli con colonne
+  misurate sul carattere, ordinamenti per data di modifica, date di creazione errate): **tutto funziona**.
+
+### Perché
+- Le voci dal 14/12 sulle versioni 0.10.0–0.11.1 avevano come questione aperta la prova su Windows: chiuse. Restano i limiti noti
+  elencati nelle singole voci.
+
+### File coinvolti
+- Nessun file di codice.
+
+### Questioni aperte
+- Documento di presentazione e schermate da aggiornare alla 0.11.
+
+---
+
 ## 2026-12-14 — Versione 0.11.0: richieste 17–20 (altezza adattata, elenco, vista Dettagli)
 
 ### Cosa è stato fatto

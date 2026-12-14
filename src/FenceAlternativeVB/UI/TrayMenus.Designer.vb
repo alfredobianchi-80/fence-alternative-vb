@@ -25,370 +25,388 @@ Namespace UI
         'Per modificare un menu: selezionalo nella barra dei componenti sotto la finestra.
         <System.Diagnostics.DebuggerStepThrough()>
         Private Sub InitializeComponent()
-            Me.components = New System.ComponentModel.Container()
-            Me.TrayMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
-            Me.miNewFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miHide = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miLock = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepMain1 = New System.Windows.Forms.ToolStripSeparator()
-            Me.miSaveSnapshot = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miRestore = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miManageSnapshots = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepMain2 = New System.Windows.Forms.ToolStripSeparator()
-            Me.miSettings = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miCatalog = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miAutostart = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miTrayVisible = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miLanguage = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miPublic = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miOpenData = New System.Windows.Forms.ToolStripMenuItem()
-            Me.miAbout = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepMain3 = New System.Windows.Forms.ToolStripSeparator()
-            Me.miExit = New System.Windows.Forms.ToolStripMenuItem()
-            Me.FenceMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
-            Me.DrawMenu = New System.Windows.Forms.ContextMenuStrip(Me.components)
-            Me.dmDesktop = New System.Windows.Forms.ToolStripMenuItem()
-            Me.dmLinks = New System.Windows.Forms.ToolStripMenuItem()
-            Me.dmFolder = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepDraw1 = New System.Windows.Forms.ToolStripSeparator()
-            Me.dmCancel = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmConfigure = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmSort = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepFence1 = New System.Windows.Forms.ToolStripSeparator()
-            Me.fmFrozen = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmLockPosition = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmLockSize = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepFence2 = New System.Windows.Forms.ToolStripSeparator()
-            Me.fmProgramSettings = New System.Windows.Forms.ToolStripMenuItem()
-            Me.sepFence3 = New System.Windows.Forms.ToolStripSeparator()
-            Me.fmNewFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmNewLink = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmNewLinkFromCatalog = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmDelete = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmSortByName = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmSortByDateNewest = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmSortByDateOldest = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmSortByType = New System.Windows.Forms.ToolStripMenuItem()
-            Me.fmSortByNameDesc = New System.Windows.Forms.ToolStripMenuItem()
-            Me.TrayMenu.SuspendLayout()
-            Me.FenceMenu.SuspendLayout()
-            Me.DrawMenu.SuspendLayout()
-            Me.SuspendLayout()
-            '
-            'TrayMenu
-            '
-            Me.TrayMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewFence, Me.miHide, Me.miLock, Me.sepMain1, Me.miSaveSnapshot, Me.miRestore, Me.miManageSnapshots, Me.sepMain2, Me.miSettings, Me.miCatalog, Me.miAutostart, Me.miTrayVisible, Me.miLanguage, Me.miPublic, Me.miOpenData, Me.miAbout, Me.sepMain3, Me.miExit})
-            Me.TrayMenu.Name = "TrayMenu"
-            Me.TrayMenu.Size = New System.Drawing.Size(300, 330)
-            '
-            'miNewFence
-            '
-            Me.miNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.miNewDesktopFence, Me.miNewLinksFence, Me.miNewFolderFence})
-            Me.miNewFence.Name = "miNewFence"
-            Me.miNewFence.Size = New System.Drawing.Size(299, 22)
-            Me.miNewFence.Text = "Nuovo contenitore"
-            '
-            'miNewDesktopFence
-            '
-            Me.miNewDesktopFence.Name = "miNewDesktopFence"
-            Me.miNewDesktopFence.Size = New System.Drawing.Size(220, 22)
-            Me.miNewDesktopFence.Text = "Icone del desktop"
-            '
-            'miNewLinksFence
-            '
-            Me.miNewLinksFence.Name = "miNewLinksFence"
-            Me.miNewLinksFence.Size = New System.Drawing.Size(220, 22)
-            Me.miNewLinksFence.Text = "Collegamenti"
-            '
-            'miNewFolderFence
-            '
-            Me.miNewFolderFence.Name = "miNewFolderFence"
-            Me.miNewFolderFence.Size = New System.Drawing.Size(220, 22)
-            Me.miNewFolderFence.Text = "Cartella…"
-            '
-            'miHide
-            '
-            Me.miHide.Name = "miHide"
-            Me.miHide.Size = New System.Drawing.Size(299, 22)
-            Me.miHide.Text = "Nascondi icone e contenitori"
-            '
-            'miLock
-            '
-            Me.miLock.Name = "miLock"
-            Me.miLock.Size = New System.Drawing.Size(299, 22)
-            Me.miLock.Text = "Blocca contenitori"
-            '
-            'sepMain1
-            '
-            Me.sepMain1.Name = "sepMain1"
-            Me.sepMain1.Size = New System.Drawing.Size(296, 6)
-            '
-            'miSaveSnapshot
-            '
-            Me.miSaveSnapshot.Name = "miSaveSnapshot"
-            Me.miSaveSnapshot.Size = New System.Drawing.Size(299, 22)
-            Me.miSaveSnapshot.Text = "Salva istantanea…"
-            '
-            'miRestore
-            '
-            Me.miRestore.Name = "miRestore"
-            Me.miRestore.Size = New System.Drawing.Size(299, 22)
-            Me.miRestore.Text = "Ripristina istantanea"
-            '
-            'miManageSnapshots
-            '
-            Me.miManageSnapshots.Name = "miManageSnapshots"
-            Me.miManageSnapshots.Size = New System.Drawing.Size(299, 22)
-            Me.miManageSnapshots.Text = "Gestisci istantanee…"
-            '
-            'sepMain2
-            '
-            Me.sepMain2.Name = "sepMain2"
-            Me.sepMain2.Size = New System.Drawing.Size(296, 6)
-            '
-            'miSettings
-            '
-            Me.miSettings.Name = "miSettings"
-            Me.miSettings.Size = New System.Drawing.Size(299, 22)
-            Me.miSettings.Text = "Impostazioni…"
-            '
-            'miCatalog
-            '
-            Me.miCatalog.Name = "miCatalog"
-            Me.miCatalog.Size = New System.Drawing.Size(299, 22)
-            Me.miCatalog.Text = "Elenco collegamenti…"
-            '
-            'miAutostart
-            '
-            Me.miAutostart.Name = "miAutostart"
-            Me.miAutostart.Size = New System.Drawing.Size(299, 22)
-            Me.miAutostart.Text = "Avvia con Windows"
-            '
-            'miTrayVisible
-            '
-            Me.miTrayVisible.Name = "miTrayVisible"
-            Me.miTrayVisible.Size = New System.Drawing.Size(299, 22)
-            Me.miTrayVisible.Text = "Icona sempre visibile accanto all'orologio"
-            '
-            'miLanguage
-            '
-            Me.miLanguage.Name = "miLanguage"
-            Me.miLanguage.Size = New System.Drawing.Size(299, 22)
-            Me.miLanguage.Text = "Lingua"
-            '
-            'miPublic
-            '
-            Me.miPublic.Name = "miPublic"
-            Me.miPublic.Size = New System.Drawing.Size(299, 22)
-            Me.miPublic.Text = "Consenti i contenitori per il desktop comune…"
-            '
-            'miOpenData
-            '
-            Me.miOpenData.Name = "miOpenData"
-            Me.miOpenData.Size = New System.Drawing.Size(299, 22)
-            Me.miOpenData.Text = "Apri la cartella dei dati"
-            '
-            'miAbout
-            '
-            Me.miAbout.Name = "miAbout"
-            Me.miAbout.Size = New System.Drawing.Size(299, 22)
-            Me.miAbout.Text = "Informazioni…"
-            '
-            'sepMain3
-            '
-            Me.sepMain3.Name = "sepMain3"
-            Me.sepMain3.Size = New System.Drawing.Size(296, 6)
-            '
-            'miExit
-            '
-            Me.miExit.Name = "miExit"
-            Me.miExit.Size = New System.Drawing.Size(299, 22)
-            Me.miExit.Text = "Esci"
-            '
-            'DrawMenu
-            '
-            Me.DrawMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.dmDesktop, Me.dmLinks, Me.dmFolder, Me.sepDraw1, Me.dmCancel})
-            Me.DrawMenu.Name = "DrawMenu"
-            Me.DrawMenu.Size = New System.Drawing.Size(221, 98)
-            '
-            'dmDesktop
-            '
-            Me.dmDesktop.Name = "dmDesktop"
-            Me.dmDesktop.Size = New System.Drawing.Size(220, 22)
-            Me.dmDesktop.Text = "Nuovo contenitore di icone del desktop"
-            '
-            'dmLinks
-            '
-            Me.dmLinks.Name = "dmLinks"
-            Me.dmLinks.Size = New System.Drawing.Size(220, 22)
-            Me.dmLinks.Text = "Nuovo contenitore di collegamenti"
-            '
-            'dmFolder
-            '
-            Me.dmFolder.Name = "dmFolder"
-            Me.dmFolder.Size = New System.Drawing.Size(220, 22)
-            Me.dmFolder.Text = "Nuovo contenitore di una cartella…"
-            '
-            'sepDraw1
-            '
-            Me.sepDraw1.Name = "sepDraw1"
-            Me.sepDraw1.Size = New System.Drawing.Size(217, 6)
-            '
-            'dmCancel
-            '
-            Me.dmCancel.Name = "dmCancel"
-            Me.dmCancel.Size = New System.Drawing.Size(220, 22)
-            Me.dmCancel.Text = "Annulla"
-            '
-            'FenceMenu
-            '
-            Me.FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmConfigure, Me.fmNewLink, Me.fmNewLinkFromCatalog, Me.fmSort, Me.sepFence1, Me.fmFrozen, Me.fmLockPosition, Me.fmLockSize, Me.sepFence2, Me.fmProgramSettings, Me.sepFence3, Me.fmNewFence, Me.fmDelete})
-            Me.FenceMenu.Name = "FenceMenu"
-            Me.FenceMenu.Size = New System.Drawing.Size(300, 214)
-            '
-            'fmConfigure
-            '
-            Me.fmConfigure.Name = "fmConfigure"
-            Me.fmConfigure.Size = New System.Drawing.Size(299, 22)
-            Me.fmConfigure.Text = "Configura contenitore…"
-            '
-            'fmSort
-            '
-            Me.fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmSortByName, Me.fmSortByNameDesc, Me.fmSortByDateNewest, Me.fmSortByDateOldest, Me.fmSortByType})
-            Me.fmSort.Name = "fmSort"
-            Me.fmSort.Size = New System.Drawing.Size(299, 22)
-            Me.fmSort.Text = "Ordina"
-            '
-            'sepFence1
-            '
-            Me.sepFence1.Name = "sepFence1"
-            Me.sepFence1.Size = New System.Drawing.Size(296, 6)
-            '
-            'fmFrozen
-            '
-            Me.fmFrozen.Name = "fmFrozen"
-            Me.fmFrozen.Size = New System.Drawing.Size(299, 22)
-            Me.fmFrozen.Text = "Congela il contenuto"
-            '
-            'fmLockPosition
-            '
-            Me.fmLockPosition.Name = "fmLockPosition"
-            Me.fmLockPosition.Size = New System.Drawing.Size(299, 22)
-            Me.fmLockPosition.Text = "Blocca posizione"
-            '
-            'fmLockSize
-            '
-            Me.fmLockSize.Name = "fmLockSize"
-            Me.fmLockSize.Size = New System.Drawing.Size(299, 22)
-            Me.fmLockSize.Text = "Blocca dimensione"
-            '
-            'sepFence2
-            '
-            Me.sepFence2.Name = "sepFence2"
-            Me.sepFence2.Size = New System.Drawing.Size(296, 6)
-            '
-            'fmProgramSettings
-            '
-            Me.fmProgramSettings.Name = "fmProgramSettings"
-            Me.fmProgramSettings.Size = New System.Drawing.Size(299, 22)
-            Me.fmProgramSettings.Text = "Impostazioni del programma…"
-            '
-            'sepFence3
-            '
-            Me.sepFence3.Name = "sepFence3"
-            Me.sepFence3.Size = New System.Drawing.Size(296, 6)
-            '
-            'fmNewLink
-            '
-            Me.fmNewLink.Name = "fmNewLink"
-            Me.fmNewLink.Size = New System.Drawing.Size(299, 22)
-            Me.fmNewLink.Text = "Nuovo collegamento…"
-            '
-            'fmNewLinkFromCatalog
-            '
-            Me.fmNewLinkFromCatalog.Name = "fmNewLinkFromCatalog"
-            Me.fmNewLinkFromCatalog.Size = New System.Drawing.Size(299, 22)
-            Me.fmNewLinkFromCatalog.Text = "Nuovo collegamento da elenco…"
-            '
-            'fmNewFence
-            '
-            Me.fmNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.fmNewDesktopFence, Me.fmNewLinksFence, Me.fmNewFolderFence})
-            Me.fmNewFence.Name = "fmNewFence"
-            Me.fmNewFence.Size = New System.Drawing.Size(299, 22)
-            Me.fmNewFence.Text = "Nuovo contenitore"
-            '
-            'fmNewDesktopFence
-            '
-            Me.fmNewDesktopFence.Name = "fmNewDesktopFence"
-            Me.fmNewDesktopFence.Size = New System.Drawing.Size(220, 22)
-            Me.fmNewDesktopFence.Text = "Icone del desktop"
-            '
-            'fmNewLinksFence
-            '
-            Me.fmNewLinksFence.Name = "fmNewLinksFence"
-            Me.fmNewLinksFence.Size = New System.Drawing.Size(220, 22)
-            Me.fmNewLinksFence.Text = "Collegamenti"
-            '
-            'fmNewFolderFence
-            '
-            Me.fmNewFolderFence.Name = "fmNewFolderFence"
-            Me.fmNewFolderFence.Size = New System.Drawing.Size(220, 22)
-            Me.fmNewFolderFence.Text = "Cartella…"
-            '
-            'fmDelete
-            '
-            Me.fmDelete.Name = "fmDelete"
-            Me.fmDelete.Size = New System.Drawing.Size(299, 22)
-            Me.fmDelete.Text = "Elimina contenitore"
-            '
-            'fmSortByName
-            '
-            Me.fmSortByName.Name = "fmSortByName"
-            Me.fmSortByName.Size = New System.Drawing.Size(299, 22)
-            Me.fmSortByName.Text = "Per nome"
-            '
-            'fmSortByDateNewest
-            '
-            Me.fmSortByDateNewest.Name = "fmSortByDateNewest"
-            Me.fmSortByDateNewest.Size = New System.Drawing.Size(299, 22)
-            Me.fmSortByDateNewest.Text = "Per data di creazione (dal più recente)"
-            '
-            'fmSortByDateOldest
-            '
-            Me.fmSortByDateOldest.Name = "fmSortByDateOldest"
-            Me.fmSortByDateOldest.Size = New System.Drawing.Size(299, 22)
-            Me.fmSortByDateOldest.Text = "Per data di creazione (dal meno recente)"
-            '
-            'fmSortByType
-            '
-            Me.fmSortByType.Name = "fmSortByType"
-            Me.fmSortByType.Size = New System.Drawing.Size(299, 22)
-            Me.fmSortByType.Text = "Per tipo"
-            '
-            'fmSortByNameDesc
-            '
-            Me.fmSortByNameDesc.Name = "fmSortByNameDesc"
-            Me.fmSortByNameDesc.Size = New System.Drawing.Size(299, 22)
-            Me.fmSortByNameDesc.Text = "Per nome (decrescente)"
-            '
-            'TrayMenus
-            '
-            Me.AutoScaleDimensions = New System.Drawing.SizeF(96.0!, 96.0!)
-            Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi
-            Me.ClientSize = New System.Drawing.Size(400, 200)
-            Me.Name = "TrayMenus"
-            Me.ShowInTaskbar = False
-            Me.Text = "Menu dell'icona vicino all'orologio (finestra mai mostrata)"
-            Me.TrayMenu.ResumeLayout(False)
-            Me.FenceMenu.ResumeLayout(False)
-            Me.DrawMenu.ResumeLayout(False)
-            Me.ResumeLayout(False)
+            components = New System.ComponentModel.Container()
+            TrayMenu = New System.Windows.Forms.ContextMenuStrip(components)
+            miNewFence = New System.Windows.Forms.ToolStripMenuItem()
+            miNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
+            miNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
+            miNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
+            miHide = New System.Windows.Forms.ToolStripMenuItem()
+            miLock = New System.Windows.Forms.ToolStripMenuItem()
+            sepMain1 = New System.Windows.Forms.ToolStripSeparator()
+            miSaveSnapshot = New System.Windows.Forms.ToolStripMenuItem()
+            miRestore = New System.Windows.Forms.ToolStripMenuItem()
+            miManageSnapshots = New System.Windows.Forms.ToolStripMenuItem()
+            sepMain2 = New System.Windows.Forms.ToolStripSeparator()
+            miSettings = New System.Windows.Forms.ToolStripMenuItem()
+            miCatalog = New System.Windows.Forms.ToolStripMenuItem()
+            miAutostart = New System.Windows.Forms.ToolStripMenuItem()
+            miTrayVisible = New System.Windows.Forms.ToolStripMenuItem()
+            miLanguage = New System.Windows.Forms.ToolStripMenuItem()
+            miPublic = New System.Windows.Forms.ToolStripMenuItem()
+            miOpenData = New System.Windows.Forms.ToolStripMenuItem()
+            miAbout = New System.Windows.Forms.ToolStripMenuItem()
+            sepMain3 = New System.Windows.Forms.ToolStripSeparator()
+            miExit = New System.Windows.Forms.ToolStripMenuItem()
+            FenceMenu = New System.Windows.Forms.ContextMenuStrip(components)
+            fmConfigure = New System.Windows.Forms.ToolStripMenuItem()
+            fmNewLink = New System.Windows.Forms.ToolStripMenuItem()
+            fmNewLinkFromCatalog = New System.Windows.Forms.ToolStripMenuItem()
+            fmSort = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByName = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByNameDesc = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByDateNewest = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByDateOldest = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByType = New System.Windows.Forms.ToolStripMenuItem()
+            sepFence1 = New System.Windows.Forms.ToolStripSeparator()
+            fmFrozen = New System.Windows.Forms.ToolStripMenuItem()
+            fmLockPosition = New System.Windows.Forms.ToolStripMenuItem()
+            fmLockSize = New System.Windows.Forms.ToolStripMenuItem()
+            sepFence2 = New System.Windows.Forms.ToolStripSeparator()
+            fmProgramSettings = New System.Windows.Forms.ToolStripMenuItem()
+            sepFence3 = New System.Windows.Forms.ToolStripSeparator()
+            fmNewFence = New System.Windows.Forms.ToolStripMenuItem()
+            fmNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
+            fmNewLinksFence = New System.Windows.Forms.ToolStripMenuItem()
+            fmNewFolderFence = New System.Windows.Forms.ToolStripMenuItem()
+            fmDelete = New System.Windows.Forms.ToolStripMenuItem()
+            DrawMenu = New System.Windows.Forms.ContextMenuStrip(components)
+            dmDesktop = New System.Windows.Forms.ToolStripMenuItem()
+            dmLinks = New System.Windows.Forms.ToolStripMenuItem()
+            dmFolder = New System.Windows.Forms.ToolStripMenuItem()
+            sepDraw1 = New System.Windows.Forms.ToolStripSeparator()
+            dmCancel = New System.Windows.Forms.ToolStripMenuItem()
+            sepMain4 = New System.Windows.Forms.ToolStripSeparator()
+            sepMain5 = New System.Windows.Forms.ToolStripSeparator()
+            sepMain6 = New System.Windows.Forms.ToolStripSeparator()
+            TrayMenu.SuspendLayout()
+            FenceMenu.SuspendLayout()
+            DrawMenu.SuspendLayout()
+            SuspendLayout()
+            ' 
+            ' TrayMenu
+            ' 
+            TrayMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {miNewFence, miHide, miLock, sepMain1, miSaveSnapshot, miRestore, miManageSnapshots, sepMain2, miCatalog, sepMain3, miSettings, sepMain4, miAutostart, miTrayVisible, miLanguage, miPublic, sepMain5, miOpenData, miAbout, sepMain6, miExit})
+            TrayMenu.Name = "TrayMenu"
+            TrayMenu.Size = New System.Drawing.Size(319, 392)
+            ' 
+            ' miNewFence
+            ' 
+            miNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {miNewDesktopFence, miNewLinksFence, miNewFolderFence})
+            miNewFence.Name = "miNewFence"
+            miNewFence.Size = New System.Drawing.Size(318, 22)
+            miNewFence.Text = "Nuovo contenitore"
+            ' 
+            ' miNewDesktopFence
+            ' 
+            miNewDesktopFence.Name = "miNewDesktopFence"
+            miNewDesktopFence.Size = New System.Drawing.Size(167, 22)
+            miNewDesktopFence.Text = "Icone del desktop"
+            ' 
+            ' miNewLinksFence
+            ' 
+            miNewLinksFence.Name = "miNewLinksFence"
+            miNewLinksFence.Size = New System.Drawing.Size(167, 22)
+            miNewLinksFence.Text = "Collegamenti"
+            ' 
+            ' miNewFolderFence
+            ' 
+            miNewFolderFence.Name = "miNewFolderFence"
+            miNewFolderFence.Size = New System.Drawing.Size(167, 22)
+            miNewFolderFence.Text = "Cartella…"
+            ' 
+            ' miHide
+            ' 
+            miHide.Name = "miHide"
+            miHide.Size = New System.Drawing.Size(318, 22)
+            miHide.Text = "Nascondi icone e contenitori"
+            ' 
+            ' miLock
+            ' 
+            miLock.Name = "miLock"
+            miLock.Size = New System.Drawing.Size(318, 22)
+            miLock.Text = "Blocca contenitori"
+            ' 
+            ' sepMain1
+            ' 
+            sepMain1.Name = "sepMain1"
+            sepMain1.Size = New System.Drawing.Size(315, 6)
+            ' 
+            ' miSaveSnapshot
+            ' 
+            miSaveSnapshot.Name = "miSaveSnapshot"
+            miSaveSnapshot.Size = New System.Drawing.Size(318, 22)
+            miSaveSnapshot.Text = "Salva istantanea…"
+            ' 
+            ' miRestore
+            ' 
+            miRestore.Name = "miRestore"
+            miRestore.Size = New System.Drawing.Size(318, 22)
+            miRestore.Text = "Ripristina istantanea"
+            ' 
+            ' miManageSnapshots
+            ' 
+            miManageSnapshots.Name = "miManageSnapshots"
+            miManageSnapshots.Size = New System.Drawing.Size(318, 22)
+            miManageSnapshots.Text = "Gestisci istantanee…"
+            ' 
+            ' sepMain2
+            ' 
+            sepMain2.Name = "sepMain2"
+            sepMain2.Size = New System.Drawing.Size(315, 6)
+            ' 
+            ' miSettings
+            ' 
+            miSettings.Name = "miSettings"
+            miSettings.Size = New System.Drawing.Size(318, 22)
+            miSettings.Text = "Impostazioni…"
+            ' 
+            ' miCatalog
+            ' 
+            miCatalog.Name = "miCatalog"
+            miCatalog.Size = New System.Drawing.Size(318, 22)
+            miCatalog.Text = "Elenco collegamenti…"
+            ' 
+            ' miAutostart
+            ' 
+            miAutostart.Name = "miAutostart"
+            miAutostart.Size = New System.Drawing.Size(318, 22)
+            miAutostart.Text = "Avvia con Windows"
+            ' 
+            ' miTrayVisible
+            ' 
+            miTrayVisible.Name = "miTrayVisible"
+            miTrayVisible.Size = New System.Drawing.Size(318, 22)
+            miTrayVisible.Text = "Icona sempre visibile accanto all'orologio"
+            ' 
+            ' miLanguage
+            ' 
+            miLanguage.Name = "miLanguage"
+            miLanguage.Size = New System.Drawing.Size(318, 22)
+            miLanguage.Text = "Lingua"
+            ' 
+            ' miPublic
+            ' 
+            miPublic.Name = "miPublic"
+            miPublic.Size = New System.Drawing.Size(318, 22)
+            miPublic.Text = "Consenti i contenitori per il desktop comune…"
+            ' 
+            ' miOpenData
+            ' 
+            miOpenData.Name = "miOpenData"
+            miOpenData.Size = New System.Drawing.Size(318, 22)
+            miOpenData.Text = "Apri la cartella dei dati"
+            ' 
+            ' miAbout
+            ' 
+            miAbout.Name = "miAbout"
+            miAbout.Size = New System.Drawing.Size(318, 22)
+            miAbout.Text = "Informazioni…"
+            ' 
+            ' sepMain3
+            ' 
+            sepMain3.Name = "sepMain3"
+            sepMain3.Size = New System.Drawing.Size(315, 6)
+            ' 
+            ' miExit
+            ' 
+            miExit.Name = "miExit"
+            miExit.Size = New System.Drawing.Size(318, 22)
+            miExit.Text = "Esci"
+            ' 
+            ' FenceMenu
+            ' 
+            FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {fmConfigure, fmNewLink, fmNewLinkFromCatalog, fmSort, sepFence1, fmFrozen, fmLockPosition, fmLockSize, sepFence2, fmProgramSettings, sepFence3, fmNewFence, fmDelete})
+            FenceMenu.Name = "FenceMenu"
+            FenceMenu.Size = New System.Drawing.Size(250, 242)
+            ' 
+            ' fmConfigure
+            ' 
+            fmConfigure.Name = "fmConfigure"
+            fmConfigure.Size = New System.Drawing.Size(249, 22)
+            fmConfigure.Text = "Configura contenitore…"
+            ' 
+            ' fmNewLink
+            ' 
+            fmNewLink.Name = "fmNewLink"
+            fmNewLink.Size = New System.Drawing.Size(249, 22)
+            fmNewLink.Text = "Nuovo collegamento…"
+            ' 
+            ' fmNewLinkFromCatalog
+            ' 
+            fmNewLinkFromCatalog.Name = "fmNewLinkFromCatalog"
+            fmNewLinkFromCatalog.Size = New System.Drawing.Size(249, 22)
+            fmNewLinkFromCatalog.Text = "Nuovo collegamento da elenco…"
+            ' 
+            ' fmSort
+            ' 
+            fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {fmSortByName, fmSortByNameDesc, fmSortByDateNewest, fmSortByDateOldest, fmSortByType})
+            fmSort.Name = "fmSort"
+            fmSort.Size = New System.Drawing.Size(249, 22)
+            fmSort.Text = "Ordina"
+            ' 
+            ' fmSortByName
+            ' 
+            fmSortByName.Name = "fmSortByName"
+            fmSortByName.Size = New System.Drawing.Size(286, 22)
+            fmSortByName.Text = "Per nome"
+            ' 
+            ' fmSortByNameDesc
+            ' 
+            fmSortByNameDesc.Name = "fmSortByNameDesc"
+            fmSortByNameDesc.Size = New System.Drawing.Size(286, 22)
+            fmSortByNameDesc.Text = "Per nome (decrescente)"
+            ' 
+            ' fmSortByDateNewest
+            ' 
+            fmSortByDateNewest.Name = "fmSortByDateNewest"
+            fmSortByDateNewest.Size = New System.Drawing.Size(286, 22)
+            fmSortByDateNewest.Text = "Per data di creazione (dal più recente)"
+            ' 
+            ' fmSortByDateOldest
+            ' 
+            fmSortByDateOldest.Name = "fmSortByDateOldest"
+            fmSortByDateOldest.Size = New System.Drawing.Size(286, 22)
+            fmSortByDateOldest.Text = "Per data di creazione (dal meno recente)"
+            ' 
+            ' fmSortByType
+            ' 
+            fmSortByType.Name = "fmSortByType"
+            fmSortByType.Size = New System.Drawing.Size(286, 22)
+            fmSortByType.Text = "Per tipo"
+            ' 
+            ' sepFence1
+            ' 
+            sepFence1.Name = "sepFence1"
+            sepFence1.Size = New System.Drawing.Size(246, 6)
+            ' 
+            ' fmFrozen
+            ' 
+            fmFrozen.Name = "fmFrozen"
+            fmFrozen.Size = New System.Drawing.Size(249, 22)
+            fmFrozen.Text = "Congela il contenuto"
+            ' 
+            ' fmLockPosition
+            ' 
+            fmLockPosition.Name = "fmLockPosition"
+            fmLockPosition.Size = New System.Drawing.Size(249, 22)
+            fmLockPosition.Text = "Blocca posizione"
+            ' 
+            ' fmLockSize
+            ' 
+            fmLockSize.Name = "fmLockSize"
+            fmLockSize.Size = New System.Drawing.Size(249, 22)
+            fmLockSize.Text = "Blocca dimensione"
+            ' 
+            ' sepFence2
+            ' 
+            sepFence2.Name = "sepFence2"
+            sepFence2.Size = New System.Drawing.Size(246, 6)
+            ' 
+            ' fmProgramSettings
+            ' 
+            fmProgramSettings.Name = "fmProgramSettings"
+            fmProgramSettings.Size = New System.Drawing.Size(249, 22)
+            fmProgramSettings.Text = "Impostazioni del programma…"
+            ' 
+            ' sepFence3
+            ' 
+            sepFence3.Name = "sepFence3"
+            sepFence3.Size = New System.Drawing.Size(246, 6)
+            ' 
+            ' fmNewFence
+            ' 
+            fmNewFence.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {fmNewDesktopFence, fmNewLinksFence, fmNewFolderFence})
+            fmNewFence.Name = "fmNewFence"
+            fmNewFence.Size = New System.Drawing.Size(249, 22)
+            fmNewFence.Text = "Nuovo contenitore"
+            ' 
+            ' fmNewDesktopFence
+            ' 
+            fmNewDesktopFence.Name = "fmNewDesktopFence"
+            fmNewDesktopFence.Size = New System.Drawing.Size(167, 22)
+            fmNewDesktopFence.Text = "Icone del desktop"
+            ' 
+            ' fmNewLinksFence
+            ' 
+            fmNewLinksFence.Name = "fmNewLinksFence"
+            fmNewLinksFence.Size = New System.Drawing.Size(167, 22)
+            fmNewLinksFence.Text = "Collegamenti"
+            ' 
+            ' fmNewFolderFence
+            ' 
+            fmNewFolderFence.Name = "fmNewFolderFence"
+            fmNewFolderFence.Size = New System.Drawing.Size(167, 22)
+            fmNewFolderFence.Text = "Cartella…"
+            ' 
+            ' fmDelete
+            ' 
+            fmDelete.Name = "fmDelete"
+            fmDelete.Size = New System.Drawing.Size(249, 22)
+            fmDelete.Text = "Elimina contenitore"
+            ' 
+            ' DrawMenu
+            ' 
+            DrawMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {dmDesktop, dmLinks, dmFolder, sepDraw1, dmCancel})
+            DrawMenu.Name = "DrawMenu"
+            DrawMenu.Size = New System.Drawing.Size(284, 98)
+            ' 
+            ' dmDesktop
+            ' 
+            dmDesktop.Name = "dmDesktop"
+            dmDesktop.Size = New System.Drawing.Size(283, 22)
+            dmDesktop.Text = "Nuovo contenitore di icone del desktop"
+            ' 
+            ' dmLinks
+            ' 
+            dmLinks.Name = "dmLinks"
+            dmLinks.Size = New System.Drawing.Size(283, 22)
+            dmLinks.Text = "Nuovo contenitore di collegamenti"
+            ' 
+            ' dmFolder
+            ' 
+            dmFolder.Name = "dmFolder"
+            dmFolder.Size = New System.Drawing.Size(283, 22)
+            dmFolder.Text = "Nuovo contenitore di una cartella…"
+            ' 
+            ' sepDraw1
+            ' 
+            sepDraw1.Name = "sepDraw1"
+            sepDraw1.Size = New System.Drawing.Size(280, 6)
+            ' 
+            ' dmCancel
+            ' 
+            dmCancel.Name = "dmCancel"
+            dmCancel.Size = New System.Drawing.Size(283, 22)
+            dmCancel.Text = "Annulla"
+            ' 
+            ' sepMain4
+            ' 
+            sepMain4.Name = "sepMain4"
+            sepMain4.Size = New System.Drawing.Size(315, 6)
+            ' 
+            ' sepMain5
+            ' 
+            sepMain5.Name = "sepMain5"
+            sepMain5.Size = New System.Drawing.Size(315, 6)
+            ' 
+            ' sepMain6
+            ' 
+            sepMain6.Name = "sepMain6"
+            sepMain6.Size = New System.Drawing.Size(315, 6)
+            ' 
+            ' TrayMenus
+            ' 
+            AutoScaleDimensions = New System.Drawing.SizeF(96F, 96F)
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi
+            ClientSize = New System.Drawing.Size(400, 200)
+            Name = "TrayMenus"
+            ShowInTaskbar = False
+            Text = "Menu dell'icona vicino all'orologio (finestra mai mostrata)"
+            TrayMenu.ResumeLayout(False)
+            FenceMenu.ResumeLayout(False)
+            DrawMenu.ResumeLayout(False)
+            ResumeLayout(False)
 
         End Sub
 
@@ -442,6 +460,9 @@ Namespace UI
         Friend WithEvents fmSortByDateOldest As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByType As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByNameDesc As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents sepMain4 As System.Windows.Forms.ToolStripSeparator
+        Friend WithEvents sepMain5 As System.Windows.Forms.ToolStripSeparator
+        Friend WithEvents sepMain6 As System.Windows.Forms.ToolStripSeparator
     End Class
 
 End Namespace

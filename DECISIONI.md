@@ -86,6 +86,10 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
     - un'opzione "Mostra solo disponibili", selezionata di default quando la finestra è aperta da qui, che mostra nell'elenco solo gli elementi effettivamente esistenti (limitatamente ai percorsi locali o di rete SMB);
     - mostrare la descrizione prima del percorso.
 19. **"Gestisci elenco…" (finestra "Elenco collegamenti"):** aggiungere un pulsante per ordinare in ordine alfabetico le voci della categoria selezionata.
+20. **Contenitori di tipo Cartella:**
+    - diverse modalità di visualizzazione: icone (quella attuale) e dettaglio;
+    - nuovi ordinamenti: data di ultima modifica, crescente e decrescente;
+    - controllo sulla data di creazione dei file: se è palesemente errata, considerare quella di ultima modifica.
 
 ---
 

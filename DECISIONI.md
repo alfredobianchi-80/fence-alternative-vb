@@ -82,6 +82,9 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
 Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e discutere più avanti):
 
 17. **Margine inferiore del contenitore:** ridurre al minimo lo spazio tra il basso dei collegamenti e il bordo del contenitore.
+18. **"Nuovo collegamento da elenco…":**
+    - un'opzione "Mostra solo disponibili", selezionata di default quando la finestra è aperta da qui, che mostra nell'elenco solo gli elementi effettivamente esistenti (limitatamente ai percorsi locali o di rete SMB);
+    - mostrare la descrizione prima del percorso.
 
 ---
 

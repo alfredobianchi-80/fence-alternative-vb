@@ -153,6 +153,35 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 
 ---
 
+## 2026-12-15 — Documento di presentazione aggiornato alla versione 0.11.6
+
+### Cosa è stato fatto
+- `Documentazione/Fence Alternative VB - Presentazione.docx` aggiornato alla 0.11.6 (17 pagine, prima 16), solo italiano e per
+  l'utente finale: copertina; altezza adattata alle icone; elenco collegamenti ("Ordina A→Z", colonne, "Mostra solo
+  disponibili"); contenitori Cartella (vista Dettagli, ordinamento per data di modifica, data di creazione errata, menu con
+  "Visualizza"); ordinamento; istantanee (copia prima del ripristino fra le automatiche, "Apri cartella", istantanea di base);
+  menu del desktop; tabelle delle Impostazioni (scheda Contenitori) e di "Configura contenitore" (Visualizzazione, altezza
+  adattata, ordinamenti).
+- Schermate nuove o rifatte dall'utente: `menu-programma.png`, `istantanee.png`, `elenco-collegamenti.png`,
+  `nuovo-da-elenco.png`, `cartella-dettagli.png` (nuova), `configura-cartella.png` (nuova), `menu-contenitore-cartella.png`
+  (nuova, al posto di `menu-ordina-cartella.png` nel documento).
+
+### Perché
+- Richiesta dell'utente del 15/12, piano approvato ("procedi come consigliato. schermate aggiornate").
+
+### File coinvolti
+- `Documentazione/Fence Alternative VB - Presentazione.docx`, `Documentazione/schermate/*.png` (7 file), `DECISIONI.md`
+
+### Questioni aperte
+- `impostazioni-contenitori.png` è stata sostituita per errore con la finestra "Configura contenitore – Cartella" (uguale a
+  `configura-cartella.png`): nel documento resta la schermata precedente della scheda Contenitori (senza "Altezza adattata" e
+  senza la sezione "Elenco collegamenti", descritte nella tabella) e la modifica del file non è stata inclusa nel commit. Da
+  rifare: Impostazioni → scheda Contenitori.
+- Nella finestra "Configura contenitore" la casella Ordina è stretta e il testo "Per data di modifica (dal più recente)" si
+  vede tagliato (visto nella schermata): da allargare.
+
+---
+
 ## 2026-12-14 — Versione 0.11.5: istantanea di base (richiesta n. 3)
 
 ### Cosa è stato fatto

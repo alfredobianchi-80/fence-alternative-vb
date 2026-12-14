@@ -269,6 +269,69 @@ Namespace Model
             PruneAutoSnapshots(keep)
         End Sub
 
+        ' ---- Copia prima del ripristino ----
+
+        ''' <summary>Nome del file della copia salvata prima di ogni ripristino, nella cartella dei salvataggi automatici.</summary>
+        Public Const BeforeRestoreFileName As String = "prima-del-ripristino.json"
+
+        ''' <summary>Nome usato fino alla 0.11.1, nella cartella delle istantanee manuali.</summary>
+        Private Const LegacyBeforeRestoreFileName As String = "_automatica-prima-del-ripristino.json"
+
+        ''' <summary>È la copia salvata prima dell'ultimo ripristino?</summary>
+        Public Shared Function IsBeforeRestore(s As Snapshot) As Boolean
+            Return s?.FilePath IsNot Nothing AndAlso String.Equals(Path.GetFileName(s.FilePath), BeforeRestoreFileName, StringComparison.OrdinalIgnoreCase)
+        End Function
+
+        ''' <summary>
+        ''' Salva la copia prima del ripristino tra i salvataggi automatici, sempre nello stesso file (sovrascritto);
+        ''' non viene cancellata dalla pulizia dei salvataggi automatici.
+        ''' </summary>
+        Public Shared Sub SaveBeforeRestoreSnapshot(s As Snapshot, Optional image As System.Drawing.Bitmap = Nothing)
+            Directory.CreateDirectory(AppPaths.AutoSnapshotsDir)
+            s.IsAutomatic = True
+            s.FilePath = Path.Combine(AppPaths.AutoSnapshotsDir, BeforeRestoreFileName)
+            WriteAtomic(s.FilePath, JsonSerializer.Serialize(s, Options))
+            If image Is Nothing Then
+                ' niente immagine nuova: non lasciare quella del ripristino precedente
+                Try
+                    If File.Exists(s.ImagePath) Then File.Delete(s.ImagePath)
+                Catch ex As Exception
+                    Log.Error($"Cancellazione dell'immagine {s.ImagePath}", ex)
+                End Try
+            Else
+                SaveImage(s, image)
+            End If
+        End Sub
+
+        ''' <summary>
+        ''' Passaggio dalla 0.11.1: la copia prima del ripristino stava fra le istantanee manuali; viene spostata fra i
+        ''' salvataggi automatici (se ce n'è già una, resta la più recente).
+        ''' </summary>
+        Public Shared Sub MigrateBeforeRestoreSnapshot()
+            Try
+                Dim oldJson = Path.Combine(AppPaths.SnapshotsDir, LegacyBeforeRestoreFileName)
+                If Not File.Exists(oldJson) Then Return
+                Dim oldJpg = Path.ChangeExtension(oldJson, ".jpg")
+                Dim newJson = Path.Combine(AppPaths.AutoSnapshotsDir, BeforeRestoreFileName)
+                Dim newJpg = Path.ChangeExtension(newJson, ".jpg")
+                If File.Exists(newJson) AndAlso File.GetLastWriteTimeUtc(newJson) >= File.GetLastWriteTimeUtc(oldJson) Then
+                    File.Delete(oldJson) ' quella nuova è più recente
+                    If File.Exists(oldJpg) Then File.Delete(oldJpg)
+                    Return
+                End If
+                Directory.CreateDirectory(AppPaths.AutoSnapshotsDir)
+                File.Move(oldJson, newJson, overwrite:=True)
+                If File.Exists(oldJpg) Then
+                    File.Move(oldJpg, newJpg, overwrite:=True)
+                ElseIf File.Exists(newJpg) Then
+                    File.Delete(newJpg)
+                End If
+                Log.Info("Copia prima del ripristino spostata fra i salvataggi automatici")
+            Catch ex As Exception
+                Log.Error("Spostamento della copia prima del ripristino", ex)
+            End Try
+        End Sub
+
         ''' <summary>Salva l'immagine del desktop accanto all'istantanea (se c'è).</summary>
         Private Shared Sub SaveImage(s As Snapshot, image As System.Drawing.Bitmap)
             If image Is Nothing OrElse s.ImagePath Is Nothing Then Return
@@ -282,7 +345,8 @@ Namespace Model
         ''' <summary>Tiene solo i salvataggi automatici più recenti.</summary>
         Public Shared Sub PruneAutoSnapshots(keep As Integer)
             keep = Math.Clamp(keep, 1, 200)
-            For Each old In LoadAutoSnapshots().Skip(keep)
+            ' la copia prima del ripristino non conta e non si cancella: è una sola, sovrascritta a ogni ripristino
+            For Each old In LoadAutoSnapshots().Where(Function(x) Not IsBeforeRestore(x)).Skip(keep)
                 Try
                     DeleteSnapshot(old)
                 Catch ex As Exception

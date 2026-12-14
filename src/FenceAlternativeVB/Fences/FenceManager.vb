@@ -318,7 +318,8 @@ Namespace Fences
             Settings.DefaultTitleFontSize = Fence.ClampTitleFontSize(Settings.DefaultTitleFontSize)
             CheckShowHiddenAtStartup(askShowHidden)
             _hiddenByApp.UnionWith(_state.HiddenByApp)
-            Dim lastAuto = Storage.LoadAutoSnapshots().FirstOrDefault()
+            Storage.MigrateBeforeRestoreSnapshot()
+            Dim lastAuto = Storage.LoadAutoSnapshots().FirstOrDefault(Function(x) Not Storage.IsBeforeRestore(x))
             If lastAuto IsNot Nothing Then _lastAutoFingerprint = Storage.Fingerprint(lastAuto.Layout)
             For Each kv In _state.Current.Icons
                 _looseRel(kv.Key) = kv.Value

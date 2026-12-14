@@ -15,7 +15,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
-- **Versione:** 0.11.1 (dal 14/12/2026).
+- **Versione:** 0.11.2 (dal 14/12/2026).
 - **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. **Elenco collegamenti** (`elenco.json`, dal 14/12): elementi predefiniti con categoria, descrizione e icona nel file, gestiti nella finestra "Elenco collegamenti"; "Nuovo collegamento da elenco…" ne aggiunge copie che ricordano l'origine (`SourceId`) e si riallineano con "Aggiorna dall'elenco" o dopo la modifica dell'elemento; "Aggiungi all'elenco" dal menu degli elementi; l'elenco non fa parte delle istantanee. **Elenco di base** (dal 14/12, 0.10.0): file `http(s)://`, di rete o locale indicato nelle Impostazioni (stesso formato di `elenco.json`, preparato con "Esporta…"), letto all'avvio, a intervalli o con "Aggiorna ora"; i suoi elementi (con `Origin`) sono in sola lettura e aggiunti/sostituiti/tolti a ogni aggiornamento; gli elementi personali non vengono toccati; le copie nei contenitori non cambiano da sole. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data di creazione (quella di modifica se la creazione è prima del 1980 o nel futuro), data di modifica o tipo; vista Icone o Dettagli (dalla 0.11: nome, data di modifica, tipo, dimensione, intestazioni cliccabili); ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); altezza adattata alle righe di icone (dalla 0.11, fino all'altezza dello schermo; margine sotto l'ultima riga di 2 pixel); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti, Cartella…), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
@@ -149,6 +149,37 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
   `Environment.NewLine`, come in `Util/Log.vb` (scartati `Imports Microsoft.VisualBasic`, contrario alla scelta del progetto, e
   le righe vuote nel testo della lingua). La compilazione di prova ora usa gli stessi Imports del progetto.
 - Documento di presentazione da aggiornare (0.8–0.10). **→ Fatto il 14/12.**
+
+---
+
+## 2026-12-14 — Versione 0.11.2: copia "prima del ripristino" fra i salvataggi automatici
+
+### Cosa è stato fatto
+- La copia di sicurezza salvata prima di ogni ripristino ("Automatica – prima del ripristino") era scritta nella cartella delle
+  istantanee manuali (`Istantanee\_automatica-prima-del-ripristino.json`): il tipo, ricavato dalla cartella, risultava
+  "Manuale" in "Gestisci istantanee" (fuori dal filtro "Solo automatiche") e la copia compariva fra le istantanee con nome nel
+  menu Ripristina.
+- Ora è salvata fra i salvataggi automatici, sempre nello stesso file `Istantanee\Automatiche\prima-del-ripristino.json`
+  (con la sua immagine), sovrascritto a ogni ripristino (`Storage.SaveBeforeRestoreSnapshot`). È **esclusa dalla pulizia** dei
+  salvataggi automatici (non conta fra i 20 conservati) e non è usata come "ultimo salvataggio automatico" per evitare i doppioni.
+- **Passaggio dalla 0.11.1** all'avvio (`Storage.MigrateBeforeRestoreSnapshot`): la copia nella cartella delle manuali (file
+  `.json` e `.jpg`) viene spostata fra le automatiche; se c'è già una copia nuova più recente, quella vecchia viene cancellata.
+- Versione 0.11.2.
+
+### Perché
+- Segnalazione dell'utente (la copia "prima del ripristino" restava "Manuale", verificato su Windows). Scelte dell'utente:
+  soluzione B (salvarla fra le automatiche; scartata A, riconoscerla dal nome lasciandola fra le manuali, che richiedeva regole
+  speciali sia nella finestra sia nel menu) e una sola copia sovrascritta (scartata una copia per ogni ripristino soggetta alla
+  pulizia).
+- L'anteprima nera segnalata insieme non si è ripresentata (verifica dell'utente del 14/12).
+
+### File coinvolti
+- `Model/Storage.vb`, `UI/TrayApp.vb`, `Fences/FenceManager.vb`, `FenceAlternativeVB.vbproj`, `UI/AboutForm.vb`,
+  `UI/AboutForm.Designer.vb`, `DECISIONI.md`
+
+### Questioni aperte
+- Da provare su Windows: ripristino di un'istantanea, poi "Gestisci istantanee" con filtro "Solo automatiche" e menu
+  Ripristina ▸ Salvataggi automatici; passaggio della copia vecchia all'avvio.
 
 ---
 
@@ -664,7 +695,7 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 ### Questioni aperte
 - Il documento va aggiornato quando cambiano funzioni o finestre (in particolare quando si realizzano le richieste in attesa).
 - `README.md` descrive ancora le voci di menu precedenti a "Configura contenitore…" (Colori, Opacità dello sfondo nel menu del contenitore): da allineare.
-- Visto nelle schermate: la copia automatica prima del ripristino ("Automatica – prima del ripristino") compare come tipo "Manuale" in "Gestisci istantanee" e quindi non rientra nel filtro "Solo automatiche"; l'anteprima di quella schermata è in gran parte nera. Da verificare. **14/12: l'utente ha verificato che l'anteprima delle istantanee manuali è corretta (anteprima nera non riprodotta); resta da verificare il tipo "Manuale" della copia prima del ripristino.**
+- Visto nelle schermate: la copia automatica prima del ripristino ("Automatica – prima del ripristino") compare come tipo "Manuale" in "Gestisci istantanee" e quindi non rientra nel filtro "Solo automatiche"; l'anteprima di quella schermata è in gran parte nera. Da verificare. **14/12: anteprima nera non riprodotta (verifica dell'utente); tipo "Manuale" confermato e corretto nella 0.11.2.**
 
 ---
 

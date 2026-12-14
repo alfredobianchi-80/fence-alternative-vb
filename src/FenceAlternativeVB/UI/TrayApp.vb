@@ -595,10 +595,10 @@ Namespace UI
         ''' <summary>Prima di ripristinare salva la disposizione attuale, così si può tornare indietro.</summary>
         Private Function RestoreWithBackup(s As Snapshot) As Boolean
             Try
+                ' fra i salvataggi automatici, sempre nello stesso file (una sola copia, esclusa dalla pulizia)
                 Dim backup = _manager.CreateSnapshot(L.T("snapshot.autoBeforeRestore"))
-                backup.FilePath = Path.Combine(AppPaths.SnapshotsDir, "_automatica-prima-del-ripristino.json")
                 Using backupImage = DesktopCapture.Capture()
-                    Storage.SaveSnapshot(backup, backupImage)
+                    Storage.SaveBeforeRestoreSnapshot(backup, backupImage)
                 End Using
             Catch ex As Exception
                 Log.Error("Copia di sicurezza prima del ripristino", ex)

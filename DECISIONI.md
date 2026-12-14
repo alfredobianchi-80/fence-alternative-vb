@@ -79,6 +79,10 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
     - i dati dei collegamenti creati nei contenitori di collegamenti.
     *Collegata ai punti 13, 14 e 15: da analizzare insieme.* **→ Realizzata nella 0.8.0 (13/12): `impostazioni.json`, `contenitori.json`, `collegamenti.json`; i punti 13 e 14 restano da fare.**
 
+Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e discutere più avanti):
+
+17. **Margine inferiore del contenitore:** ridurre al minimo lo spazio tra il basso dei collegamenti e il bordo del contenitore.
+
 ---
 
 ## 2026-12-14 — Versione 0.10.0: elenco collegamenti di base aggiornato da HTTP/SMB

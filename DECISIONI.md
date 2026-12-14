@@ -664,7 +664,7 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 ### Questioni aperte
 - Il documento va aggiornato quando cambiano funzioni o finestre (in particolare quando si realizzano le richieste in attesa).
 - `README.md` descrive ancora le voci di menu precedenti a "Configura contenitore…" (Colori, Opacità dello sfondo nel menu del contenitore): da allineare.
-- Visto nelle schermate: la copia automatica prima del ripristino ("Automatica – prima del ripristino") compare come tipo "Manuale" in "Gestisci istantanee" e quindi non rientra nel filtro "Solo automatiche"; l'anteprima di quella schermata è in gran parte nera. Da verificare.
+- Visto nelle schermate: la copia automatica prima del ripristino ("Automatica – prima del ripristino") compare come tipo "Manuale" in "Gestisci istantanee" e quindi non rientra nel filtro "Solo automatiche"; l'anteprima di quella schermata è in gran parte nera. Da verificare. **14/12: l'utente ha verificato che l'anteprima delle istantanee manuali è corretta (anteprima nera non riprodotta); resta da verificare il tipo "Manuale" della copia prima del ripristino.**
 
 ---
 

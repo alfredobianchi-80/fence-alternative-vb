@@ -255,8 +255,10 @@ Namespace Fences
         ''' </summary>
         Private Function DetailsColumns() As List(Of DetailsColumn)
             Dim c = ContentRect
-            Dim iconArea As Integer = S(22), minName As Integer = S(110)
-            Dim dateW As Integer = S(112), typeW As Integer = S(110), sizeW As Integer = S(72)
+            Dim iconArea As Integer = S(22)
+            ' larghezze misurate con il carattere del contenitore (non fisse: con caratteri grandi il testo non si tronca)
+            Dim w = DetailsWidths()
+            Dim minName As Integer = w.NameMin, dateW As Integer = w.DateW, typeW As Integer = w.TypeW, sizeW As Integer = w.SizeW
             Dim avail As Integer = c.Width - iconArea
             Dim showDate As Boolean = avail >= minName + dateW
             Dim showSize As Boolean = avail >= minName + dateW + sizeW
@@ -279,6 +281,37 @@ Namespace Fences
             cols.Add(New DetailsColumn With {.Kind = 0, .X = c.X, .Width = right - c.X})
             cols.AddRange(tail)
             Return cols
+        End Function
+
+        ' larghezze delle colonne della vista Dettagli, ricalcolate solo quando cambiano carattere, DPI o lingua
+        Private _detailsWidthsKey As String
+        Private _detailsWidths As (NameMin As Integer, DateW As Integer, TypeW As Integer, SizeW As Integer)
+
+        ''' <summary>
+        ''' Larghezze delle colonne misurate con il carattere dei nomi: la data di prova nel formato breve del PC (senza
+        ''' secondi), la dimensione più lunga ("999,9 MB"), un tipo di esempio e le intestazioni (con la freccia
+        ''' dell'ordinamento), più il margine usato nel disegno; il nome ha spazio per circa 12 caratteri.
+        ''' </summary>
+        Private Function DetailsWidths() As (NameMin As Integer, DateW As Integer, TypeW As Integer, SizeW As Integer)
+            Dim spec = _fence.LabelFont
+            Dim key = $"{spec.Family}|{spec.Size}|{spec.Style}|{_fence.Dpi}|{Globalization.CultureInfo.CurrentCulture.Name}|{L.T("details.modified")}"
+            If key = _detailsWidthsKey Then Return _detailsWidths
+            Using font As Font = _fence.CreateLabelFont(_fence.Dpi)
+                Using bmp As New Bitmap(1, 1)
+                    Using g = Graphics.FromImage(bmp)
+                        Dim measure = Function(text As String) CInt(Math.Ceiling(g.MeasureString(text, font).Width))
+                        Dim pad As Integer = S(10) ' S(4) a sinistra e a destra nel disegno, più un piccolo margine
+                        Dim sampleDate = New DateTime(2026, 12, 28, 23, 59, 0).ToString("g")
+                        Dim dateW = Math.Max(measure(sampleDate), measure(L.T("details.modified") & " ▼")) + pad
+                        Dim sizeW = Math.Max(measure(FormatSize(CLng(999.9 * 1024 * 1024))), measure(L.T("details.size"))) + pad
+                        Dim typeW = Math.Max(measure(ShellItems.TypeName(".txt", False)), measure(L.T("details.type") & " ▲")) + pad
+                        Dim nameMin = measure("Abcdefghijkl") + S(8)
+                        _detailsWidths = (nameMin, dateW, typeW, sizeW)
+                    End Using
+                End Using
+            End Using
+            _detailsWidthsKey = key
+            Return _detailsWidths
         End Function
 
         ''' <summary>Dimensione come in Esplora file (KB arrotondati per eccesso, poi MB e GB con un decimale).</summary>

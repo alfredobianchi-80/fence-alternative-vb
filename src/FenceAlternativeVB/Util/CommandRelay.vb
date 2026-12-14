@@ -24,6 +24,7 @@ Namespace Util
         Public Const About As String = "informazioni"
         Public Const ManageSnapshots As String = "gestisci-istantanee"
         Public Const SaveSnapshot As String = "salva-istantanea"
+        Public Const RestoreBaseSnapshot As String = "ripristina-istantanea-base"
 
         Public Shared ReadOnly All As String() = {NewFence, NewLinksFence, NewFolderFence, Settings, About, ManageSnapshots, SaveSnapshot}
 

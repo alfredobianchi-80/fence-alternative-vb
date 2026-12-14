@@ -107,7 +107,7 @@ Namespace UI
             Me.versionLabel.Name = "versionLabel"
             Me.versionLabel.Size = New System.Drawing.Size(150, 15)
             Me.versionLabel.TabIndex = 1
-            Me.versionLabel.Text = "Versione 0.11.3"
+            Me.versionLabel.Text = "Versione 0.11.5"
             '
             'builtLabel
             '

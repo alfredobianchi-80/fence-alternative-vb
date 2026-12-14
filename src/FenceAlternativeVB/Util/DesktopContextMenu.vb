@@ -48,6 +48,7 @@ Namespace Util
                     Add(root, "03", CommandRelay.About, L.T("menu.about"), 0)
                     Add(root, "04", CommandRelay.ManageSnapshots, L.T("menu.manageSnapshots"), SeparatorBefore)
                     Add(root, "05", CommandRelay.SaveSnapshot, L.T("menu.saveSnapshot"), 0)
+                    Add(root, "06", CommandRelay.RestoreBaseSnapshot, L.T("menu.restoreBase"), 0)
                 End Using
             Catch ex As Exception
                 Log.Error("Scrittura della voce nel menu del desktop", ex)

@@ -118,6 +118,7 @@ Namespace UI
                 Case CommandRelay.About : ShowAbout()
                 Case CommandRelay.ManageSnapshots : ShowSnapshots()
                 Case CommandRelay.SaveSnapshot : SaveSnapshot()
+                Case CommandRelay.RestoreBaseSnapshot : RestoreBaseSnapshot()
             End Select
         End Sub
 
@@ -165,6 +166,7 @@ Namespace UI
                                        End Sub
             AddHandler m.miSaveSnapshot.Click, Sub(s, e) SaveSnapshot()
             AddHandler m.miManageSnapshots.Click, Sub(s, e) ShowSnapshots()
+            AddHandler m.miRestoreBase.Click, Sub(s, e) RestoreBaseSnapshot()
             AddHandler m.miSettings.Click, Sub(s, e) ShowSettings()
             AddHandler m.miCatalog.Click, Sub(s, e) ShowCatalog()
             AddHandler m.miAutostart.Click, Sub(s, e) SetAutostart(Not Autostart.IsEnabled)
@@ -208,9 +210,14 @@ Namespace UI
             If snaps.Count = 0 Then
                 _menus.miRestore.DropDownItems.Add(New ToolStripMenuItem(L.T("menu.noSnapshots")) With {.Enabled = False})
             End If
+            Dim baseFile = _manager.Settings.BaseSnapshotFile
             For Each s In snaps.Take(15)
-                _menus.miRestore.DropDownItems.Add(RestoreItem(s, $"{s.Name}   ({s.Created:g})"))
+                Dim item = RestoreItem(s, $"{s.Name}   ({s.Created:g})")
+                ' l'istantanea di base con il segno di spunta
+                item.Checked = Not String.IsNullOrEmpty(baseFile) AndAlso String.Equals(Path.GetFileName(s.FilePath), baseFile, StringComparison.OrdinalIgnoreCase)
+                _menus.miRestore.DropDownItems.Add(item)
             Next
+            _menus.miRestoreBase.Enabled = Storage.FindBaseSnapshot(baseFile) IsNot Nothing
 
             ' salvataggi automatici in un sottomenu
             _menus.miRestore.DropDownItems.Add(New ToolStripSeparator())
@@ -278,6 +285,7 @@ Namespace UI
                                                If _menuFence IsNot Nothing Then _manager.SetLockSize(_menuFence, Not _menuFence.LockSize)
                                            End Sub
             AddHandler m.fmProgramSettings.Click, Sub(s, e) ShowSettings()
+            AddHandler m.fmRestoreBase.Click, Sub(s, e) RestoreBaseSnapshot()
             AddHandler m.fmNewLink.Click, Sub(s, e)
                                               If _menuFence IsNot Nothing Then ShowLinkItemForm(_menuFence, Nothing)
                                           End Sub
@@ -324,6 +332,7 @@ Namespace UI
             _menus.fmLockSize.Checked = f.LockSize
             ' contenuto congelato: niente riordino né eliminazione del contenitore (che riporterebbe fuori le icone)
             _menus.fmDelete.Enabled = Not f.Frozen
+            _menus.fmRestoreBase.Enabled = Storage.FindBaseSnapshot(_manager.Settings.BaseSnapshotFile) IsNot Nothing
             ' "Nuovo collegamento…" solo nei contenitori di collegamenti
             _menus.fmNewLink.Visible = f.IsLinks
             _menus.fmNewLink.Enabled = Not f.Frozen
@@ -605,6 +614,26 @@ Namespace UI
             End Try
             Return _manager.RestoreSnapshot(s)
         End Function
+
+        ''' <summary>
+        ''' "Ripristina istantanea di base": copia "prima del ripristino" e ripristino immediato, senza conferma; poi un
+        ''' avviso. Se l'istantanea di base non c'è (mai scelta o eliminata) lo dice.
+        ''' </summary>
+        Private Sub RestoreBaseSnapshot()
+            Dim s = Storage.FindBaseSnapshot(_manager.Settings.BaseSnapshotFile)
+            If s Is Nothing Then
+                If Not String.IsNullOrEmpty(_manager.Settings.BaseSnapshotFile) Then
+                    _manager.Settings.BaseSnapshotFile = "" ' il file non esiste più
+                    _manager.SaveNow()
+                End If
+                MessageBox.Show(L.T("snapshot.noBase"), Program.DisplayName, MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Dim ok = RestoreWithBackup(s)
+            _tray.ShowBalloonTip(5000, Program.DisplayName,
+                                 If(ok, L.F("snapshot.baseRestored", s.Name, L.T("snapshot.autoBeforeRestore")), L.T("snapshots.restoreDeferred")),
+                                 ToolTipIcon.Info)
+        End Sub
 
         Private Sub ShowSnapshots()
             Using form As New SnapshotsForm(AddressOf RestoreWithBackup, AddressOf _manager.CreateSnapshot, _manager.Settings)

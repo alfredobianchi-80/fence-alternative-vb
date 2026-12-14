@@ -330,5 +330,10 @@
   "details.modified": "Date modified",
   "details.type": "Type",
   "details.size": "Size",
-  "snapshots.openFolder": "Open folder"
+  "snapshots.openFolder": "Open folder",
+  "menu.restoreBase": "Restore base snapshot",
+  "snapshots.setBase": "Set as base",
+  "snapshots.unsetBase": "Remove as base",
+  "snapshot.noBase": "There is no base snapshot.\n\nChoose one in \"Manage snapshots\" with the \"Set as base\" button (named snapshots only).",
+  "snapshot.baseRestored": "Base snapshot \"{0}\" restored. The previous layout is in the automatic saves (\"{1}\")."
 }

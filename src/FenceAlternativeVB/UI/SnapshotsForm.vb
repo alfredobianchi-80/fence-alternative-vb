@@ -103,6 +103,7 @@ Namespace UI
 
         Private Sub snapshotList_SelectedIndexChanged(sender As Object, e As EventArgs) Handles snapshotList.SelectedIndexChanged
             UpdatePreview()
+            UpdateBaseButton()
         End Sub
 
         Private Sub preview_DoubleClick(sender As Object, e As EventArgs) Handles previewPictureBox.DoubleClick, previewLabel.DoubleClick, previewHost.DoubleClick
@@ -119,6 +120,29 @@ Namespace UI
 
         Private Sub buttonRestore_Click(sender As Object, e As EventArgs) Handles buttonRestore.Click
             DoRestore()
+        End Sub
+
+        ' ---------------------------------------------------------------- Istantanea di base
+
+        ''' <summary>È l'istantanea di base (solo quelle con nome, nella cartella Istantanee)?</summary>
+        Private Function IsBase(s As Snapshot) As Boolean
+            Return s IsNot Nothing AndAlso Not s.IsAutomatic AndAlso s.FilePath IsNot Nothing AndAlso
+                   Not String.IsNullOrEmpty(_settings.BaseSnapshotFile) AndAlso
+                   String.Equals(Path.GetFileName(s.FilePath), _settings.BaseSnapshotFile, StringComparison.OrdinalIgnoreCase)
+        End Function
+
+        ''' <summary>Pulsante "Imposta come base" / "Togli come base", secondo l'istantanea selezionata.</summary>
+        Private Sub UpdateBaseButton()
+            Dim s = Selected
+            buttonBase.Enabled = s IsNot Nothing AndAlso Not s.IsAutomatic
+            buttonBase.Text = L.T(If(IsBase(s), "snapshots.unsetBase", "snapshots.setBase"))
+        End Sub
+
+        Private Sub buttonBase_Click(sender As Object, e As EventArgs) Handles buttonBase.Click
+            Dim s = Selected
+            If s Is Nothing OrElse s.IsAutomatic OrElse s.FilePath Is Nothing Then Return
+            _settings.BaseSnapshotFile = If(IsBase(s), "", Path.GetFileName(s.FilePath))
+            Populate()
         End Sub
 
         Private Sub buttonRename_Click(sender As Object, e As EventArgs) Handles buttonRename.Click
@@ -230,8 +254,9 @@ Namespace UI
                     Case 1 : If Not s.IsAutomatic Then Continue For
                     Case 2 : If s.IsAutomatic Then Continue For
                 End Select
+                ' l'istantanea di base è segnata con una stella accanto al nome
                 Dim item As New ListViewItem(New String() {
-                    s.Name, L.T(If(s.IsAutomatic, "snapshots.typeAuto", "snapshots.typeManual")),
+                    If(IsBase(s), "★ " & s.Name, s.Name), L.T(If(s.IsAutomatic, "snapshots.typeAuto", "snapshots.typeManual")),
                     s.Created.ToString("g"), s.Layout.Fences.Count.ToString(), s.Monitors
                 }) With {.Tag = s}
                 snapshotList.Items.Add(item)
@@ -239,6 +264,7 @@ Namespace UI
             Next
             snapshotList.EndUpdate()
             UpdatePreview()
+            UpdateBaseButton()
         End Sub
 
         Private ReadOnly Property Selected As Snapshot
@@ -283,6 +309,7 @@ Namespace UI
             If s Is Nothing Then Return
             If MessageBox.Show(Me, L.F("snapshots.confirmDelete", s.Name), L.T("snapshots.deleteTitle"),
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            If IsBase(s) Then _settings.BaseSnapshotFile = "" ' eliminata: non c'è più un'istantanea di base
             Storage.DeleteSnapshot(s)
             Reload()
         End Sub

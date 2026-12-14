@@ -33,6 +33,7 @@ Namespace UI
             commandsPanel = New System.Windows.Forms.FlowLayoutPanel()
             buttonSaveCurrent = New System.Windows.Forms.Button()
             buttonRestore = New System.Windows.Forms.Button()
+            buttonBase = New System.Windows.Forms.Button()
             buttonRename = New System.Windows.Forms.Button()
             buttonDelete = New System.Windows.Forms.Button()
             buttonExport = New System.Windows.Forms.Button()
@@ -62,6 +63,7 @@ Namespace UI
             commandsPanel.AutoSize = True
             commandsPanel.Controls.Add(buttonSaveCurrent)
             commandsPanel.Controls.Add(buttonRestore)
+            commandsPanel.Controls.Add(buttonBase)
             commandsPanel.Controls.Add(buttonRename)
             commandsPanel.Controls.Add(buttonDelete)
             commandsPanel.Controls.Add(buttonExport)
@@ -100,6 +102,17 @@ Namespace UI
             buttonRestore.TabIndex = 1
             buttonRestore.Text = "Ripristina"
             buttonRestore.UseVisualStyleBackColor = True
+            ' 
+            ' buttonBase
+            ' 
+            buttonBase.AutoSize = True
+            buttonBase.Margin = New System.Windows.Forms.Padding(0, 0, 6, 6)
+            buttonBase.MinimumSize = New System.Drawing.Size(100, 30)
+            buttonBase.Name = "buttonBase"
+            buttonBase.Size = New System.Drawing.Size(140, 30)
+            buttonBase.TabIndex = 2
+            buttonBase.Text = "Imposta come base"
+            buttonBase.UseVisualStyleBackColor = True
             ' 
             ' buttonRename
             ' 
@@ -350,6 +363,7 @@ Namespace UI
         Friend WithEvents commandsPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents buttonSaveCurrent As System.Windows.Forms.Button
         Friend WithEvents buttonRestore As System.Windows.Forms.Button
+        Friend WithEvents buttonBase As System.Windows.Forms.Button
         Friend WithEvents buttonRename As System.Windows.Forms.Button
         Friend WithEvents buttonDelete As System.Windows.Forms.Button
         Friend WithEvents buttonExport As System.Windows.Forms.Button

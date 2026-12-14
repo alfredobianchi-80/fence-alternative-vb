@@ -330,5 +330,10 @@
   "details.modified": "Data modifica",
   "details.type": "Tipo",
   "details.size": "Dimensione",
-  "snapshots.openFolder": "Apri cartella"
+  "snapshots.openFolder": "Apri cartella",
+  "menu.restoreBase": "Ripristina istantanea di base",
+  "snapshots.setBase": "Imposta come base",
+  "snapshots.unsetBase": "Togli come base",
+  "snapshot.noBase": "Non c'è un'istantanea di base.\n\nSceglila in \"Gestisci istantanee\" con il pulsante \"Imposta come base\" (solo istantanee con nome).",
+  "snapshot.baseRestored": "Ripristinata l'istantanea di base \"{0}\". La disposizione precedente è nei salvataggi automatici (\"{1}\")."
 }

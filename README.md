@@ -248,7 +248,13 @@ Eliminando un contenitore, i suoi file tornano visibili nell'area che occupava.
 
 - La disposizione (contenitori, loro contenuto, posizioni delle icone libere) si salva da sola a ogni modifica.
 - **Salva istantanea…** / **Ripristina istantanea** / **Gestisci istantanee…** permettono di salvare e ripristinare
-  disposizioni con un nome, esportarle e importarle. Prima di ogni ripristino viene salvata la disposizione attuale.
+  disposizioni con un nome, esportarle e importarle. Prima di ogni ripristino viene salvata la disposizione attuale
+  (copia "Automatica – prima del ripristino", fra i salvataggi automatici: una sola, sostituita a ogni ripristino).
+  **Apri cartella** apre in Esplora file la cartella dell'istantanea selezionata.
+- **Istantanea di base:** in **Gestisci istantanee…** il pulsante **Imposta come base** sceglie un'istantanea con nome
+  (segnata con ★; **Togli come base** la toglie). **Ripristina istantanea di base** (menu del programma, menu del
+  contenitore, menu del clic destro sul desktop) la ripristina subito, senza domande: prima viene salvata la copia
+  "prima del ripristino", quindi si può sempre tornare indietro.
 - **Salvataggi automatici:** quando la disposizione non cambia più per un po' (30 secondi, regolabili in **Impostazioni**),
   il programma salva da solo un'istantanea "Salvataggio automatico" con data e ora. Ne conserva un numero fisso
   (20, regolabile da 1 a 200) e cancella i più vecchi. Una disposizione identica all'ultima non viene salvata di nuovo.
@@ -271,7 +277,7 @@ le istruzioni sono in `Lingue\LEGGIMI.txt`.
 ### Menu del clic destro sul desktop
 
 Clic destro su un punto vuoto del desktop → **Fence Alternative VB**, con: **Nuovo contenitore** e
-**Nuovo contenitore di collegamenti**, **Nuovo contenitore di una cartella…** (creati dove hai fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**.
+**Nuovo contenitore di collegamenti**, **Nuovo contenitore di una cartella…** (creati dove hai fatto clic destro), **Impostazioni…**, **Informazioni…**, **Gestisci istantanee…**, **Salva istantanea…**, **Ripristina istantanea di base**.
 Su Windows 11 la voce è nel menu classico: **Mostra altre opzioni** (o Maiusc+clic destro).
 Se il programma non è aperto, viene avviato ed esegue il comando. La voce si toglie in **Impostazioni**
 ("Voce "Fence Alternative VB" nel menu del clic destro sul desktop"); è scritta in

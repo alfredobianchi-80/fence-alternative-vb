@@ -15,7 +15,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
-- **Versione:** 0.11.3 (dal 14/12/2026).
+- **Versione:** 0.11.5 (dal 14/12/2026).
 - **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. **Elenco collegamenti** (`elenco.json`, dal 14/12): elementi predefiniti con categoria, descrizione e icona nel file, gestiti nella finestra "Elenco collegamenti"; "Nuovo collegamento da elenco…" ne aggiunge copie che ricordano l'origine (`SourceId`) e si riallineano con "Aggiorna dall'elenco" o dopo la modifica dell'elemento; "Aggiungi all'elenco" dal menu degli elementi; l'elenco non fa parte delle istantanee. **Elenco di base** (dal 14/12, 0.10.0): file `http(s)://`, di rete o locale indicato nelle Impostazioni (stesso formato di `elenco.json`, preparato con "Esporta…"), letto all'avvio, a intervalli o con "Aggiorna ora"; i suoi elementi (con `Origin`) sono in sola lettura e aggiunti/sostituiti/tolti a ogni aggiornamento; gli elementi personali non vengono toccati; le copie nei contenitori non cambiano da sole. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data di creazione (quella di modifica se la creazione è prima del 1980 o nel futuro), data di modifica o tipo; vista Icone o Dettagli (dalla 0.11: nome, data di modifica, tipo, dimensione, intestazioni cliccabili); ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); altezza adattata alle righe di icone (dalla 0.11, fino all'altezza dello schermo; margine sotto l'ultima riga di 2 pixel); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti, Cartella…), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
@@ -30,7 +30,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
 - **Git:** repository locale nella cartella del progetto (ramo `main`, esclusi `bin/`, `obj/`, `.vs/`, `*.user`, `release/`, `Dati/`); un commit per ogni modifica approvata; **mai push** verso un server.
 - **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
-- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12, l'11/12 e il 13/12; realizzate le n. 2, 5, 6, 8, 9, 15, 16, 17, 18, 19 e 20); da analizzare solo su richiesta esplicita.
+- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12, l'11/12 e il 13/12; realizzate le n. 2, 3, 5, 6, 8, 9, 15, 16, 17, 18, 19 e 20); da analizzare solo su richiesta esplicita.
 
 ---
 
@@ -45,6 +45,7 @@ Elenco raccolto il 2026-12-09. Le richieste sono riportate così come sono state
 3. **Istantanea "corrente":**
    - poter scegliere un'istantanea come "corrente";
    - una voce "Ripristina istantanea di base" in tutti i menu contestuali, che ripristina subito quell'istantanea dopo aver creato un backup della situazione attuale.
+   **→ Realizzata nella 0.11.5 (14/12) come "istantanea di base".**
 4. **Desktop remoto (RDP), da valutare:**
    - posizione di contenitori e icone sullo schermo principale della sessione RDP;
    - gestione dei contenitori che di solito stanno sul secondo schermo, assente in RDP.
@@ -149,6 +150,42 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
   `Environment.NewLine`, come in `Util/Log.vb` (scartati `Imports Microsoft.VisualBasic`, contrario alla scelta del progetto, e
   le righe vuote nel testo della lingua). La compilazione di prova ora usa gli stessi Imports del progetto.
 - Documento di presentazione da aggiornare (0.8–0.10). **→ Fatto il 14/12.**
+
+---
+
+## 2026-12-14 — Versione 0.11.5: istantanea di base (richiesta n. 3)
+
+### Cosa è stato fatto
+- **Istantanea di base:** in "Gestisci istantanee" nuovo pulsante **"Imposta come base"** (dopo "Ripristina"; sull'istantanea
+  di base diventa **"Togli come base"**), attivo solo per le istantanee con nome. L'istantanea di base è segnata con "★"
+  accanto al nome e con il segno di spunta nel sottomenu Ripristina. Si salva in `impostazioni.json`
+  (`AppSettings.BaseSnapshotFile`: nome del file nella cartella Istantanee; rinominare l'istantanea non cambia il file).
+  Eliminandola la scelta si azzera; se il file non esiste più, la scelta si azzera al primo uso.
+- **"Ripristina istantanea di base"** nel menu del programma (sotto "Ripristina istantanea"), nel menu del contenitore (tutti i
+  tipi, dopo "Impostazioni del programma…") e nel sottomenu "Fence Alternative VB" del desktop (nuovo comando
+  `ripristina-istantanea-base`). Nei primi due è disattivata senza istantanea di base; dal desktop compare un messaggio che spiega
+  come sceglierla.
+- Al clic: copia "prima del ripristino" (fra i salvataggi automatici, come dalla 0.11.2), ripristino immediato **senza
+  conferma**, poi un avviso con il nome dell'istantanea e dove si trova la disposizione precedente.
+- Versione **0.11.5** (indicata dall'utente). README (italiano e inglese), lingue.
+
+### Perché
+- Richiesta in attesa n. 3, analizzata il 14/12. Scelte dell'utente: nessuna scorciatoia da tastiera; per il resto come
+  consigliato: nome "istantanea di base" (scartati "corrente", che si confonde con la disposizione attuale, e "preferita"),
+  nessuna conferma (c'è la copia prima del ripristino), voce nei tre menu indicati (escluse le icone e il menu del rettangolo
+  disegnato), solo istantanee con nome (le automatiche vengono cancellate dalla pulizia o sovrascritte).
+
+### File coinvolti
+- `Model/Models.vb`, `Model/Storage.vb` (`FindBaseSnapshot`), `UI/SnapshotsForm.vb` + `.Designer.vb`,
+  `UI/TrayMenus.vb` + `.Designer.vb`, `UI/TrayApp.vb`, `Util/CommandRelay.vb`, `Util/DesktopContextMenu.vb`
+- `Localization/it.json`, `Lingue/en.json`, `FenceAlternativeVB.vbproj`, `UI/AboutForm.vb`, `UI/AboutForm.Designer.vb`,
+  `README.md`, `README.en.md`, `DECISIONI.md`
+
+### Questioni aperte
+- Da provare su Windows: scelta e rimozione della base, stella e segno di spunta, ripristino dai tre menu (desktop: menu
+  classico su Windows 11), istantanea di base eliminata, messaggio senza base.
+- Il sottomenu del desktop mostra sempre la voce, anche senza istantanea di base (il registro non si aggiorna a ogni scelta).
+- La versione salta da 0.11.3 a 0.11.5 (scelta dell'utente).
 
 ---
 

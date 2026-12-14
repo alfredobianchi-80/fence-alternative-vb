@@ -202,7 +202,12 @@ so the desktop stays tidy while the program is closed. They are hidden again at 
 ### Snapshots
 
 The layout is saved automatically on every change. **Save snapshot…**, **Restore snapshot** and **Manage snapshots…**
-let you save and restore named layouts, export and import them.
+let you save and restore named layouts, export and import them. Before every restore the current layout is saved
+("Automatic – before restore", among the automatic saves: a single copy, replaced at every restore).
+**Open folder** opens the selected snapshot's folder in File Explorer.
+**Base snapshot:** in **Manage snapshots…** the **Set as base** button chooses a named snapshot (marked with ★;
+**Remove as base** clears it). **Restore base snapshot** (tray menu, fence menu, desktop right-click menu) restores it
+at once, without asking: the "before restore" copy is saved first, so you can always go back.
 **Automatic saves:** when the layout stops changing for a while (30 seconds, adjustable in **Settings**), the program
 saves an "Automatic save" snapshot with date and time. It keeps a fixed number of them (20, adjustable from 1 to 200)
 and deletes the oldest. An identical layout is not saved again. Restore them from **Restore snapshot → Automatic saves**
@@ -221,7 +226,7 @@ The interface is available in **Italian** and **English**: menu → **Language**
 ### Desktop right-click menu
 
 Right-click an empty spot of the desktop → **Fence Alternative VB**: **New fence**, **New links fence** and **New folder fence…** (created where you right-clicked),
-**Settings…**, **About…**, **Manage snapshots…**, **Save snapshot…**. On Windows 11 it is in the classic menu
+**Settings…**, **About…**, **Manage snapshots…**, **Save snapshot…**, **Restore base snapshot**. On Windows 11 it is in the classic menu
 (**Show more options** or Shift+right-click). If the program is not running it starts and runs the command.
 It can be turned off in **Settings**.
 

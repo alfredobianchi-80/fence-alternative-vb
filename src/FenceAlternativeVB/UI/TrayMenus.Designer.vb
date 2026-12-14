@@ -36,6 +36,7 @@ Namespace UI
             sepMain1 = New System.Windows.Forms.ToolStripSeparator()
             miSaveSnapshot = New System.Windows.Forms.ToolStripMenuItem()
             miRestore = New System.Windows.Forms.ToolStripMenuItem()
+            miRestoreBase = New System.Windows.Forms.ToolStripMenuItem()
             miManageSnapshots = New System.Windows.Forms.ToolStripMenuItem()
             sepMain2 = New System.Windows.Forms.ToolStripSeparator()
             miSettings = New System.Windows.Forms.ToolStripMenuItem()
@@ -69,6 +70,7 @@ Namespace UI
             fmLockSize = New System.Windows.Forms.ToolStripMenuItem()
             sepFence2 = New System.Windows.Forms.ToolStripSeparator()
             fmProgramSettings = New System.Windows.Forms.ToolStripMenuItem()
+            fmRestoreBase = New System.Windows.Forms.ToolStripMenuItem()
             sepFence3 = New System.Windows.Forms.ToolStripSeparator()
             fmNewFence = New System.Windows.Forms.ToolStripMenuItem()
             fmNewDesktopFence = New System.Windows.Forms.ToolStripMenuItem()
@@ -91,7 +93,7 @@ Namespace UI
             ' 
             ' TrayMenu
             ' 
-            TrayMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {miNewFence, miHide, miLock, sepMain1, miSaveSnapshot, miRestore, miManageSnapshots, sepMain2, miCatalog, sepMain3, miSettings, sepMain4, miAutostart, miTrayVisible, miLanguage, miPublic, sepMain5, miOpenData, miAbout, sepMain6, miExit})
+            TrayMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {miNewFence, miHide, miLock, sepMain1, miSaveSnapshot, miRestore, miRestoreBase, miManageSnapshots, sepMain2, miCatalog, sepMain3, miSettings, sepMain4, miAutostart, miTrayVisible, miLanguage, miPublic, sepMain5, miOpenData, miAbout, sepMain6, miExit})
             TrayMenu.Name = "TrayMenu"
             TrayMenu.Size = New System.Drawing.Size(319, 392)
             ' 
@@ -148,6 +150,12 @@ Namespace UI
             miRestore.Name = "miRestore"
             miRestore.Size = New System.Drawing.Size(318, 22)
             miRestore.Text = "Ripristina istantanea"
+            ' 
+            ' miRestoreBase
+            ' 
+            miRestoreBase.Name = "miRestoreBase"
+            miRestoreBase.Size = New System.Drawing.Size(318, 22)
+            miRestoreBase.Text = "Ripristina istantanea di base"
             ' 
             ' miManageSnapshots
             ' 
@@ -221,7 +229,7 @@ Namespace UI
             ' 
             ' FenceMenu
             ' 
-            FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {fmConfigure, fmNewLink, fmNewLinkFromCatalog, fmSort, fmView, sepFence1, fmFrozen, fmLockPosition, fmLockSize, sepFence2, fmProgramSettings, sepFence3, fmNewFence, fmDelete})
+            FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {fmConfigure, fmNewLink, fmNewLinkFromCatalog, fmSort, fmView, sepFence1, fmFrozen, fmLockPosition, fmLockSize, sepFence2, fmProgramSettings, fmRestoreBase, sepFence3, fmNewFence, fmDelete})
             FenceMenu.Name = "FenceMenu"
             FenceMenu.Size = New System.Drawing.Size(250, 242)
             ' 
@@ -345,6 +353,12 @@ Namespace UI
             fmProgramSettings.Size = New System.Drawing.Size(249, 22)
             fmProgramSettings.Text = "Impostazioni del programma…"
             ' 
+            ' fmRestoreBase
+            ' 
+            fmRestoreBase.Name = "fmRestoreBase"
+            fmRestoreBase.Size = New System.Drawing.Size(249, 22)
+            fmRestoreBase.Text = "Ripristina istantanea di base"
+            ' 
             ' sepFence3
             ' 
             sepFence3.Name = "sepFence3"
@@ -463,6 +477,7 @@ Namespace UI
         Friend WithEvents sepMain1 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents miSaveSnapshot As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miRestore As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents miRestoreBase As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents miManageSnapshots As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepMain2 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents miSettings As System.Windows.Forms.ToolStripMenuItem
@@ -483,6 +498,7 @@ Namespace UI
         Friend WithEvents fmLockSize As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepFence2 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents fmProgramSettings As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmRestoreBase As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepFence3 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents fmNewFence As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmNewLink As System.Windows.Forms.ToolStripMenuItem

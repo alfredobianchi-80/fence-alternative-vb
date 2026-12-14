@@ -71,6 +71,12 @@ Namespace Model
         ''' <summary>Esito dell'ultimo aggiornamento dell'elenco di base (testo mostrato nelle Impostazioni).</summary>
         Public Property CatalogLastResult As String = ""
 
+        ''' <summary>
+        ''' Istantanea di base ("Ripristina istantanea di base"): nome del file nella cartella Istantanee
+        ''' (solo istantanee con nome); vuoto = nessuna.
+        ''' </summary>
+        Public Property BaseSnapshotFile As String = ""
+
         ''' <summary>Secondi senza modifiche dopo i quali viene creato un salvataggio automatico (5–3600).</summary>
         Public Property AutoSnapshotDelaySeconds As Integer = 30
 

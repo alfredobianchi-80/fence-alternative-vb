@@ -269,6 +269,14 @@ Namespace Model
             PruneAutoSnapshots(keep)
         End Sub
 
+        ''' <summary>Istantanea di base (file nella cartella Istantanee); null se non è impostata o non esiste più.</summary>
+        Public Shared Function FindBaseSnapshot(fileName As String) As Snapshot
+            If String.IsNullOrWhiteSpace(fileName) Then Return Nothing
+            Dim file = Path.Combine(AppPaths.SnapshotsDir, Path.GetFileName(fileName))
+            If Not IO.File.Exists(file) Then Return Nothing
+            Return ReadSnapshot(file)
+        End Function
+
         ' ---- Copia prima del ripristino ----
 
         ''' <summary>Nome del file della copia salvata prima di ogni ripristino, nella cartella dei salvataggi automatici.</summary>

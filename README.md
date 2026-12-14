@@ -58,6 +58,11 @@ Le icone libere del desktop che finiscono sotto un contenitore vengono spostate 
 **Carattere del titolo** e **Carattere dei nomi delle icone** aprono la finestra "Carattere" di Windows: tipo, dimensione
 (titolo 7–20 punti, nomi 7–16), grassetto, corsivo, sottolineato, barrato. La barra del titolo si alza con il carattere.
 
+**Dimensioni adattate:** in **Configura contenitore** (e, per i nuovi contenitori, in **Impostazioni → Contenitori**)
+**Larghezza adattata alle icone** porta la larghezza a un numero intero di colonne, **Altezza adattata alle icone** porta
+l'altezza esattamente alle righe di icone, senza spazio vuoto sotto l'ultima riga. Con l'altezza adattata il contenitore si
+allunga o si accorcia da solo quando si aggiungono o tolgono elementi, al massimo fino all'altezza dello schermo (poi scorre).
+
 Ogni contenitore ha due colori di testo indipendenti: uno per il titolo e uno per i nomi delle icone
 (clic destro sul titolo → **Colori**). L'ombra dei nomi si adatta da sola: scura per i testi chiari, chiara per quelli scuri.
 I colori predefiniti dei nuovi contenitori si scelgono in **Impostazioni**.
@@ -112,11 +117,16 @@ dal contenitore (solo riordinare o spostare in un altro contenitore di collegame
 Collegamenti pronti da aggiungere ai contenitori di collegamenti, salvati in `elenco.json`:
 
 - **Elenco collegamenti…** (menu dell'icona vicino all'orologio, oppure **Impostazioni** → **Contenitori**) apre la finestra
-  dell'elenco: **Nuovo…**, **Modifica…**, **Duplica**, **Elimina**, **Su**/**Giù**, ricerca. Ogni elemento ha gli stessi dati
+  dell'elenco: **Nuovo…**, **Modifica…**, **Duplica**, **Elimina**, **Su**/**Giù**, **Ordina A→Z** (mette in ordine
+  alfabetico gli elementi personali della categoria selezionata), ricerca. Ogni elemento ha gli stessi dati
   di "Nuovo collegamento" più una **categoria** (gli elementi sono raggruppati per categoria) e una **descrizione**; l'icona è
   salvata dentro il file. Trascinando nella finestra collegamenti `.lnk`/`.url`, programmi o file si creano nuovi elementi;
 - **Nuovo collegamento da elenco…** (clic destro sul titolo di un contenitore di collegamenti) permette di scegliere uno o più
   elementi (ricerca, Ctrl/Maiusc per la selezione multipla, doppio clic) e li aggiunge in fondo al contenitore;
+- **Mostra solo disponibili** (selezionata in "Nuovo collegamento da elenco…", disponibile anche nella finestra dell'elenco)
+  nasconde gli elementi il cui file o cartella non esiste. Si controllano solo i percorsi locali e di rete, in background;
+  un disco o un server che non risponde entro qualche secondo vale come non disponibile. Indirizzi Internet e collegamenti
+  salvati interi restano sempre visibili;
 - gli elementi aggiunti sono **copie**: si possono modificare nel contenitore senza toccare l'elenco. Ricordano però da quale
   elemento vengono: **Aggiorna dall'elenco** (clic destro sull'elemento) li riallinea, sostituendo dati, nome e icona.
   Modificando un elemento nell'elenco, il programma chiede se aggiornare subito le copie nei contenitori (non congelati);
@@ -152,15 +162,23 @@ compare una piccola cartella. È in **sola visualizzazione**:
 - file nascosti e di sistema non compaiono; le cartelle vengono prima dei file; si mostra al massimo un certo numero di
   elementi (500 se non lo cambi; il titolo indica "(500 di N)" se sono di più).
 
+**Visualizzazione:** **Icone** (come gli altri contenitori) oppure **Dettagli**, un elemento per riga con nome, data di
+modifica, tipo e dimensione (le colonne meno importanti spariscono se il contenitore è stretto). Si sceglie dal menu del
+contenitore (**Visualizza**) o in **Configura contenitore**. Nella vista Dettagli un clic sull'intestazione di una colonna
+ordina per quella colonna (un secondo clic su Nome o Data modifica inverte l'ordine).
+
 **Ricerca:** la lente a destra nel titolo (o un tasto premuto con il contenitore selezionato) apre la finestra **Cerca**:
 mentre scrivi, il contenitore mostra solo i nomi che contengono il testo, cercando in tutta la cartella; il titolo indica
 quanti sono stati trovati e la lente resta piena finché la ricerca è attiva. **Chiudi** lascia la ricerca, **Cancella ricerca**
 la toglie, **Annulla** torna a quella di prima. La ricerca non viene salvata alla chiusura del programma.
 
 In **Configura contenitore** si cambiano la cartella, l'ordinamento (per nome, per nome decrescente, per data di creazione,
-per tipo, anche dal menu **Ordina**), un filtro facoltativo sui nomi (es. `*.pdf; *.docx`) e il numero di elementi mostrati (da 10 a 2000;
+per data di modifica, per tipo, anche dal menu **Ordina**), un filtro facoltativo sui nomi (es. `*.pdf; *.docx`) e il numero di elementi mostrati (da 10 a 2000;
 il valore per i nuovi contenitori Cartella si sceglie in **Impostazioni → Contenitori**). Se la cartella non è raggiungibile il contenitore
 lo dice e riprova da solo. Il desktop non si può usare come cartella.
+
+**Data di creazione:** se è palesemente errata (prima del 1980 o nel futuro), negli ordinamenti per data di creazione si usa
+quella di ultima modifica (in tutti i tipi di contenitore).
 
 ### Nomi mostrati
 

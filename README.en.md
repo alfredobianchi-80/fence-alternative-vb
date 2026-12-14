@@ -53,6 +53,11 @@ In **Configure fence** (and, for new fences, in **Settings → Fences**) the **T
 the Windows "Font" dialog: family, size (title 7–20 pt, names 7–16), bold, italic, underline, strikeout. The title bar grows
 with the font.
 
+**Fitted size:** in **Configure fence** (and, for new fences, in **Settings → Fences**) **Width fitted to the icons** makes the
+width a whole number of columns, **Height fitted to the icons** makes the height exactly the rows of icons, with no empty
+space below the last row. With a fitted height the fence grows or shrinks by itself when items are added or removed, up to the
+screen height (then it scrolls).
+
 ### Links fences
 
 Since version 0.5 there are two kinds of fence, chosen when creating it (**New fence** → **Desktop icons** or **Links**;
@@ -96,11 +101,14 @@ with **Rename** and **Change icon…**. Programs have no Windows menu and cannot
 Ready-made links to add to links fences, saved in `elenco.json`:
 
 - **Link list…** (tray icon menu, or **Settings** → **Fences**) opens the list window: **New…**, **Edit…**, **Duplicate**,
-  **Delete**, **Up**/**Down**, search. Each item has the same data as "New link" plus a **category** (items are grouped by
+  **Delete**, **Up**/**Down**, **Sort A→Z** (alphabetical order of the personal items in the selected category), search. Each item has the same data as "New link" plus a **category** (items are grouped by
   category) and a **description**; the icon is stored inside the file. Dropping `.lnk`/`.url` shortcuts, programs or files on
   the window creates new items;
 - **New link from list…** (right-click the title of a links fence) lets you pick one or more items (search, Ctrl/Shift for
   multiple selection, double-click) and adds them at the end of the fence;
+- **Show only available** (checked in "New link from list…", also available in the list window) hides items whose file or
+  folder does not exist. Only local and network paths are checked, in the background; a drive or server that does not answer
+  within a few seconds counts as unavailable. Web addresses and shortcuts saved whole are always shown;
 - added items are **copies**: they can be changed in the fence without touching the list. They remember which item they come
   from: **Update from list** (right-click the item) realigns them, replacing data, name and icon. After editing a list item the
   program asks whether to update its copies in the (non-frozen) fences right away;
@@ -135,15 +143,22 @@ title. It is **view-only**:
 - hidden and system files are not shown; folders come before files; at most a set number of items is shown
   (500 unless you change it; the title shows "(500 of N)" when there are more).
 
+**View:** **Icons** (like the other fences) or **Details**, one item per row with name, date modified, type and size (the less
+important columns disappear when the fence is narrow). Choose it from the fence menu (**View**) or in **Configure fence**.
+In the Details view, clicking a column header sorts by that column (a second click on Name or Date modified reverses it).
+
 **Search:** the magnifier on the right of the title (or a key pressed with the fence selected) opens the **Search** window:
 while you type, the fence shows only names containing the text, searching the whole folder; the title shows how many were
 found and the magnifier stays filled while the search is active. **Close** keeps the search, **Clear search** removes it,
 **Cancel** goes back to the previous one. The search is not saved when the program closes.
 
-**Configure fence** lets you change the folder, the sort order (by name, by name descending, by creation date, by type,
+**Configure fence** lets you change the folder, the sort order (by name, by name descending, by creation date, by modification date, by type,
 also from the **Sort** menu), an optional name filter (e.g. `*.pdf; *.docx`) and the number of items shown (10 to 2000; the value for new
 folder fences is set in **Settings → Fences**). If the folder cannot be reached the fence says so and retries
 on its own. The desktop cannot be used as the folder.
+
+**Creation date:** when it is clearly wrong (before 1980 or in the future), sorting by creation date uses the last
+modification date instead (in all fence kinds).
 
 ### Displayed names
 

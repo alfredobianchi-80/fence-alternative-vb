@@ -15,9 +15,9 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
-- **Versione:** 0.10.1 (dal 14/12/2026).
-- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. **Elenco collegamenti** (`elenco.json`, dal 14/12): elementi predefiniti con categoria, descrizione e icona nel file, gestiti nella finestra "Elenco collegamenti"; "Nuovo collegamento da elenco…" ne aggiunge copie che ricordano l'origine (`SourceId`) e si riallineano con "Aggiorna dall'elenco" o dopo la modifica dell'elemento; "Aggiungi all'elenco" dal menu degli elementi; l'elenco non fa parte delle istantanee. **Elenco di base** (dal 14/12, 0.10.0): file `http(s)://`, di rete o locale indicato nelle Impostazioni (stesso formato di `elenco.json`, preparato con "Esporta…"), letto all'avvio, a intervalli o con "Aggiorna ora"; i suoi elementi (con `Origin`) sono in sola lettura e aggiunti/sostituiti/tolti a ogni aggiornamento; gli elementi personali non vengono toccati; le copie nei contenitori non cambiano da sole. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data o tipo; ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
-- **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
+- **Versione:** 0.11.0 (dal 14/12/2026).
+- **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. **Elenco collegamenti** (`elenco.json`, dal 14/12): elementi predefiniti con categoria, descrizione e icona nel file, gestiti nella finestra "Elenco collegamenti"; "Nuovo collegamento da elenco…" ne aggiunge copie che ricordano l'origine (`SourceId`) e si riallineano con "Aggiorna dall'elenco" o dopo la modifica dell'elemento; "Aggiungi all'elenco" dal menu degli elementi; l'elenco non fa parte delle istantanee. **Elenco di base** (dal 14/12, 0.10.0): file `http(s)://`, di rete o locale indicato nelle Impostazioni (stesso formato di `elenco.json`, preparato con "Esporta…"), letto all'avvio, a intervalli o con "Aggiorna ora"; i suoi elementi (con `Origin`) sono in sola lettura e aggiunti/sostituiti/tolti a ogni aggiornamento; gli elementi personali non vengono toccati; le copie nei contenitori non cambiano da sole. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data di creazione (quella di modifica se la creazione è prima del 1980 o nel futuro), data di modifica o tipo; vista Icone o Dettagli (dalla 0.11: nome, data di modifica, tipo, dimensione, intestazioni cliccabili); ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
+- **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); altezza adattata alle righe di icone (dalla 0.11, fino all'altezza dello schermo; margine sotto l'ultima riga di 2 pixel); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti, Cartella…), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
 - **Nuovo contenitore disegnato:** tasto destro premuto e trascinato su un punto vuoto del desktop → rettangolo, poi menu del tipo; il clic destro senza trascinamento viene rimandato a Windows (menu del desktop invariato). Si spegne nelle Impostazioni (Generale).
 - **Contenitori sempre dentro lo schermo:** mai fuori dall'area di lavoro del monitor (senza la barra delle applicazioni), anche mentre si trascinano o ridimensionano; trascinandoli si passa al monitor sotto il mouse.
@@ -30,7 +30,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Nomi della versione VB:** `FenceAlternativeVB.exe`, dati in `%AppData%\FenceAlternativeVB`, voce `FenceAlternativeVB` in `HKCU\…\Run` e in `DesktopBackground\Shell`, mutex `Local\FenceAlternativeVB.SingleInstance`, finestra dei messaggi `FenceAlternativeVB.Messages`, nome mostrato "Fence Alternative VB".
 - **Git:** repository locale nella cartella del progetto (ramo `main`, esclusi `bin/`, `obj/`, `.vs/`, `*.user`, `release/`, `Dati/`); un commit per ogni modifica approvata; **mai push** verso un server.
 - **Richieste sospese:** n. 3, riduzione del contenitore alla sola barra del titolo.
-- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12, l'11/12 e il 13/12; realizzate le n. 2, 5, 6, 8, 9, 15 e 16); da analizzare solo su richiesta esplicita.
+- **Richieste in attesa:** elencate nella sezione qui sotto (raccolte il 9/12, l'11/12 e il 13/12; realizzate le n. 2, 5, 6, 8, 9, 15, 16, 17, 18, 19 e 20); da analizzare solo su richiesta esplicita.
 
 ---
 
@@ -81,15 +81,17 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
 
 Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e discutere più avanti):
 
-17. **Margine inferiore del contenitore:** ridurre al minimo lo spazio tra il basso dei collegamenti e il bordo del contenitore.
+17. **Margine inferiore del contenitore:** ridurre al minimo lo spazio tra il basso dei collegamenti e il bordo del contenitore. **→ Realizzata nella 0.11.0 (14/12).**
 18. **"Nuovo collegamento da elenco…":**
     - un'opzione "Mostra solo disponibili", selezionata di default quando la finestra è aperta da qui, che mostra nell'elenco solo gli elementi effettivamente esistenti (limitatamente ai percorsi locali o di rete SMB);
     - mostrare la descrizione prima del percorso.
-19. **"Gestisci elenco…" (finestra "Elenco collegamenti"):** aggiungere un pulsante per ordinare in ordine alfabetico le voci della categoria selezionata.
+    **→ Realizzata nella 0.11.0 (14/12).**
+19. **"Gestisci elenco…" (finestra "Elenco collegamenti"):** aggiungere un pulsante per ordinare in ordine alfabetico le voci della categoria selezionata. **→ Realizzata nella 0.11.0 (14/12).**
 20. **Contenitori di tipo Cartella:**
     - diverse modalità di visualizzazione: icone (quella attuale) e dettaglio;
     - nuovi ordinamenti: data di ultima modifica, crescente e decrescente;
     - controllo sulla data di creazione dei file: se è palesemente errata, considerare quella di ultima modifica.
+    **→ Realizzata nella 0.11.0 (14/12).**
 
 ---
 
@@ -147,6 +149,67 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
   `Environment.NewLine`, come in `Util/Log.vb` (scartati `Imports Microsoft.VisualBasic`, contrario alla scelta del progetto, e
   le righe vuote nel testo della lingua). La compilazione di prova ora usa gli stessi Imports del progetto.
 - Documento di presentazione da aggiornare (0.8–0.10). **→ Fatto il 14/12.**
+
+---
+
+## 2026-12-14 — Versione 0.11.0: richieste 17–20 (altezza adattata, elenco, vista Dettagli)
+
+### Cosa è stato fatto
+- **Versione 0.11.0** (commit a parte).
+- **17 — Margine inferiore:** margine sotto l'ultima riga da 6 a 2 pixel (a 96 DPI) e spazio dopo i nomi nella cella da 4 a 0
+  (`Fence.CellHeightAt`, `ContentTopGap`/`ContentBottomGap`). Nuova opzione **"Altezza adattata alle icone"** per contenitore
+  (`FenceData.FitHeight`, predefinita `AppSettings.DefaultFitHeight`, spenta) in "Configura contenitore" e in Impostazioni →
+  Contenitori: l'altezza è quella delle righe necessarie (almeno una), al massimo l'area di lavoro dello schermo (poi si scorre).
+  Applicata in `Fence.Constrain` come la larghezza adattata; quando il contenuto cambia, `FenceWindow.Render` chiede al gestore
+  il ridimensionamento (`IFenceHost.RequestRefit`, eseguito subito dopo il disegno). Finestra Impostazioni alzata di 25 pixel.
+- **18 — "Nuovo collegamento da elenco…":** casella **"Mostra solo disponibili"**, selezionata a ogni apertura della scelta e
+  non selezionata in "Gestisci elenco…" (non ricordata). Verifica in background (`Fences/CatalogAvailability.vb`) dei soli
+  percorsi locali e di rete (variabili espanse); percorsi con la stessa radice (disco o `\\server\condivisione`) verificati in
+  sequenza, 3 secondi al massimo ciascuno: se uno non risponde, gli altri della stessa radice sono non disponibili senza
+  attendere. Indirizzi Internet e `.lnk` salvati interi sempre visibili. Durante la verifica si vedono tutti; poi una scritta
+  indica quanti sono nascosti; la verifica si ripete quando l'elenco cambia. Colonne in entrambe le finestre: **Nome ·
+  Descrizione · Percorso · Origine**.
+- **19 — "Gestisci elenco…":** pulsante **"Ordina A→Z"**: ordine alfabetico (nome mostrato, senza distinzione di maiuscole) degli
+  elementi personali della categoria del primo elemento personale selezionato, negli stessi posti dell'elenco; gli elementi
+  dell'elenco di base non si spostano (`LinkCatalog.SortCategory`).
+- **20 — Contenitori Cartella:**
+  - **vista Dettagli** (`FenceData.FolderView`: 0 icone, 1 dettagli), dal menu **Visualizza ▸ Icone / Dettagli** e da
+    "Configura contenitore": riga di intestazioni e una riga per elemento (icona piccola, nome, data di modifica, tipo come in
+    Esplora file, dimensione in KB/MB/GB); colonne che spariscono se il contenitore è stretto (prima il tipo, poi la dimensione,
+    poi la data); clic sull'intestazione per ordinare (Nome e Data modifica invertono l'ordine al secondo clic, Tipo ha un solo
+    ordine, Dimensione non ordina); selezione, apertura, trascinamento fuori, ricerca e scorrimento come nella vista a icone.
+    La larghezza adattata non si applica nella vista Dettagli;
+  - **ordinamenti per data di modifica** (dal più recente = 5, dal meno recente = 6) nel menu Ordina e in "Configura contenitore";
+  - **data di creazione palesemente errata** (prima del 1980 o più di un giorno nel futuro) sostituita da quella di ultima
+    modifica (`FolderItems.EffectiveCreation`), nei contenitori Cartella e nell'"Ordina per data di creazione" degli altri
+    contenitori. La creazione successiva alla modifica (file copiati) resta valida.
+- README (italiano e inglese) e lingue.
+
+### Perché
+- Richieste in attesa n. 17–20, analizzate il 14/12; l'utente ha approvato tutte le proposte ("procedi come suggerito"): per la
+  17 le soluzioni A (margini) e B (altezza adattata), scartata C (celle di altezza variabile); per la 20 la regola "prima del
+  1980 o nel futuro" (scartata "creazione dopo modifica", normale per i file copiati), colonne Nome/Data/Tipo/Dimensione con
+  intestazioni cliccabili, vista Dettagli solo per i contenitori Cartella; per la 18 la casella anche in "Gestisci elenco…"
+  (non selezionata) e la descrizione prima del percorso in entrambe le finestre; versione 0.11.0.
+- Un solo commit per le quattro richieste: toccano gli stessi file (gestore, lingue, finestre dell'elenco).
+
+### File coinvolti
+- `FenceAlternativeVB.vbproj`, `UI/AboutForm.vb`, `UI/AboutForm.Designer.vb` (versione)
+- `Model/Models.vb`, `Fences/Fence.vb`, `Fences/FenceWindow.vb`, `Fences/FenceManager.vb`, `Fences/IFenceHost.vb`,
+  `Fences/FolderItems.vb`, `Fences/LinkCatalog.vb`, `Fences/CatalogAvailability.vb` (nuovo), `Shell/ShellItems.vb`
+  (`TypeName`), `Native/ShellInterop.vb`
+- `UI/CatalogForm.vb` + `.Designer.vb`, `UI/CatalogPickForm.vb` + `.Designer.vb`, `UI/CatalogListView.vb`,
+  `UI/FenceSettingsForm.vb` + `.Designer.vb`, `UI/SettingsForm.vb` + `.Designer.vb`, `UI/TrayMenus.vb` + `.Designer.vb`,
+  `UI/TrayApp.vb`
+- `Localization/it.json`, `Lingue/en.json`, `README.md`, `README.en.md`, `DECISIONI.md`
+
+### Questioni aperte
+- Da provare su Windows: margini e altezza adattata (aggiunta e rimozione di elementi, contenitori Cartella con molti file,
+  cambio di monitor e DPI), "Mostra solo disponibili" con percorsi di rete raggiungibili e non, "Ordina A→Z", vista Dettagli
+  (colonne, intestazioni, selezione, trascinamento fuori, ricerca, altezza adattata), nuovi ordinamenti, date di creazione errate.
+- La colonna Dimensione non ordina; il tipo ha solo l'ordine crescente.
+- Con l'altezza adattata il bordo inferiore non si trascina (come la larghezza adattata per i bordi laterali).
+- Schermate e documento di presentazione da aggiornare (anche `menu-programma.png` e `impostazioni-contenitori.png`, già in sospeso).
 
 ---
 

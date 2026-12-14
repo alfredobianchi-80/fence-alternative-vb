@@ -152,6 +152,24 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 
 ---
 
+## 2026-12-14 — Prove su Windows delle versioni 0.11.2 e 0.11.3
+
+### Cosa è stato fatto
+- L'utente ha provato su Windows la copia "prima del ripristino" fra i salvataggi automatici (tipo, filtro "Solo automatiche",
+  sottomenu Ripristina ▸ Salvataggi automatici, una sola copia esclusa dalla pulizia, spostamento della copia vecchia) e il
+  pulsante "Apri cartella" in "Gestisci istantanee", con e senza selezione: **tutto funziona**.
+
+### Perché
+- Le voci della 0.11.2 e della 0.11.3 avevano come questione aperta la prova su Windows: chiuse.
+
+### File coinvolti
+- Nessun file di codice.
+
+### Questioni aperte
+- Documento di presentazione e schermate da aggiornare alla 0.11.
+
+---
+
 ## 2026-12-14 — Versione 0.11.3: "Apri cartella" in "Gestisci istantanee"
 
 ### Cosa è stato fatto

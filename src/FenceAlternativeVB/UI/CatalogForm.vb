@@ -47,13 +47,63 @@ Namespace UI
         End Sub
 
         Private Sub Catalog_Changed(sender As Object, e As EventArgs)
-            If Not IsDisposed Then RefreshList(SelectedIds())
+            If IsDisposed Then Return
+            If availableCheckBox.Checked Then
+                StartAvailabilityCheck()
+            Else
+                RefreshList(SelectedIds())
+            End If
         End Sub
+
+        ' ---------------------------------------------------------------- Mostra solo disponibili
+
+        ' elementi il cui file o cartella non esiste (null = verifica non ancora fatta o in corso)
+        Private _unavailable As HashSet(Of String)
+        Private _checkVersion As Integer
+
+        ''' <summary>Verifica in background quali elementi non sono disponibili, poi aggiorna l'elenco.</summary>
+        Private Async Sub StartAvailabilityCheck()
+            _checkVersion += 1
+            Dim version = _checkVersion
+            _unavailable = Nothing
+            If Not availableCheckBox.Checked Then
+                RefreshList(SelectedIds())
+                Return
+            End If
+            RefreshList(SelectedIds())
+            Dim snapshot = _catalog.Entries.Select(Function(x) x.Clone()).ToList()
+            Dim result = Await CatalogAvailability.FindUnavailableAsync(snapshot)
+            If IsDisposed OrElse version <> _checkVersion Then Return
+            _unavailable = result
+            RefreshList(SelectedIds())
+        End Sub
+
+        ''' <summary>Elementi da nascondere ora (con "Mostra solo disponibili" e verifica conclusa).</summary>
+        Private Function HiddenIds() As ISet(Of String)
+            Return If(availableCheckBox.Checked, _unavailable, Nothing)
+        End Function
+
+        Private Sub UpdateAvailabilityLabel()
+            If Not availableCheckBox.Checked Then
+                availabilityLabel.Text = ""
+            ElseIf _unavailable Is Nothing Then
+                availabilityLabel.Text = L.T("catalog.checking")
+            Else
+                Dim n = _catalog.Entries.Where(Function(x) _unavailable.Contains(x.Id)).Count()
+                availabilityLabel.Text = If(n = 0, "", L.F("catalog.hiddenUnavailable", n))
+            End If
+        End Sub
+
+        Private Sub availableCheckBox_CheckedChanged(sender As Object, e As EventArgs) Handles availableCheckBox.CheckedChanged
+            StartAvailabilityCheck()
+        End Sub
+
 
         ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova).</summary>
         Private Sub ApplyTexts()
             Text = L.T("catalog.title")
             searchLabel.Text = L.T("catalog.search")
+            availableCheckBox.Text = L.T("catalog.onlyAvailable")
             newButton.Text = L.T("catalog.new")
             editButton.Text = L.T("catalog.edit")
             duplicateButton.Text = L.T("catalog.duplicate")
@@ -62,6 +112,7 @@ Namespace UI
             exportButton.Text = L.T("catalog.export")
             updateButton.Text = L.T("catalog.updateNow")
             downButton.Text = L.T("catalog.down")
+            sortButton.Text = L.T("catalog.sortCategory")
             closeButton.Text = L.T("catalog.close")
             hintLabel.Text = L.T("catalog.dropHint")
         End Sub
@@ -72,10 +123,11 @@ Namespace UI
             If _refreshing Then Return
             _refreshing = True
             Try
-                CatalogListView.Fill(listView, _images, _catalog, searchTextBox.Text, selectIds)
+                CatalogListView.Fill(listView, _images, _catalog, searchTextBox.Text, selectIds, HiddenIds())
             Finally
                 _refreshing = False
             End Try
+            UpdateAvailabilityLabel()
             UpdateButtons()
         End Sub
 
@@ -97,6 +149,7 @@ Namespace UI
             deleteButton.Enabled = n > 0 AndAlso Not anyRemote
             upButton.Enabled = n = 1 AndAlso Not anyRemote
             downButton.Enabled = n = 1 AndAlso Not anyRemote
+            sortButton.Enabled = selected.Any(Function(x) Not LinkCatalog.IsRemote(x))
         End Sub
 
         ' ---------------------------------------------------------------- Comandi
@@ -184,6 +237,16 @@ Namespace UI
 
         Private Sub downButton_Click(sender As Object, e As EventArgs) Handles downButton.Click
             MoveSelected(1)
+        End Sub
+
+        ''' <summary>"Ordina A→Z": ordine alfabetico degli elementi personali della categoria del primo elemento selezionato.</summary>
+        Private Sub sortButton_Click(sender As Object, e As EventArgs) Handles sortButton.Click
+            Dim first = SelectedEntries().FirstOrDefault(Function(x) Not LinkCatalog.IsRemote(x))
+            If first Is Nothing Then Return
+            Dim ids = SelectedIds()
+            If Not _catalog.SortCategory(first.Category) Then Return
+            _catalog.Save()
+            RefreshList(ids)
         End Sub
 
         Private Sub MoveSelected(delta As Integer)

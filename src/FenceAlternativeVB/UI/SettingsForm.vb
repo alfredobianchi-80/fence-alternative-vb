@@ -83,6 +83,7 @@ Namespace UI
             FontChooser.ShowOn(labelFontButton, _labelFont)
             folderMaxUpDown.Value = FolderItems.ClampMaxItems(s.DefaultFolderMaxItems)
             fitWidthCheckBox.Checked = s.DefaultFitWidth
+            fitHeightCheckBox.Checked = s.DefaultFitHeight
             gridUpDown.Value = Math.Clamp(s.GridSize, 0, 200)
             gridSnapSizeCheckBox.Checked = s.GridSnapSize
             autoDelayUpDown.Value = Math.Clamp(s.AutoSnapshotDelaySeconds, 5, 3600)
@@ -117,6 +118,7 @@ Namespace UI
                                                      If(h < 24, L.F("settings.catalogIntervalHours", h), L.F("settings.catalogIntervalDays", h \ 24))))
             Next
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
+            fitHeightCheckBox.Text = L.T("fenceSettings.fitHeight")
             languageLabel.Text = L.T("settings.language")
             autostartCheckBox.Text = L.T("settings.autostart")
             trayVisibleCheckBox.Text = L.T("settings.trayAlwaysVisible")
@@ -279,6 +281,12 @@ Namespace UI
         Public ReadOnly Property DefaultFitWidth As Boolean
             Get
                 Return fitWidthCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property DefaultFitHeight As Boolean
+            Get
+                Return fitHeightCheckBox.Checked
             End Get
         End Property
 

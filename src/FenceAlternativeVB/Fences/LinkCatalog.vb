@@ -96,6 +96,27 @@ Namespace Fences
             Return True
         End Function
 
+        ''' <summary>
+        ''' Mette in ordine alfabetico (nome mostrato) gli elementi personali della categoria, negli stessi posti
+        ''' dell'elenco che occupavano; quelli dell'elenco di base non si spostano. Restituisce False se non cambia niente.
+        ''' </summary>
+        Public Function SortCategory(category As String) As Boolean
+            Dim cat = If(category, "").Trim()
+            Dim slots As New List(Of Integer)()
+            For i As Integer = 0 To _data.Entries.Count - 1
+                Dim e = _data.Entries(i)
+                If Not IsRemote(e) AndAlso String.Equals(e.Category.Trim(), cat, StringComparison.CurrentCultureIgnoreCase) Then slots.Add(i)
+            Next
+            If slots.Count < 2 Then Return False
+            Dim current = slots.Select(Function(i) _data.Entries(i)).ToList()
+            Dim sorted = current.OrderBy(Function(e) DisplayName(e), StringComparer.CurrentCultureIgnoreCase).ToList()
+            If current.SequenceEqual(sorted) Then Return False
+            For k As Integer = 0 To slots.Count - 1
+                _data.Entries(slots(k)) = sorted(k)
+            Next
+            Return True
+        End Function
+
         ' ---------------------------------------------------------------- Elenco di base (da rete)
 
         ''' <summary>Elemento arrivato dall'elenco di base: in sola lettura (si duplica per personalizzarlo).</summary>

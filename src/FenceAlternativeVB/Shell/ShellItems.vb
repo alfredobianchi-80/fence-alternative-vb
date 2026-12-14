@@ -21,6 +21,26 @@ Namespace Shell
         Private Shared ReadOnly IconCache As New Dictionary(Of String, Bitmap)(StringComparer.OrdinalIgnoreCase)
         Private Shared ReadOnly ImageLists As New Dictionary(Of Integer, IImageList)()
 
+        Private Shared ReadOnly TypeNames As New Dictionary(Of String, String)(StringComparer.OrdinalIgnoreCase)
+
+        ''' <summary>
+        ''' Nome del tipo come in Esplora file (es. "Documento PDF"), dall'estensione, senza accedere al file;
+        ''' "" per le cartelle si usa il nome del tipo cartella. In memoria per estensione.
+        ''' </summary>
+        Public Shared Function TypeName(extension As String, isDirectory As Boolean) As String
+            Dim key = If(isDirectory, "<cartella>", If(extension, ""))
+            Dim name As String = Nothing
+            If TypeNames.TryGetValue(key, name) Then Return name
+            Dim info As New SHFILEINFO()
+            Dim attrs = If(isDirectory, ShellNative.FILE_ATTRIBUTE_DIRECTORY, ShellNative.FILE_ATTRIBUTE_NORMAL)
+            Dim probe = If(isDirectory, "cartella", "file" & key)
+            name = If(ShellNative.SHGetFileInfo(probe, attrs, info, CUInt(Marshal.SizeOf(Of SHFILEINFO)()), ShellNative.SHGFI_TYPENAME Or ShellNative.SHGFI_USEFILEATTRIBUTES) <> IntPtr.Zero,
+                      If(info.szTypeName, ""), "")
+            If name.Length = 0 Then name = key.TrimStart("."c).ToUpperInvariant()
+            TypeNames(key) = name
+            Return name
+        End Function
+
         Public Shared Function Exists(path As String) As Boolean
             Return File.Exists(path) OrElse Directory.Exists(path)
         End Function

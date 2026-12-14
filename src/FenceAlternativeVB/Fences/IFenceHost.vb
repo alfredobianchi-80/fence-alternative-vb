@@ -53,6 +53,12 @@ Namespace Fences
 
         ''' <summary>Apre la finestra "Modifica collegamento" per un programma.</summary>
         Sub EditProgram(fence As Fence, item As String)
+        ''' <summary>Vista Dettagli: clic sull'intestazione della colonna (0 = nome, 1 = data di modifica, 2 = tipo).</summary>
+        Sub SortFolderByColumn(fence As Fence, column As Integer)
+        ''' <summary>Vista Dettagli: data di modifica, dimensione e tipo di un elemento (null se non noti).</summary>
+        Function FolderItemInfo(fence As Fence, item As String) As FolderEntryInfo
+        ''' <summary>Altezza adattata: il contenuto è cambiato, il contenitore va ridimensionato (dopo il disegno in corso).</summary>
+        Sub RequestRefit(fence As Fence)
         ''' <summary>Fra gli elementi ce n'è almeno uno copiato da un elemento dell'elenco che esiste ancora?</summary>
         Function CanUpdateFromCatalog(items As IReadOnlyList(Of String)) As Boolean
         ''' <summary>"Aggiorna dall'elenco": riallinea gli elementi all'elemento dell'elenco da cui vengono.</summary>

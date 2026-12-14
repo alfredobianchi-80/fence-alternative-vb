@@ -69,6 +69,7 @@ Namespace UI
             labelFontLabel = New System.Windows.Forms.Label()
             labelFontButton = New System.Windows.Forms.Button()
             fitWidthCheckBox = New System.Windows.Forms.CheckBox()
+            fitHeightCheckBox = New System.Windows.Forms.CheckBox()
             folderMaxPanel = New System.Windows.Forms.FlowLayoutPanel()
             folderMaxLabel = New System.Windows.Forms.Label()
             folderMaxUpDown = New System.Windows.Forms.NumericUpDown()
@@ -144,7 +145,7 @@ Namespace UI
             tabs.Location = New System.Drawing.Point(12, 12)
             tabs.Name = "tabs"
             tabs.SelectedIndex = 0
-            tabs.Size = New System.Drawing.Size(600, 545)
+            tabs.Size = New System.Drawing.Size(600, 570)
             tabs.TabIndex = 0
             ' 
             ' tabGeneral
@@ -301,17 +302,19 @@ Namespace UI
             fencesPanel.Controls.Add(opacityPanel, 0, 5)
             fencesPanel.Controls.Add(fontsGrid, 0, 6)
             fencesPanel.Controls.Add(fitWidthCheckBox, 0, 7)
-            fencesPanel.Controls.Add(folderMaxPanel, 0, 8)
-            fencesPanel.Controls.Add(catalogHeader, 0, 9)
-            fencesPanel.Controls.Add(catalogButton, 0, 10)
-            fencesPanel.Controls.Add(catalogSourcePanel, 0, 11)
-            fencesPanel.Controls.Add(catalogHttpLabel, 0, 12)
-            fencesPanel.Controls.Add(catalogUpdatePanel, 0, 13)
-            fencesPanel.Controls.Add(catalogStatusPanel, 0, 14)
+            fencesPanel.Controls.Add(fitHeightCheckBox, 0, 8)
+            fencesPanel.Controls.Add(folderMaxPanel, 0, 9)
+            fencesPanel.Controls.Add(catalogHeader, 0, 10)
+            fencesPanel.Controls.Add(catalogButton, 0, 11)
+            fencesPanel.Controls.Add(catalogSourcePanel, 0, 12)
+            fencesPanel.Controls.Add(catalogHttpLabel, 0, 13)
+            fencesPanel.Controls.Add(catalogUpdatePanel, 0, 14)
+            fencesPanel.Controls.Add(catalogStatusPanel, 0, 15)
             fencesPanel.Dock = System.Windows.Forms.DockStyle.Top
             fencesPanel.Location = New System.Drawing.Point(10, 10)
             fencesPanel.Name = "fencesPanel"
-            fencesPanel.RowCount = 15
+            fencesPanel.RowCount = 16
+            fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             fencesPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -668,6 +671,15 @@ Namespace UI
             fitWidthCheckBox.TabIndex = 7
             fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
             fitWidthCheckBox.UseVisualStyleBackColor = True
+            ' 
+            ' fitHeightCheckBox
+            ' 
+            fitHeightCheckBox.AutoSize = True
+            fitHeightCheckBox.Name = "fitHeightCheckBox"
+            fitHeightCheckBox.Size = New System.Drawing.Size(403, 19)
+            fitHeightCheckBox.TabIndex = 8
+            fitHeightCheckBox.Text = "Altezza adattata alle icone (nessuno spazio sotto l'ultima riga)"
+            fitHeightCheckBox.UseVisualStyleBackColor = True
             ' 
             ' folderMaxPanel
             ' 
@@ -1026,7 +1038,7 @@ Namespace UI
             buttonsPanel.Controls.Add(buttonOk)
             buttonsPanel.Dock = System.Windows.Forms.DockStyle.Bottom
             buttonsPanel.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft
-            buttonsPanel.Location = New System.Drawing.Point(12, 557)
+            buttonsPanel.Location = New System.Drawing.Point(12, 582)
             buttonsPanel.Name = "buttonsPanel"
             buttonsPanel.Padding = New System.Windows.Forms.Padding(0, 8, 0, 0)
             buttonsPanel.Size = New System.Drawing.Size(600, 39)
@@ -1060,7 +1072,7 @@ Namespace UI
             AutoScaleDimensions = New System.Drawing.SizeF(96F, 96F)
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi
             CancelButton = buttonCancel
-            ClientSize = New System.Drawing.Size(624, 608)
+            ClientSize = New System.Drawing.Size(624, 633)
             Controls.Add(tabs)
             Controls.Add(buttonsPanel)
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
@@ -1171,6 +1183,7 @@ Namespace UI
         Friend WithEvents labelFontLabel As System.Windows.Forms.Label
         Friend WithEvents labelFontButton As System.Windows.Forms.Button
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents fitHeightCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents folderMaxPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents catalogButton As System.Windows.Forms.Button
         Friend WithEvents catalogHeader As System.Windows.Forms.Label

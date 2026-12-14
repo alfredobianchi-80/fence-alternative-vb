@@ -58,6 +58,11 @@ Namespace UI
             fmSortByDateNewest = New System.Windows.Forms.ToolStripMenuItem()
             fmSortByDateOldest = New System.Windows.Forms.ToolStripMenuItem()
             fmSortByType = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByModifiedNewest = New System.Windows.Forms.ToolStripMenuItem()
+            fmSortByModifiedOldest = New System.Windows.Forms.ToolStripMenuItem()
+            fmView = New System.Windows.Forms.ToolStripMenuItem()
+            fmViewIcons = New System.Windows.Forms.ToolStripMenuItem()
+            fmViewDetails = New System.Windows.Forms.ToolStripMenuItem()
             sepFence1 = New System.Windows.Forms.ToolStripSeparator()
             fmFrozen = New System.Windows.Forms.ToolStripMenuItem()
             fmLockPosition = New System.Windows.Forms.ToolStripMenuItem()
@@ -216,7 +221,7 @@ Namespace UI
             ' 
             ' FenceMenu
             ' 
-            FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {fmConfigure, fmNewLink, fmNewLinkFromCatalog, fmSort, sepFence1, fmFrozen, fmLockPosition, fmLockSize, sepFence2, fmProgramSettings, sepFence3, fmNewFence, fmDelete})
+            FenceMenu.Items.AddRange(New System.Windows.Forms.ToolStripItem() {fmConfigure, fmNewLink, fmNewLinkFromCatalog, fmSort, fmView, sepFence1, fmFrozen, fmLockPosition, fmLockSize, sepFence2, fmProgramSettings, sepFence3, fmNewFence, fmDelete})
             FenceMenu.Name = "FenceMenu"
             FenceMenu.Size = New System.Drawing.Size(250, 242)
             ' 
@@ -240,7 +245,7 @@ Namespace UI
             ' 
             ' fmSort
             ' 
-            fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {fmSortByName, fmSortByNameDesc, fmSortByDateNewest, fmSortByDateOldest, fmSortByType})
+            fmSort.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {fmSortByName, fmSortByNameDesc, fmSortByDateNewest, fmSortByDateOldest, fmSortByModifiedNewest, fmSortByModifiedOldest, fmSortByType})
             fmSort.Name = "fmSort"
             fmSort.Size = New System.Drawing.Size(249, 22)
             fmSort.Text = "Ordina"
@@ -274,6 +279,37 @@ Namespace UI
             fmSortByType.Name = "fmSortByType"
             fmSortByType.Size = New System.Drawing.Size(286, 22)
             fmSortByType.Text = "Per tipo"
+            ' 
+            ' fmSortByModifiedNewest
+            ' 
+            fmSortByModifiedNewest.Name = "fmSortByModifiedNewest"
+            fmSortByModifiedNewest.Size = New System.Drawing.Size(286, 22)
+            fmSortByModifiedNewest.Text = "Per data di modifica (dal più recente)"
+            ' 
+            ' fmSortByModifiedOldest
+            ' 
+            fmSortByModifiedOldest.Name = "fmSortByModifiedOldest"
+            fmSortByModifiedOldest.Size = New System.Drawing.Size(286, 22)
+            fmSortByModifiedOldest.Text = "Per data di modifica (dal meno recente)"
+            ' 
+            ' fmView
+            ' 
+            fmView.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {fmViewIcons, fmViewDetails})
+            fmView.Name = "fmView"
+            fmView.Size = New System.Drawing.Size(249, 22)
+            fmView.Text = "Visualizza"
+            ' 
+            ' fmViewIcons
+            ' 
+            fmViewIcons.Name = "fmViewIcons"
+            fmViewIcons.Size = New System.Drawing.Size(180, 22)
+            fmViewIcons.Text = "Icone"
+            ' 
+            ' fmViewDetails
+            ' 
+            fmViewDetails.Name = "fmViewDetails"
+            fmViewDetails.Size = New System.Drawing.Size(180, 22)
+            fmViewDetails.Text = "Dettagli"
             ' 
             ' sepFence1
             ' 
@@ -459,6 +495,11 @@ Namespace UI
         Friend WithEvents fmSortByDateNewest As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByDateOldest As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByType As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmSortByModifiedNewest As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmSortByModifiedOldest As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmView As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmViewIcons As System.Windows.Forms.ToolStripMenuItem
+        Friend WithEvents fmViewDetails As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents fmSortByNameDesc As System.Windows.Forms.ToolStripMenuItem
         Friend WithEvents sepMain4 As System.Windows.Forms.ToolStripSeparator
         Friend WithEvents sepMain5 As System.Windows.Forms.ToolStripSeparator

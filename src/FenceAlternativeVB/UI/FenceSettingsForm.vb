@@ -45,7 +45,8 @@ Namespace UI
             folderOptionsPanel.Visible = f.IsFolder
             frozenCheckBox.Visible = Not f.IsFolder
             folderTextBox.Text = f.FolderPath
-            folderSortComboBox.SelectedIndex = Math.Max(0, Array.IndexOf(SortOrder, Math.Clamp(f.FolderSort, 0, 4)))
+            folderSortComboBox.SelectedIndex = Math.Max(0, Array.IndexOf(SortOrder, Math.Clamp(f.FolderSort, 0, FolderItems.MaxSort)))
+            folderViewComboBox.SelectedIndex = Math.Clamp(f.FolderView, 0, 1)
             folderFilterTextBox.Text = f.FolderFilter
             folderLimitPanel.Visible = f.IsFolder
             folderMaxUpDown.Value = FolderItems.ClampMaxItems(f.FolderMaxItems)
@@ -61,6 +62,7 @@ Namespace UI
             _labelFont = f.LabelFont.Clone()
             UpdateFontButtons()
             fitWidthCheckBox.Checked = f.FitWidth
+            fitHeightCheckBox.Checked = f.FitHeight
             alwaysVisibleCheckBox.Checked = f.AlwaysVisible
             receivesNewFilesCheckBox.Checked = f.ReceivesNewFiles
             frozenCheckBox.Checked = f.Frozen
@@ -88,13 +90,18 @@ Namespace UI
             titleFontLabel.Text = L.T("font.title")
             labelFontLabel.Text = L.T("font.labels")
             fitWidthCheckBox.Text = L.T("fenceSettings.fitWidth")
+            fitHeightCheckBox.Text = L.T("fenceSettings.fitHeight")
             behaviorHeader.Text = L.T("fenceSettings.behavior")
             folderHeader.Text = L.T("folder.header")
             folderLabel.Text = L.T("folder.path")
             folderBrowseButton.Text = L.T("linkItem.browse")
             folderSortLabel.Text = L.T("folder.sort")
             folderSortComboBox.Items.Clear()
-            folderSortComboBox.Items.AddRange(New Object() {L.T("fence.sortName"), L.T("fence.sortNameDesc"), L.T("fence.sortDateNewest"), L.T("fence.sortDateOldest"), L.T("fence.sortType")})
+            folderSortComboBox.Items.AddRange(New Object() {L.T("fence.sortName"), L.T("fence.sortNameDesc"), L.T("fence.sortDateNewest"), L.T("fence.sortDateOldest"),
+                                                            L.T("fence.sortModifiedNewest"), L.T("fence.sortModifiedOldest"), L.T("fence.sortType")})
+            folderViewLabel.Text = L.T("folder.view")
+            folderViewComboBox.Items.Clear()
+            folderViewComboBox.Items.AddRange(New Object() {L.T("fence.viewIcons"), L.T("fence.viewDetails")})
             folderFilterLabel.Text = L.T("folder.filter")
             folderMaxLabel.Text = L.T("folder.maxItems")
             alwaysVisibleCheckBox.Text = L.T("fence.alwaysVisible")
@@ -153,6 +160,7 @@ Namespace UI
             _labelFont = New FontSpec(_defaults.DefaultLabelFontFamily, Fence.ClampFontSize(_defaults.DefaultLabelFontSize), _defaults.DefaultLabelFontStyle)
             UpdateFontButtons()
             fitWidthCheckBox.Checked = _defaults.DefaultFitWidth
+            fitHeightCheckBox.Checked = _defaults.DefaultFitHeight
         End Sub
 
         ''' <summary>Pulsanti delle percentuali: un clic imposta l'opacità (il valore è il testo del pulsante).</summary>
@@ -213,10 +221,20 @@ Namespace UI
             End Using
         End Sub
 
-        ''' <summary>Valori di ordinamento nell'ordine dell'elenco (nome, nome decrescente, data recente, data meno recente, tipo).</summary>
-        Private Shared ReadOnly SortOrder As Integer() = {0, 4, 1, 2, 3}
+        ''' <summary>
+        ''' Valori di ordinamento nell'ordine dell'elenco (nome, nome decrescente, creazione recente, creazione meno recente,
+        ''' modifica recente, modifica meno recente, tipo).
+        ''' </summary>
+        Private Shared ReadOnly SortOrder As Integer() = {0, 4, 1, 2, 5, 6, 3}
 
-        ''' <summary>Contenitori Cartella: cartella, ordinamento (0–4) e filtro scelti.</summary>
+        ''' <summary>Contenitori Cartella: visualizzazione scelta (0 = icone, 1 = dettagli).</summary>
+        Public ReadOnly Property FolderView As Integer
+            Get
+                Return Math.Max(0, folderViewComboBox.SelectedIndex)
+            End Get
+        End Property
+
+        ''' <summary>Contenitori Cartella: cartella, ordinamento (0–6) e filtro scelti.</summary>
         Public ReadOnly Property FolderPath As String
             Get
                 Return folderTextBox.Text.Trim().Trim(""""c)
@@ -310,6 +328,12 @@ Namespace UI
         Public ReadOnly Property FitWidth As Boolean
             Get
                 Return fitWidthCheckBox.Checked
+            End Get
+        End Property
+
+        Public ReadOnly Property FitHeight As Boolean
+            Get
+                Return fitHeightCheckBox.Checked
             End Get
         End Property
 

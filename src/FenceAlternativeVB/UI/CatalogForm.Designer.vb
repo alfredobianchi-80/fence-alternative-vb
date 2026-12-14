@@ -28,6 +28,8 @@ Namespace UI
             Me.topPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.searchLabel = New System.Windows.Forms.Label()
             Me.searchTextBox = New System.Windows.Forms.TextBox()
+            Me.availableCheckBox = New System.Windows.Forms.CheckBox()
+            Me.availabilityLabel = New System.Windows.Forms.Label()
             Me.sidePanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.newButton = New System.Windows.Forms.Button()
             Me.editButton = New System.Windows.Forms.Button()
@@ -35,6 +37,7 @@ Namespace UI
             Me.deleteButton = New System.Windows.Forms.Button()
             Me.upButton = New System.Windows.Forms.Button()
             Me.downButton = New System.Windows.Forms.Button()
+            Me.sortButton = New System.Windows.Forms.Button()
             Me.exportButton = New System.Windows.Forms.Button()
             Me.updateButton = New System.Windows.Forms.Button()
             Me.bottomPanel = New System.Windows.Forms.FlowLayoutPanel()
@@ -61,6 +64,8 @@ Namespace UI
             Me.topPanel.AutoSize = True
             Me.topPanel.Controls.Add(Me.searchLabel)
             Me.topPanel.Controls.Add(Me.searchTextBox)
+            Me.topPanel.Controls.Add(Me.availableCheckBox)
+            Me.topPanel.Controls.Add(Me.availabilityLabel)
             Me.topPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.topPanel.Name = "topPanel"
             Me.topPanel.Padding = New System.Windows.Forms.Padding(0, 0, 0, 6)
@@ -82,6 +87,25 @@ Namespace UI
             Me.searchTextBox.Size = New System.Drawing.Size(260, 23)
             Me.searchTextBox.TabIndex = 1
             '
+            'availableCheckBox
+            '
+            Me.availableCheckBox.AutoSize = True
+            Me.availableCheckBox.Margin = New System.Windows.Forms.Padding(16, 5, 3, 0)
+            Me.availableCheckBox.Name = "availableCheckBox"
+            Me.availableCheckBox.Size = New System.Drawing.Size(160, 19)
+            Me.availableCheckBox.TabIndex = 2
+            Me.availableCheckBox.Text = "Mostra solo disponibili"
+            Me.availableCheckBox.UseVisualStyleBackColor = True
+            '
+            'availabilityLabel
+            '
+            Me.availabilityLabel.AutoSize = True
+            Me.availabilityLabel.ForeColor = System.Drawing.SystemColors.GrayText
+            Me.availabilityLabel.Margin = New System.Windows.Forms.Padding(6, 6, 0, 0)
+            Me.availabilityLabel.Name = "availabilityLabel"
+            Me.availabilityLabel.Size = New System.Drawing.Size(0, 15)
+            Me.availabilityLabel.TabIndex = 3
+            '
             'sidePanel
             '
             Me.sidePanel.AutoSize = True
@@ -91,13 +115,14 @@ Namespace UI
             Me.sidePanel.Controls.Add(Me.deleteButton)
             Me.sidePanel.Controls.Add(Me.upButton)
             Me.sidePanel.Controls.Add(Me.downButton)
+            Me.sidePanel.Controls.Add(Me.sortButton)
             Me.sidePanel.Controls.Add(Me.exportButton)
             Me.sidePanel.Controls.Add(Me.updateButton)
             Me.sidePanel.Dock = System.Windows.Forms.DockStyle.Right
             Me.sidePanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
             Me.sidePanel.Name = "sidePanel"
             Me.sidePanel.Padding = New System.Windows.Forms.Padding(8, 0, 0, 0)
-            Me.sidePanel.Size = New System.Drawing.Size(124, 360)
+            Me.sidePanel.Size = New System.Drawing.Size(124, 394)
             Me.sidePanel.TabIndex = 2
             Me.sidePanel.WrapContents = False
             '
@@ -149,6 +174,14 @@ Namespace UI
             Me.downButton.TabIndex = 5
             Me.downButton.Text = "Giù"
             Me.downButton.UseVisualStyleBackColor = True
+            '
+            'sortButton
+            '
+            Me.sortButton.Name = "sortButton"
+            Me.sortButton.Size = New System.Drawing.Size(110, 28)
+            Me.sortButton.TabIndex = 8
+            Me.sortButton.Text = "Ordina A→Z"
+            Me.sortButton.UseVisualStyleBackColor = True
             '
             'exportButton
             '
@@ -209,7 +242,7 @@ Namespace UI
             Me.Controls.Add(Me.topPanel)
             Me.Controls.Add(Me.bottomPanel)
             Me.MinimizeBox = False
-            Me.MinimumSize = New System.Drawing.Size(560, 420)
+            Me.MinimumSize = New System.Drawing.Size(560, 450)
             Me.Name = "CatalogForm"
             Me.Padding = New System.Windows.Forms.Padding(12)
             Me.ShowInTaskbar = False
@@ -230,6 +263,8 @@ Namespace UI
         Friend WithEvents topPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents searchLabel As System.Windows.Forms.Label
         Friend WithEvents searchTextBox As System.Windows.Forms.TextBox
+        Friend WithEvents availableCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents availabilityLabel As System.Windows.Forms.Label
         Friend WithEvents sidePanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents newButton As System.Windows.Forms.Button
         Friend WithEvents editButton As System.Windows.Forms.Button
@@ -237,6 +272,7 @@ Namespace UI
         Friend WithEvents deleteButton As System.Windows.Forms.Button
         Friend WithEvents upButton As System.Windows.Forms.Button
         Friend WithEvents downButton As System.Windows.Forms.Button
+        Friend WithEvents sortButton As System.Windows.Forms.Button
         Friend WithEvents exportButton As System.Windows.Forms.Button
         Friend WithEvents updateButton As System.Windows.Forms.Button
         Friend WithEvents bottomPanel As System.Windows.Forms.FlowLayoutPanel

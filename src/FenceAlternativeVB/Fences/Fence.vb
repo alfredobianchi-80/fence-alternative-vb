@@ -38,11 +38,21 @@ Namespace Fences
             End Get
         End Property
 
-        ''' <summary>Contenitori Cartella: cartella mostrata, ordinamento (0–4) e filtro.</summary>
+        ''' <summary>Contenitori Cartella: cartella mostrata, ordinamento (0–6, vedi FolderItems.MaxSort) e filtro.</summary>
         Public Property FolderPath As String = ""
         Public Property FolderSort As Integer
         Public Property FolderFilter As String = ""
         Public Property FolderMaxItems As Integer = FolderItems.DefaultMaxItems
+
+        ''' <summary>Solo contenitori Cartella: 0 = icone, 1 = dettagli (un elemento per riga, con colonne).</summary>
+        Public Property FolderView As Integer
+
+        ''' <summary>Contenitore Cartella in vista Dettagli.</summary>
+        Public ReadOnly Property IsDetailsView As Boolean
+            Get
+                Return IsFolder AndAlso FolderView = 1
+            End Get
+        End Property
 
         ''' <summary>Contenitori Cartella: testo cercato (filtra i nomi mostrati; vale finché il programma è aperto, non viene salvato).</summary>
         Public Property SearchText As String = ""
@@ -74,6 +84,9 @@ Namespace Fences
 
         ''' <summary>Larghezza adattata alle icone: sempre un numero intero di colonne, nessuno spazio a destra dell'ultima.</summary>
         Public Property FitWidth As Boolean
+
+        ''' <summary>Altezza adattata: quella delle righe di icone, al massimo l'altezza dello schermo (poi si scorre).</summary>
+        Public Property FitHeight As Boolean
 
         ''' <summary>Dimensione del testo dei nomi delle icone, in punti (è la dimensione di LabelFont).</summary>
         Public Property LabelFontSize As Double
@@ -138,11 +151,13 @@ Namespace Fences
             AlwaysVisible = data.AlwaysVisible
             Frozen = data.Frozen
             FolderPath = If(data.FolderPath, "")
-            FolderSort = Math.Clamp(data.FolderSort, 0, 4)
+            FolderSort = Math.Clamp(data.FolderSort, 0, FolderItems.MaxSort)
+            FolderView = Math.Clamp(data.FolderView, 0, 1)
             FolderFilter = If(data.FolderFilter, "")
             FolderMaxItems = FolderItems.ClampMaxItems(data.FolderMaxItems)
             ReceivesNewFiles = data.ReceivesNewFiles AndAlso Kind = FenceKind.Desktop ' solo i contenitori del desktop ricevono i nuovi file
             FitWidth = data.FitWidth
+            FitHeight = data.FitHeight
             TitleFont = New FontSpec(data.TitleFontFamily, ClampTitleFontSize(data.TitleFontSize), data.TitleFontStyle)
             LabelFont = New FontSpec(data.LabelFontFamily, ClampFontSize(data.LabelFontSize), data.LabelFontStyle)
             LockPosition = data.LockPosition
@@ -170,10 +185,13 @@ Namespace Fences
         ''' <summary>Altezza della barra del titolo: 28 pixel (a 96 DPI) o di più se il carattere del titolo è grande.</summary>
         Public ReadOnly Property HeaderHeight As Integer
             Get
-                Dim dpiValue = Dpi
-                Return Math.Max(Scale(28), CInt(Math.Ceiling(TitleFont.Size * dpiValue / 72.0 * 1.35)) + Scale(10))
+                Return HeaderHeightAt(Dpi)
             End Get
         End Property
+
+        Public Function HeaderHeightAt(dpiValue As Integer) As Integer
+            Return Math.Max(ScaleAt(28, dpiValue), CInt(Math.Ceiling(TitleFont.Size * dpiValue / 72.0 * 1.35)) + ScaleAt(10, dpiValue))
+        End Function
 
         ''' <summary>Carattere del titolo alla dimensione in pixel per il DPI indicato (da liberare dopo l'uso).</summary>
         Public Function CreateTitleFont(dpiValue As Integer) As Font
@@ -270,6 +288,46 @@ Namespace Fences
             Return 2 * ScaleAt(6, dpiValue) + ScaleAt(6, dpiValue) + ScaleAt(2, dpiValue)
         End Function
 
+        ''' <summary>Altezza di una cella (margine, icona, due righe di nome) al DPI indicato.</summary>
+        Public Function CellHeightAt(dpiValue As Integer) As Integer
+            Dim iconPx As Integer = CInt(Math.Round(DesktopIconSize * dpiValue / 96.0))
+            Return iconPx + ScaleAt(12, dpiValue) + 2 * LineHeightAt(dpiValue)
+        End Function
+
+        ''' <summary>Margine sopra l'area delle icone (sotto la barra del titolo) e sotto l'ultima riga, a 96 DPI.</summary>
+        Public Const ContentTopGap As Integer = 4
+        Public Const ContentBottomGap As Integer = 2
+
+        ''' <summary>Vista Dettagli: altezza di una riga (icona piccola e testo) e della riga delle intestazioni delle colonne.</summary>
+        Public Function DetailsRowHeightAt(dpiValue As Integer) As Integer
+            Return Math.Max(ScaleAt(16, dpiValue), LineHeightAt(dpiValue)) + ScaleAt(4, dpiValue)
+        End Function
+
+        Public Function DetailsHeaderHeightAt(dpiValue As Integer) As Integer
+            Return LineHeightAt(dpiValue) + ScaleAt(6, dpiValue)
+        End Function
+
+        ''' <summary>Altezza con un numero di righe sufficiente per tutti gli elementi, fra la minima e quella dell'area.</summary>
+        Private Function FittedHeight(width As Integer, dpiValue As Integer, minH As Integer, maxH As Integer) As Integer
+            Dim chrome As Integer = HeaderHeightAt(dpiValue) + ScaleAt(ContentTopGap, dpiValue) + ScaleAt(ContentBottomGap, dpiValue)
+            Dim h As Integer
+            If IsDetailsView Then
+                h = chrome + DetailsHeaderHeightAt(dpiValue) + Math.Max(1, Items.Count) * DetailsRowHeightAt(dpiValue)
+            Else
+                Dim cellW As Integer = Math.Max(1, CellWidthAt(dpiValue))
+                Dim cols As Integer = Math.Max(1, (width - HorizontalChromeAt(dpiValue)) \ cellW)
+                Dim rows As Integer = Math.Max(1, (Items.Count + cols - 1) \ cols)
+                h = chrome + rows * CellHeightAt(dpiValue)
+            End If
+            Return Math.Min(Math.Max(h, minH), maxH)
+        End Function
+
+        ''' <summary>Con l'altezza adattata, l'altezza attuale non corrisponde più al contenuto (elementi o misure cambiati).</summary>
+        Public Function NeedsRefit() As Boolean
+            If Not FitHeight OrElse Bounds.Width <= 0 OrElse Bounds.Height <= 0 Then Return False
+            Return Constrain(Bounds, keepRight:=False, keepBottom:=False, target:=Nothing).Height <> Bounds.Height
+        End Function
+
         ''' <summary>Altezza di una riga di testo dei nomi, al DPI indicato.</summary>
         Public Function LineHeightAt(dpiValue As Integer) As Integer
             Return CInt(Math.Ceiling(LabelFontSize * dpiValue / 72.0 * 1.35))
@@ -282,7 +340,9 @@ Namespace Fences
         ''' - dentro l'area di lavoro del monitor (senza la barra delle applicazioni);
         ''' - angolo in alto a sinistra su un punto della griglia (i punti partono dall'angolo del monitor), se attiva;
         ''' - larghezza a un numero intero di colonne di icone, se il contenitore ha la larghezza adattata,
-        '''   altrimenti a multipli della griglia, se richiesto; altezza a multipli della griglia, se richiesto;
+        '''   altrimenti a multipli della griglia, se richiesto;
+        ''' - altezza uguale alle righe di icone, se il contenitore ha l'altezza adattata, altrimenti a multipli della
+        '''   griglia, se richiesto;
         ''' - mai sotto la dimensione minima.
         ''' </summary>
         ''' <param name="keepRight">Il bordo destro resta fermo (ridimensionamento dal bordo sinistro).</param>
@@ -297,10 +357,14 @@ Namespace Fences
             Dim minW As Integer = ScaleAt(150, monitorDpi), minH As Integer = ScaleAt(28, monitorDpi) + ScaleAt(70, monitorDpi)
             Dim origin = scr.Bounds.Location
 
+            ' nella vista Dettagli le colonne di icone non ci sono: la larghezza adattata non si applica
+            Dim fitW As Boolean = FitWidth AndAlso Not IsDetailsView
             Dim width As Integer = abs.Width
-            If FitWidth Then width = FittedWidth(width, monitorDpi, minW, area.Width)
-            Dim xs = ConstrainAxis(abs.X, width, abs.Right, keepRight, FitWidth, origin.X, area.Left, area.Right, g, minW)
-            Dim ys = ConstrainAxis(abs.Y, abs.Height, abs.Bottom, keepBottom, False, origin.Y, area.Top, area.Bottom, g, minH)
+            If fitW Then width = FittedWidth(width, monitorDpi, minW, area.Width)
+            Dim xs = ConstrainAxis(abs.X, width, abs.Right, keepRight, fitW, origin.X, area.Left, area.Right, g, minW)
+            Dim height As Integer = abs.Height
+            If FitHeight Then height = FittedHeight(xs.Len, monitorDpi, minH, area.Height)
+            Dim ys = ConstrainAxis(abs.Y, height, abs.Bottom, keepBottom, FitHeight, origin.Y, area.Top, area.Bottom, g, minH)
             Return New Rectangle(xs.Pos, ys.Pos, xs.Len, ys.Len)
         End Function
 
@@ -364,6 +428,7 @@ Namespace Fences
                 .FolderSort = FolderSort,
                 .FolderFilter = FolderFilter,
                 .FolderMaxItems = FolderMaxItems,
+                .FolderView = FolderView,
                 .Title = Title,
                 .Monitor = Monitor,
                 .Bounds = New RectData With {.X = RelativeBounds.X, .Y = RelativeBounds.Y, .Width = RelativeBounds.Width, .Height = RelativeBounds.Height},
@@ -375,6 +440,7 @@ Namespace Fences
                 .Frozen = Frozen,
                 .ReceivesNewFiles = ReceivesNewFiles,
                 .FitWidth = FitWidth,
+                .FitHeight = FitHeight,
                 .LabelFontSize = LabelFontSize,
                 .TitleFontFamily = TitleFont.Family,
                 .TitleFontSize = TitleFont.Size,

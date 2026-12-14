@@ -41,6 +41,8 @@ Namespace UI
             Me.folderLimitPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.folderMaxLabel = New System.Windows.Forms.Label()
             Me.folderMaxUpDown = New System.Windows.Forms.NumericUpDown()
+            Me.folderViewLabel = New System.Windows.Forms.Label()
+            Me.folderViewComboBox = New System.Windows.Forms.ComboBox()
             Me.appearanceHeader = New System.Windows.Forms.Label()
             Me.colorsGrid = New System.Windows.Forms.TableLayoutPanel()
             Me.backgroundColorLabel = New System.Windows.Forms.Label()
@@ -67,6 +69,7 @@ Namespace UI
             Me.labelFontLabel = New System.Windows.Forms.Label()
             Me.labelFontButton = New System.Windows.Forms.Button()
             Me.fitWidthCheckBox = New System.Windows.Forms.CheckBox()
+            Me.fitHeightCheckBox = New System.Windows.Forms.CheckBox()
             Me.resetAppearancePanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.resetAppearanceButton = New System.Windows.Forms.Button()
             Me.behaviorHeader = New System.Windows.Forms.Label()
@@ -111,19 +114,21 @@ Namespace UI
             Me.mainPanel.Controls.Add(Me.opacityPanel, 0, 8)
             Me.mainPanel.Controls.Add(Me.fontsGrid, 0, 9)
             Me.mainPanel.Controls.Add(Me.fitWidthCheckBox, 0, 10)
-            Me.mainPanel.Controls.Add(Me.resetAppearancePanel, 0, 11)
-            Me.mainPanel.Controls.Add(Me.behaviorHeader, 0, 12)
-            Me.mainPanel.Controls.Add(Me.alwaysVisibleCheckBox, 0, 13)
-            Me.mainPanel.Controls.Add(Me.receivesNewFilesCheckBox, 0, 14)
-            Me.mainPanel.Controls.Add(Me.locksHeader, 0, 15)
-            Me.mainPanel.Controls.Add(Me.frozenCheckBox, 0, 16)
-            Me.mainPanel.Controls.Add(Me.lockPositionCheckBox, 0, 17)
-            Me.mainPanel.Controls.Add(Me.lockSizeCheckBox, 0, 18)
-            Me.mainPanel.Controls.Add(Me.buttonsPanel, 0, 19)
+            Me.mainPanel.Controls.Add(Me.fitHeightCheckBox, 0, 11)
+            Me.mainPanel.Controls.Add(Me.resetAppearancePanel, 0, 12)
+            Me.mainPanel.Controls.Add(Me.behaviorHeader, 0, 13)
+            Me.mainPanel.Controls.Add(Me.alwaysVisibleCheckBox, 0, 14)
+            Me.mainPanel.Controls.Add(Me.receivesNewFilesCheckBox, 0, 15)
+            Me.mainPanel.Controls.Add(Me.locksHeader, 0, 16)
+            Me.mainPanel.Controls.Add(Me.frozenCheckBox, 0, 17)
+            Me.mainPanel.Controls.Add(Me.lockPositionCheckBox, 0, 18)
+            Me.mainPanel.Controls.Add(Me.lockSizeCheckBox, 0, 19)
+            Me.mainPanel.Controls.Add(Me.buttonsPanel, 0, 20)
             Me.mainPanel.Dock = System.Windows.Forms.DockStyle.Fill
             Me.mainPanel.Location = New System.Drawing.Point(12, 12)
             Me.mainPanel.Name = "mainPanel"
-            Me.mainPanel.RowCount = 20
+            Me.mainPanel.RowCount = 21
+            Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
             Me.mainPanel.RowStyles.Add(New System.Windows.Forms.RowStyle())
@@ -268,6 +273,8 @@ Namespace UI
             Me.folderLimitPanel.AutoSize = True
             Me.folderLimitPanel.Controls.Add(Me.folderMaxLabel)
             Me.folderLimitPanel.Controls.Add(Me.folderMaxUpDown)
+            Me.folderLimitPanel.Controls.Add(Me.folderViewLabel)
+            Me.folderLimitPanel.Controls.Add(Me.folderViewComboBox)
             Me.folderLimitPanel.Name = "folderLimitPanel"
             Me.folderLimitPanel.Size = New System.Drawing.Size(500, 29)
             Me.folderLimitPanel.TabIndex = 4
@@ -291,6 +298,24 @@ Namespace UI
             Me.folderMaxUpDown.Size = New System.Drawing.Size(70, 23)
             Me.folderMaxUpDown.TabIndex = 1
             Me.folderMaxUpDown.Value = New Decimal(New Integer() {10, 0, 0, 0})
+            '
+            'folderViewLabel
+            '
+            Me.folderViewLabel.Anchor = System.Windows.Forms.AnchorStyles.Left
+            Me.folderViewLabel.AutoSize = True
+            Me.folderViewLabel.Margin = New System.Windows.Forms.Padding(18, 6, 6, 0)
+            Me.folderViewLabel.Name = "folderViewLabel"
+            Me.folderViewLabel.Size = New System.Drawing.Size(90, 15)
+            Me.folderViewLabel.TabIndex = 2
+            Me.folderViewLabel.Text = "Visualizzazione:"
+            '
+            'folderViewComboBox
+            '
+            Me.folderViewComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+            Me.folderViewComboBox.FormattingEnabled = True
+            Me.folderViewComboBox.Name = "folderViewComboBox"
+            Me.folderViewComboBox.Size = New System.Drawing.Size(120, 23)
+            Me.folderViewComboBox.TabIndex = 3
             '
             'appearanceHeader
             '
@@ -557,6 +582,15 @@ Namespace UI
             Me.fitWidthCheckBox.Text = "Larghezza adattata alle icone (nessuno spazio a destra dell'ultima icona)"
             Me.fitWidthCheckBox.UseVisualStyleBackColor = True
             '
+            'fitHeightCheckBox
+            '
+            Me.fitHeightCheckBox.AutoSize = True
+            Me.fitHeightCheckBox.Name = "fitHeightCheckBox"
+            Me.fitHeightCheckBox.Size = New System.Drawing.Size(300, 19)
+            Me.fitHeightCheckBox.TabIndex = 11
+            Me.fitHeightCheckBox.Text = "Altezza adattata alle icone (nessuno spazio sotto l'ultima riga)"
+            Me.fitHeightCheckBox.UseVisualStyleBackColor = True
+            '
             'resetAppearancePanel
             '
             Me.resetAppearancePanel.AutoSize = True
@@ -690,7 +724,7 @@ Namespace UI
             Me.AutoSize = True
             Me.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink
             Me.CancelButton = Me.buttonCancel
-            Me.ClientSize = New System.Drawing.Size(604, 560)
+            Me.ClientSize = New System.Drawing.Size(604, 585)
             Me.Controls.Add(Me.mainPanel)
             Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog
             Me.MaximizeBox = False
@@ -746,6 +780,8 @@ Namespace UI
         Friend WithEvents folderLimitPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents folderMaxLabel As System.Windows.Forms.Label
         Friend WithEvents folderMaxUpDown As System.Windows.Forms.NumericUpDown
+        Friend WithEvents folderViewLabel As System.Windows.Forms.Label
+        Friend WithEvents folderViewComboBox As System.Windows.Forms.ComboBox
         Friend WithEvents appearanceHeader As System.Windows.Forms.Label
         Friend WithEvents colorsGrid As System.Windows.Forms.TableLayoutPanel
         Friend WithEvents backgroundColorLabel As System.Windows.Forms.Label
@@ -772,6 +808,7 @@ Namespace UI
         Friend WithEvents labelFontLabel As System.Windows.Forms.Label
         Friend WithEvents labelFontButton As System.Windows.Forms.Button
         Friend WithEvents fitWidthCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents fitHeightCheckBox As System.Windows.Forms.CheckBox
         Friend WithEvents resetAppearancePanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents resetAppearanceButton As System.Windows.Forms.Button
         Friend WithEvents behaviorHeader As System.Windows.Forms.Label

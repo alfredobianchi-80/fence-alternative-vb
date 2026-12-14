@@ -31,9 +31,9 @@ Namespace UI
             list.FullRowSelect = True
             list.HideSelection = False
             list.Columns.Clear()
-            list.Columns.Add(L.T("catalog.colName"), 220)
+            list.Columns.Add(L.T("catalog.colName"), 200)
+            list.Columns.Add(L.T("catalog.colDescription"), 220)
             list.Columns.Add(L.T("catalog.colPath"), 260)
-            list.Columns.Add(L.T("catalog.colDescription"), 200)
             list.Columns.Add(L.T("catalog.colOrigin"), 110)
         End Sub
 
@@ -41,7 +41,9 @@ Namespace UI
         ''' Mostra gli elementi che contengono il testo cercato (in nome, percorso, descrizione o categoria), raggruppati
         ''' per categoria in ordine alfabetico (quelli senza categoria in fondo), e seleziona quelli indicati.
         ''' </summary>
-        Public Shared Sub Fill(list As ListView, images As ImageList, catalog As LinkCatalog, filter As String, selectIds As IEnumerable(Of String))
+        ''' <param name="hide">Elementi da non mostrare ("Mostra solo disponibili"), o null.</param>
+        Public Shared Sub Fill(list As ListView, images As ImageList, catalog As LinkCatalog, filter As String, selectIds As IEnumerable(Of String),
+                               Optional hide As ISet(Of String) = Nothing)
             Dim keep As New HashSet(Of String)(If(selectIds, Enumerable.Empty(Of String)()), StringComparer.OrdinalIgnoreCase)
             filter = If(filter, "").Trim()
             list.BeginUpdate()
@@ -49,7 +51,7 @@ Namespace UI
                 list.Items.Clear()
                 list.Groups.Clear()
                 images.Images.Clear()
-                Dim shown = catalog.Entries.Where(Function(e) Matches(e, filter)).ToList()
+                Dim shown = catalog.Entries.Where(Function(e) Matches(e, filter) AndAlso (hide Is Nothing OrElse Not hide.Contains(e.Id))).ToList()
                 Dim categories = shown.Select(Function(e) e.Category.Trim()).Where(Function(c) c.Length > 0) _
                                       .Distinct(StringComparer.CurrentCultureIgnoreCase) _
                                       .OrderBy(Function(c) c, StringComparer.CurrentCultureIgnoreCase).ToList()
@@ -70,8 +72,8 @@ Namespace UI
                         imageIndex = images.Images.Count - 1
                     End If
                     Dim item As New ListViewItem(LinkCatalog.DisplayName(e), imageIndex) With {.Tag = e.Id}
-                    item.SubItems.Add(LinkCatalog.PathText(e))
                     item.SubItems.Add(e.Description)
+                    item.SubItems.Add(LinkCatalog.PathText(e))
                     item.SubItems.Add(L.T(If(LinkCatalog.IsRemote(e), "catalog.originRemote", "catalog.originLocal")))
                     Dim c = e.Category.Trim()
                     If c.Length > 0 Then

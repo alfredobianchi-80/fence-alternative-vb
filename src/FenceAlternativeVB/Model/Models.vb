@@ -40,6 +40,9 @@ Namespace Model
         ''' <summary>Larghezza adattata alle icone per i nuovi contenitori.</summary>
         Public Property DefaultFitWidth As Boolean
 
+        ''' <summary>Altezza adattata alle icone per i nuovi contenitori.</summary>
+        Public Property DefaultFitHeight As Boolean
+
         ''' <summary>Dimensione del testo dei nomi delle icone per i nuovi contenitori, in punti (7–16).</summary>
         Public Property DefaultLabelFontSize As Double = 9.0
 
@@ -132,7 +135,8 @@ Namespace Model
         ''' <summary>Contenitori Cartella: cartella mostrata (gli elementi non vengono salvati: si leggono dalla cartella).</summary>
         Public Property FolderPath As String = ""
 
-        ''' <summary>Contenitori Cartella: ordinamento (0 = nome, 1 = data dal più recente, 2 = data dal meno recente, 3 = tipo, 4 = nome decrescente).</summary>
+        ''' <summary>Contenitori Cartella: ordinamento (0 = nome, 1 = creazione dal più recente, 2 = creazione dal meno recente, 3 = tipo,
+        ''' 4 = nome decrescente, 5 = modifica dal più recente, 6 = modifica dal meno recente).</summary>
         Public Property FolderSort As Integer
 
         ''' <summary>Contenitori Cartella: filtro sui nomi (es. "*.pdf; *.docx"; vuoto = tutto).</summary>
@@ -140,6 +144,9 @@ Namespace Model
 
         ''' <summary>Contenitori Cartella: numero massimo di elementi mostrati (10–2000; 0 = 500, per quelli creati prima).</summary>
         Public Property FolderMaxItems As Integer
+
+        ''' <summary>Solo contenitori Cartella: visualizzazione (0 = icone, 1 = dettagli).</summary>
+        Public Property FolderView As Integer
 
         Public Property Title As String = "Nuovo contenitore"
         Public Property Monitor As String = ""
@@ -180,6 +187,9 @@ Namespace Model
 
         ''' <summary>Larghezza adattata alle icone: sempre un numero intero di colonne, nessuno spazio a destra dell'ultima.</summary>
         Public Property FitWidth As Boolean
+
+        ''' <summary>Altezza adattata alle righe di icone (nessuno spazio vuoto sotto l'ultima riga).</summary>
+        Public Property FitHeight As Boolean
 
         ''' <summary>Dimensione del testo dei nomi delle icone, in punti (7–16; i contenitori salvati prima valgono 9).</summary>
         Public Property LabelFontSize As Double = 9.0

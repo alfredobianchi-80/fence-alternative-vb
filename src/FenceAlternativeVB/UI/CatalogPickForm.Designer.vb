@@ -28,6 +28,8 @@ Namespace UI
             Me.topPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.searchLabel = New System.Windows.Forms.Label()
             Me.searchTextBox = New System.Windows.Forms.TextBox()
+            Me.availableCheckBox = New System.Windows.Forms.CheckBox()
+            Me.availabilityLabel = New System.Windows.Forms.Label()
             Me.bottomPanel = New System.Windows.Forms.FlowLayoutPanel()
             Me.buttonCancel = New System.Windows.Forms.Button()
             Me.buttonAdd = New System.Windows.Forms.Button()
@@ -51,6 +53,8 @@ Namespace UI
             Me.topPanel.AutoSize = True
             Me.topPanel.Controls.Add(Me.searchLabel)
             Me.topPanel.Controls.Add(Me.searchTextBox)
+            Me.topPanel.Controls.Add(Me.availableCheckBox)
+            Me.topPanel.Controls.Add(Me.availabilityLabel)
             Me.topPanel.Dock = System.Windows.Forms.DockStyle.Top
             Me.topPanel.Name = "topPanel"
             Me.topPanel.Padding = New System.Windows.Forms.Padding(0, 0, 0, 6)
@@ -71,6 +75,25 @@ Namespace UI
             Me.searchTextBox.Name = "searchTextBox"
             Me.searchTextBox.Size = New System.Drawing.Size(260, 23)
             Me.searchTextBox.TabIndex = 1
+            '
+            'availableCheckBox
+            '
+            Me.availableCheckBox.AutoSize = True
+            Me.availableCheckBox.Margin = New System.Windows.Forms.Padding(16, 5, 3, 0)
+            Me.availableCheckBox.Name = "availableCheckBox"
+            Me.availableCheckBox.Size = New System.Drawing.Size(160, 19)
+            Me.availableCheckBox.TabIndex = 2
+            Me.availableCheckBox.Text = "Mostra solo disponibili"
+            Me.availableCheckBox.UseVisualStyleBackColor = True
+            '
+            'availabilityLabel
+            '
+            Me.availabilityLabel.AutoSize = True
+            Me.availabilityLabel.ForeColor = System.Drawing.SystemColors.GrayText
+            Me.availabilityLabel.Margin = New System.Windows.Forms.Padding(6, 6, 0, 0)
+            Me.availabilityLabel.Name = "availabilityLabel"
+            Me.availabilityLabel.Size = New System.Drawing.Size(0, 15)
+            Me.availabilityLabel.TabIndex = 3
             '
             'bottomPanel
             '
@@ -143,6 +166,8 @@ Namespace UI
         Friend WithEvents topPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents searchLabel As System.Windows.Forms.Label
         Friend WithEvents searchTextBox As System.Windows.Forms.TextBox
+        Friend WithEvents availableCheckBox As System.Windows.Forms.CheckBox
+        Friend WithEvents availabilityLabel As System.Windows.Forms.Label
         Friend WithEvents bottomPanel As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents buttonCancel As System.Windows.Forms.Button
         Friend WithEvents buttonAdd As System.Windows.Forms.Button

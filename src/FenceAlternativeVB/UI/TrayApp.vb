@@ -302,6 +302,18 @@ Namespace UI
             AddHandler m.fmSortByType.Click, Sub(s, e)
                                                  If _menuFence IsNot Nothing Then _manager.SortFenceByType(_menuFence)
                                              End Sub
+            AddHandler m.fmSortByModifiedNewest.Click, Sub(s, e)
+                                                           If _menuFence IsNot Nothing Then _manager.SortFenceByModified(_menuFence, newestFirst:=True)
+                                                       End Sub
+            AddHandler m.fmSortByModifiedOldest.Click, Sub(s, e)
+                                                           If _menuFence IsNot Nothing Then _manager.SortFenceByModified(_menuFence, newestFirst:=False)
+                                                       End Sub
+            AddHandler m.fmViewIcons.Click, Sub(s, e)
+                                                If _menuFence IsNot Nothing Then _manager.SetFolderView(_menuFence, 0)
+                                            End Sub
+            AddHandler m.fmViewDetails.Click, Sub(s, e)
+                                                  If _menuFence IsNot Nothing Then _manager.SetFolderView(_menuFence, 1)
+                                              End Sub
             AddHandler m.fmDelete.Click, Sub(s, e) DeleteFence()
         End Sub
 
@@ -326,6 +338,14 @@ Namespace UI
             _menus.fmSortByType.Checked = f.IsFolder AndAlso f.FolderSort = 3
             _menus.fmSortByNameDesc.Visible = f.IsFolder
             _menus.fmSortByNameDesc.Checked = f.IsFolder AndAlso f.FolderSort = 4
+            _menus.fmSortByModifiedNewest.Visible = f.IsFolder
+            _menus.fmSortByModifiedNewest.Checked = f.IsFolder AndAlso f.FolderSort = 5
+            _menus.fmSortByModifiedOldest.Visible = f.IsFolder
+            _menus.fmSortByModifiedOldest.Checked = f.IsFolder AndAlso f.FolderSort = 6
+            ' visualizzazione: solo contenitori Cartella
+            _menus.fmView.Visible = f.IsFolder
+            _menus.fmViewIcons.Checked = f.IsFolder AndAlso f.FolderView = 0
+            _menus.fmViewDetails.Checked = f.IsFolder AndAlso f.FolderView = 1
             _menus.fmFrozen.Visible = Not f.IsFolder
             SetForegroundWindow(_messages.Handle) ' altrimenti il menu non si chiude cliccando altrove
             _menus.FenceMenu.Show(screen)
@@ -515,11 +535,12 @@ Namespace UI
             If form.AlwaysVisible <> f.AlwaysVisible Then _manager.SetAlwaysVisible(f, form.AlwaysVisible)
             If f.IsDesktop AndAlso form.ReceivesNewFiles <> f.ReceivesNewFiles Then _manager.SetNewFilesFence(If(form.ReceivesNewFiles, f, Nothing))
             If f.IsFolder Then _manager.SetFolderOptions(f, form.FolderPath, form.FolderSort, form.FolderFilter, form.FolderMaxItems)
+            If f.IsFolder Then _manager.SetFolderView(f, form.FolderView)
             ' prima il congelamento (cambia anche i blocchi), poi i blocchi scelti a mano
             If Not f.IsFolder AndAlso form.Frozen <> f.Frozen Then _manager.SetFrozen(f, form.Frozen)
             If form.LockPosition <> f.LockPosition Then _manager.SetLockPosition(f, form.LockPosition)
             If form.LockSize <> f.LockSize Then _manager.SetLockSize(f, form.LockSize)
-            _manager.SetFenceLayout(f, form.FitWidth, form.TitleFontSpec, form.LabelFontSpec)
+            _manager.SetFenceLayout(f, form.FitWidth, form.FitHeight, form.TitleFontSpec, form.LabelFontSpec)
             _manager.UpdateFenceAppearance(f)
         End Sub
 
@@ -665,6 +686,7 @@ Namespace UI
                 s.DefaultTitleFontStyle = titleFont.Style
                 s.DefaultFolderMaxItems = FolderItems.ClampMaxItems(form.DefaultFolderMaxItems)
                 s.DefaultFitWidth = form.DefaultFitWidth
+                s.DefaultFitHeight = form.DefaultFitHeight
                 s.AutoSnapshotDelaySeconds = form.AutoSnapshotDelaySeconds
                 ' elenco di base: con un percorso nuovo si aggiorna subito; senza percorso i suoi elementi vengono tolti
                 Dim catalogSourceChanged As Boolean = Not String.Equals(If(s.CatalogSourcePath, ""), form.CatalogSource, StringComparison.OrdinalIgnoreCase)

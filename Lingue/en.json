@@ -314,5 +314,20 @@
   "settings.catalogIntervalHours": "{0} hours",
   "settings.catalogIntervalDays": "{0} days",
   "settings.catalogNeverUpdated": "Never updated",
-  "settings.catalogUpdating": "Updating…"
+  "settings.catalogUpdating": "Updating…",
+  "catalog.sortCategory": "Sort A→Z",
+  "catalog.onlyAvailable": "Show only available",
+  "catalog.checking": "Checking…",
+  "catalog.hiddenUnavailable": "{0} unavailable items hidden",
+  "fenceSettings.fitHeight": "Height fitted to the icons (no space below the last row)",
+  "fence.sortModifiedNewest": "By modification date (newest first)",
+  "fence.sortModifiedOldest": "By modification date (oldest first)",
+  "fence.view": "View",
+  "fence.viewIcons": "Icons",
+  "fence.viewDetails": "Details",
+  "folder.view": "View:",
+  "details.name": "Name",
+  "details.modified": "Date modified",
+  "details.type": "Type",
+  "details.size": "Size"
 }

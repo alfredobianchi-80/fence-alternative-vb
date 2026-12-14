@@ -198,8 +198,10 @@ Namespace Fences
 
         Private ReadOnly Property Cell As Size
             Get
+                ' vista Dettagli: una riga per elemento, larga quanto l'area
+                If _fence.IsDetailsView Then Return New Size(Math.Max(1, ContentRect.Width), _fence.DetailsRowHeightAt(_fence.Dpi))
                 ' larghezza calcolata come in Fence (serve alla larghezza adattata), altezza secondo il testo del contenitore
-                Return New Size(Fence.CellWidthAt(_fence.Dpi), IconPx + S(12) + 2 * LineHeight + S(4))
+                Return New Size(Fence.CellWidthAt(_fence.Dpi), _fence.CellHeightAt(_fence.Dpi))
             End Get
         End Property
 
@@ -224,10 +226,67 @@ Namespace Fences
         Private ReadOnly Property ContentRect As Rectangle
             Get
                 Dim sz = ClientSize
-                Dim top As Integer = _fence.HeaderHeight + S(4)
-                Return New Rectangle(Pad, top, Math.Max(1, sz.Width - 2 * Pad - ScrollbarWidth - S(2)), Math.Max(1, sz.Height - top - Pad))
+                Dim top As Integer = _fence.HeaderHeight + S(Fence.ContentTopGap)
+                If _fence.IsDetailsView Then top += _fence.DetailsHeaderHeightAt(_fence.Dpi) ' intestazioni delle colonne
+                ' sotto l'ultima riga solo un margine minimo
+                Return New Rectangle(Pad, top, Math.Max(1, sz.Width - 2 * Pad - ScrollbarWidth - S(2)), Math.Max(1, sz.Height - top - S(Fence.ContentBottomGap)))
             End Get
         End Property
+
+        ' ---- Vista Dettagli ----
+
+        ''' <summary>Colonne della vista Dettagli: 0 = nome, 1 = data di modifica, 2 = tipo, 3 = dimensione.</summary>
+        Private Structure DetailsColumn
+            Public Kind As Integer
+            Public X As Integer
+            Public Width As Integer
+        End Structure
+
+        ''' <summary>Riga delle intestazioni delle colonne (sopra l'area degli elementi).</summary>
+        Private Function DetailsHeaderRect() As Rectangle
+            Dim c = ContentRect
+            Dim h As Integer = _fence.DetailsHeaderHeightAt(_fence.Dpi)
+            Return New Rectangle(c.X, c.Y - h, c.Width, h)
+        End Function
+
+        ''' <summary>
+        ''' Colonne visibili, da sinistra: nome, data di modifica, tipo, dimensione. Se il contenitore è stretto
+        ''' spariscono prima il tipo, poi la dimensione, poi la data: il nome resta sempre.
+        ''' </summary>
+        Private Function DetailsColumns() As List(Of DetailsColumn)
+            Dim c = ContentRect
+            Dim iconArea As Integer = S(22), minName As Integer = S(110)
+            Dim dateW As Integer = S(112), typeW As Integer = S(110), sizeW As Integer = S(72)
+            Dim avail As Integer = c.Width - iconArea
+            Dim showDate As Boolean = avail >= minName + dateW
+            Dim showSize As Boolean = avail >= minName + dateW + sizeW
+            Dim showType As Boolean = avail >= minName + dateW + sizeW + typeW
+            Dim cols As New List(Of DetailsColumn)()
+            Dim right As Integer = c.Right
+            Dim tail As New List(Of DetailsColumn)()
+            If showSize Then
+                right -= sizeW
+                tail.Insert(0, New DetailsColumn With {.Kind = 3, .X = right, .Width = sizeW})
+            End If
+            If showType Then
+                right -= typeW
+                tail.Insert(0, New DetailsColumn With {.Kind = 2, .X = right, .Width = typeW})
+            End If
+            If showDate Then
+                right -= dateW
+                tail.Insert(0, New DetailsColumn With {.Kind = 1, .X = right, .Width = dateW})
+            End If
+            cols.Add(New DetailsColumn With {.Kind = 0, .X = c.X, .Width = right - c.X})
+            cols.AddRange(tail)
+            Return cols
+        End Function
+
+        ''' <summary>Dimensione come in Esplora file (KB arrotondati per eccesso, poi MB e GB con un decimale).</summary>
+        Private Shared Function FormatSize(bytes As Long) As String
+            If bytes < 1024L * 1024L Then Return $"{Math.Ceiling(bytes / 1024.0):N0} KB"
+            If bytes < 1024L * 1024L * 1024L Then Return $"{bytes / (1024.0 * 1024.0):N1} MB"
+            Return $"{bytes / (1024.0 * 1024.0 * 1024.0):N1} GB"
+        End Function
 
         Private Function Grid() As (Cols As Integer, OffsetX As Integer)
             Dim c = ContentRect
@@ -313,7 +372,20 @@ Namespace Fences
         ' Disegno (finestra a trasparenza per pixel)
         ' =====================================================================
 
+        ' altezza adattata: ricalcolo chiesto al gestore e non ancora fatto
+        Private _refitPending As Boolean
+
+        ''' <summary>Il gestore ha riadattato l'altezza del contenitore.</summary>
+        Public Sub RefitDone()
+            _refitPending = False
+        End Sub
+
         Public Sub Render()
+            ' altezza adattata: se il contenuto è cambiato, il gestore ridimensiona il contenitore (subito dopo)
+            If _fence.FitHeight AndAlso Not _refitPending AndAlso _fence.NeedsRefit() Then
+                _refitPending = True
+                _host.RequestRefit(_fence)
+            End If
             If Not IsAlive Then Return
             Dim sz = ClientSize
             If sz.Width <= 0 OrElse sz.Height <= 0 Then Return
@@ -501,6 +573,8 @@ Namespace Fences
 
             ' icone
             Dim content = ContentRect
+            Dim details = If(_fence.IsDetailsView, DetailsColumns(), Nothing)
+            If details IsNot Nothing Then DrawDetailsHeader(g, details)
             Dim state = g.Save()
             g.SetClip(content)
             Using labelFont As Font = _fence.CreateLabelFont(_fence.Dpi)
@@ -510,6 +584,10 @@ Namespace Fences
                             For i As Integer = 0 To _fence.Items.Count - 1
                                 Dim cellRc = CellRect(i)
                                 If cellRc.Bottom < content.Top OrElse cellRc.Top > content.Bottom Then Continue For
+                                If details IsNot Nothing Then
+                                    DrawDetailsRow(g, i, cellRc, details, labelFont, textBrush, shadowBrush)
+                                    Continue For
+                                End If
                                 Dim id = _fence.Items(i)
                                 Dim sel As Boolean = _selected.Contains(id)
                                 If sel OrElse i = _hover Then
@@ -601,6 +679,82 @@ Namespace Fences
                     End Using
                 End Using
             End If
+        End Sub
+
+        ''' <summary>Vista Dettagli: intestazioni delle colonne, con il segno dell'ordinamento attivo.</summary>
+        Private Sub DrawDetailsHeader(g As Graphics, cols As List(Of DetailsColumn))
+            Dim hr = DetailsHeaderRect()
+            Dim sort = _fence.FolderSort
+            Using headerFont As Font = _fence.CreateLabelFont(_fence.Dpi)
+                Using brush As New SolidBrush(Color.FromArgb(_fence.LabelColor.A * 80 \ 100, _fence.LabelColor))
+                    Using sf As New StringFormat With {.LineAlignment = StringAlignment.Center, .Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
+                        For Each col In cols
+                            Dim text As String
+                            Dim arrow As String = ""
+                            Select Case col.Kind
+                                Case 0
+                                    text = L.T("details.name")
+                                    If sort = 0 Then arrow = " ▲"
+                                    If sort = 4 Then arrow = " ▼"
+                                Case 1
+                                    text = L.T("details.modified")
+                                    If sort = 5 Then arrow = " ▼"
+                                    If sort = 6 Then arrow = " ▲"
+                                Case 2
+                                    text = L.T("details.type")
+                                    If sort = 3 Then arrow = " ▲"
+                                Case Else
+                                    text = L.T("details.size")
+                            End Select
+                            sf.Alignment = If(col.Kind = 3, StringAlignment.Far, StringAlignment.Near)
+                            Dim x As Integer = col.X + If(col.Kind = 0, S(22), S(4))
+                            Dim rc As New RectangleF(x, hr.Y, Math.Max(1, col.X + col.Width - x - S(4)), hr.Height)
+                            g.DrawString(text & arrow, headerFont, brush, rc, sf)
+                        Next
+                    End Using
+                End Using
+            End Using
+            Using pen As New Pen(Color.FromArgb(70, _fence.LabelColor))
+                g.DrawLine(pen, hr.X, hr.Bottom - 1, hr.Right, hr.Bottom - 1)
+            End Using
+        End Sub
+
+        ''' <summary>Vista Dettagli: una riga (selezione, icona piccola, nome e colonne).</summary>
+        Private Sub DrawDetailsRow(g As Graphics, i As Integer, cellRc As Rectangle, cols As List(Of DetailsColumn), font As Font, textBrush As Brush, shadowBrush As Brush)
+            Dim id = _fence.Items(i)
+            Dim sel As Boolean = _selected.Contains(id)
+            If sel OrElse i = _hover Then
+                Dim hl = cellRc
+                hl.Inflate(-S(1), -S(1))
+                Using hpath = Rounded(hl, S(3))
+                    Using hb As New SolidBrush(Color.FromArgb(If(sel, If(_focused, 85, 55), 35), 255, 255, 255))
+                        g.FillPath(hb, hpath)
+                    End Using
+                End Using
+            End If
+            Dim px As Integer = S(16)
+            Dim icon = _host.ItemIcon(_fence, id, px)
+            If icon IsNot Nothing Then g.DrawImage(icon, cellRc.X + S(3), cellRc.Y + (cellRc.Height - px) \ 2, px, px)
+            Dim info = _host.FolderItemInfo(_fence, id)
+            Using sf As New StringFormat With {.LineAlignment = StringAlignment.Center, .Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
+                For Each col In cols
+                    Dim text As String
+                    Select Case col.Kind
+                        Case 0 : text = _host.DisplayName(id)
+                        Case 1 : text = If(info Is Nothing, "", info.Modified.ToString("g"))
+                        Case 2 : text = If(info Is Nothing, "", ShellItems.TypeName(info.Extension, info.IsDirectory))
+                        Case Else : text = If(info Is Nothing OrElse info.IsDirectory, "", FormatSize(info.Size))
+                    End Select
+                    If text.Length = 0 Then Continue For
+                    sf.Alignment = If(col.Kind = 3, StringAlignment.Far, StringAlignment.Near)
+                    Dim x As Integer = col.X + If(col.Kind = 0, S(22), S(4))
+                    Dim rc As New RectangleF(x, cellRc.Y, Math.Max(1, col.X + col.Width - x - S(4)), cellRc.Height)
+                    Dim shadow = rc
+                    shadow.Offset(1, 1)
+                    g.DrawString(text, font, shadowBrush, shadow, sf)
+                    g.DrawString(text, font, textBrush, rc, sf)
+                Next
+            End Using
         End Sub
 
         ''' <summary>Ombra che fa risaltare il testo: scura per i testi chiari, chiara per quelli scuri.</summary>
@@ -846,6 +1000,13 @@ Namespace Fences
             SetFocus(Handle)
             If _fence.IsFolder AndAlso LensRect().Contains(p) Then
                 _host.RequestSearch(_fence, "")
+                Return
+            End If
+            ' vista Dettagli: clic sull'intestazione di una colonna = ordina per quella colonna
+            If _fence.IsDetailsView AndAlso DetailsHeaderRect().Contains(p) Then
+                For Each col In DetailsColumns()
+                    If p.X >= col.X AndAlso p.X < col.X + col.Width AndAlso col.Kind <= 2 Then _host.SortFolderByColumn(_fence, col.Kind)
+                Next
                 Return
             End If
             SetCapture(Handle)

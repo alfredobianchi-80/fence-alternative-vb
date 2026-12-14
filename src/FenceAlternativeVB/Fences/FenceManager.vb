@@ -149,6 +149,8 @@ Namespace Fences
             Public All As New List(Of String)()
             ''' <summary>Elementi che corrispondono alla ricerca (prima del limite).</summary>
             Public Matches As Integer
+            ''' <summary>Data di modifica, dimensione e tipo per la vista Dettagli.</summary>
+            Public Infos As New Dictionary(Of String, FolderEntryInfo)(StringComparer.OrdinalIgnoreCase)
         End Class
         Private ReadOnly _folders As New Dictionary(Of Fence, FolderView)()
         Private ReadOnly _folderDirty As New HashSet(Of Fence)()
@@ -1994,6 +1996,7 @@ Namespace Fences
                 If Not previous.Contains(p) Then ShellItems.InvalidateIcon(p) ' file nuovo o rinominato: icona e nome letti di nuovo
             Next
             v.All = r.Items
+            v.Infos = r.Infos
             ApplyFolderItems(f, v, titleChanged)
             If v.Pending Then
                 v.Pending = False
@@ -2097,13 +2100,13 @@ Namespace Fences
         End Sub
 
         ''' <summary>
-        ''' Cambia cartella, ordinamento (0–4), filtro e (se indicato) numero massimo di elementi
+        ''' Cambia cartella, ordinamento (0–6), filtro e (se indicato) numero massimo di elementi
         ''' di un contenitore Cartella e la rilegge.
         ''' </summary>
         Public Sub SetFolderOptions(f As Fence, folderPath As String, sort As Integer, filter As String, Optional maxItems As Integer = 0)
             If Not f.IsFolder Then Return
             folderPath = If(folderPath, "").Trim()
-            sort = Math.Clamp(sort, 0, 4)
+            sort = Math.Clamp(sort, 0, FolderItems.MaxSort)
             filter = If(filter, "").Trim()
             Dim max As Integer = If(maxItems > 0, FolderItems.ClampMaxItems(maxItems), f.FolderMaxItems)
             If String.Equals(f.FolderPath, folderPath, StringComparison.OrdinalIgnoreCase) AndAlso f.FolderSort = sort AndAlso f.FolderFilter = filter _
@@ -2115,6 +2118,47 @@ Namespace Fences
             ScheduleSave()
             RefreshFolder(f)
         End Sub
+
+        ''' <summary>Ordina per data di ultima modifica (dalla più recente o dalla meno recente): solo i contenitori Cartella.</summary>
+        Public Sub SortFenceByModified(f As Fence, newestFirst As Boolean)
+            If f.IsFolder Then SetFolderOptions(f, f.FolderPath, If(newestFirst, 5, 6), f.FolderFilter)
+        End Sub
+
+        ''' <summary>Visualizzazione di un contenitore Cartella: 0 = icone, 1 = dettagli.</summary>
+        Public Sub SetFolderView(f As Fence, view As Integer)
+            If Not f.IsFolder Then Return
+            view = Math.Clamp(view, 0, 1)
+            If f.FolderView = view Then Return
+            f.FolderView = view
+            f.Reconstrain() ' larghezza e altezza adattate dipendono dalla vista
+            f.Window?.SyncBounds()
+            f.Window?.ItemsChanged()
+            ScheduleSave()
+        End Sub
+
+        ''' <summary>
+        ''' Vista Dettagli, clic sull'intestazione di una colonna (0 = nome, 1 = data di modifica, 2 = tipo): ordina per
+        ''' quella colonna; un secondo clic sulla stessa colonna inverte l'ordine (il tipo ha un solo ordine).
+        ''' </summary>
+        Public Sub SortFolderByColumn(f As Fence, column As Integer) Implements IFenceHost.SortFolderByColumn
+            If Not f.IsFolder Then Return
+            Dim sort As Integer
+            Select Case column
+                Case 0 : sort = If(f.FolderSort = 0, 4, 0)
+                Case 1 : sort = If(f.FolderSort = 5, 6, 5)
+                Case 2 : sort = 3
+                Case Else : Return
+            End Select
+            SetFolderOptions(f, f.FolderPath, sort, f.FolderFilter)
+        End Sub
+
+        ''' <summary>Vista Dettagli: data di modifica, dimensione e tipo di un elemento (null se non noti).</summary>
+        Public Function FolderItemInfo(f As Fence, item As String) As FolderEntryInfo Implements IFenceHost.FolderItemInfo
+            Dim v As FolderView = Nothing
+            Dim info As FolderEntryInfo = Nothing
+            If f.IsFolder AndAlso _folders.TryGetValue(f, v) AndAlso v.Infos.TryGetValue(item, info) Then Return info
+            Return Nothing
+        End Function
 
         ''' <summary>Ordina per nome dalla Z alla A: solo i contenitori Cartella.</summary>
         Public Sub SortFenceByNameDescending(f As Fence)
@@ -2343,6 +2387,7 @@ Namespace Fences
                 .TitleColorArgb = Settings.DefaultTitleColorArgb,
                 .LabelColorArgb = Settings.DefaultLabelColorArgb,
                 .FitWidth = Settings.DefaultFitWidth,
+                .FitHeight = Settings.DefaultFitHeight,
                 .LabelFontSize = Settings.DefaultLabelFontSize,
                 .TitleFontFamily = Settings.DefaultTitleFontFamily,
                 .TitleFontSize = Settings.DefaultTitleFontSize,
@@ -2437,18 +2482,21 @@ Namespace Fences
 
         Private Shared Function CreationTime(path As String) As DateTime
             Try
-                Return If(Directory.Exists(path), Directory.GetCreationTime(path), File.GetCreationTime(path))
+                ' se la data di creazione è palesemente errata si usa quella di ultima modifica
+                If Directory.Exists(path) Then Return FolderItems.EffectiveCreation(Directory.GetCreationTime(path), Directory.GetLastWriteTime(path))
+                Return FolderItems.EffectiveCreation(File.GetCreationTime(path), File.GetLastWriteTime(path))
             Catch
                 Return DateTime.MinValue
             End Try
         End Function
 
-        ''' <summary>Opzioni che cambiano le misure del contenitore: larghezza adattata e caratteri di titolo e nomi.</summary>
-        Public Sub SetFenceLayout(f As Fence, fitWidth As Boolean, titleFont As FontSpec, labelFont As FontSpec)
+        ''' <summary>Opzioni che cambiano le misure del contenitore: larghezza e altezza adattate, caratteri di titolo e nomi.</summary>
+        Public Sub SetFenceLayout(f As Fence, fitWidth As Boolean, fitHeight As Boolean, titleFont As FontSpec, labelFont As FontSpec)
             Dim t As New FontSpec(titleFont.Family, Fence.ClampTitleFontSize(titleFont.Size), titleFont.Style)
             Dim l As New FontSpec(labelFont.Family, Fence.ClampFontSize(labelFont.Size), labelFont.Style)
-            If f.FitWidth = fitWidth AndAlso f.TitleFont.Equals(t) AndAlso f.LabelFont.Equals(l) Then Return
+            If f.FitWidth = fitWidth AndAlso f.FitHeight = fitHeight AndAlso f.TitleFont.Equals(t) AndAlso f.LabelFont.Equals(l) Then Return
             f.FitWidth = fitWidth
+            f.FitHeight = fitHeight
             f.TitleFont = t
             f.LabelFont = l
             f.Reconstrain()
@@ -2456,6 +2504,18 @@ Namespace Fences
             f.Window?.Render()
             ScheduleSave()
             Poll() ' sposta le icone rimaste coperte
+        End Sub
+
+        ''' <summary>Altezza adattata: ridimensiona il contenitore al suo contenuto (rimandato: arriva durante il disegno).</summary>
+        Public Sub RequestRefit(f As Fence) Implements IFenceHost.RequestRefit
+            _ui.Post(Sub(state)
+                         If Not _fences.Contains(f) Then Return
+                         f.Reconstrain()
+                         f.Window?.SyncBounds()
+                         f.Window?.RefitDone()
+                         f.Window?.Render()
+                         ScheduleSave()
+                     End Sub, Nothing)
         End Sub
 
         Public Sub SetLocked(locked As Boolean)

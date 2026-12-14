@@ -33,13 +33,63 @@ Namespace UI
         End Sub
 
         Private Sub Catalog_Changed(sender As Object, e As EventArgs)
-            If Not IsDisposed Then RefreshList(SelectedIds())
+            If IsDisposed Then Return
+            If availableCheckBox.Checked Then
+                StartAvailabilityCheck()
+            Else
+                RefreshList(SelectedIds())
+            End If
         End Sub
+
+        ' ---------------------------------------------------------------- Mostra solo disponibili
+
+        ' elementi il cui file o cartella non esiste (null = verifica non ancora fatta o in corso)
+        Private _unavailable As HashSet(Of String)
+        Private _checkVersion As Integer
+
+        ''' <summary>Verifica in background quali elementi non sono disponibili, poi aggiorna l'elenco.</summary>
+        Private Async Sub StartAvailabilityCheck()
+            _checkVersion += 1
+            Dim version = _checkVersion
+            _unavailable = Nothing
+            If Not availableCheckBox.Checked Then
+                RefreshList(SelectedIds())
+                Return
+            End If
+            RefreshList(SelectedIds())
+            Dim snapshot = _catalog.Entries.Select(Function(x) x.Clone()).ToList()
+            Dim result = Await CatalogAvailability.FindUnavailableAsync(snapshot)
+            If IsDisposed OrElse version <> _checkVersion Then Return
+            _unavailable = result
+            RefreshList(SelectedIds())
+        End Sub
+
+        ''' <summary>Elementi da nascondere ora (con "Mostra solo disponibili" e verifica conclusa).</summary>
+        Private Function HiddenIds() As ISet(Of String)
+            Return If(availableCheckBox.Checked, _unavailable, Nothing)
+        End Function
+
+        Private Sub UpdateAvailabilityLabel()
+            If Not availableCheckBox.Checked Then
+                availabilityLabel.Text = ""
+            ElseIf _unavailable Is Nothing Then
+                availabilityLabel.Text = L.T("catalog.checking")
+            Else
+                Dim n = _catalog.Entries.Where(Function(x) _unavailable.Contains(x.Id)).Count()
+                availabilityLabel.Text = If(n = 0, "", L.F("catalog.hiddenUnavailable", n))
+            End If
+        End Sub
+
+        Private Sub availableCheckBox_CheckedChanged(sender As Object, e As EventArgs) Handles availableCheckBox.CheckedChanged
+            StartAvailabilityCheck()
+        End Sub
+
 
         ''' <summary>Testi nella lingua scelta (quelli nell'editor grafico sono solo di prova).</summary>
         Private Sub ApplyTexts(fenceTitle As String)
             Text = L.F("catalog.pickTitle", fenceTitle)
             searchLabel.Text = L.T("catalog.search")
+            availableCheckBox.Text = L.T("catalog.onlyAvailable")
             buttonAdd.Text = L.T("catalog.add")
             buttonCancel.Text = L.T("common.cancel")
             buttonManage.Text = L.T("catalog.manage")
@@ -53,7 +103,8 @@ Namespace UI
         End Property
 
         Private Sub RefreshList(selectIds As IEnumerable(Of String))
-            CatalogListView.Fill(listView, _images, _catalog, searchTextBox.Text, selectIds)
+            CatalogListView.Fill(listView, _images, _catalog, searchTextBox.Text, selectIds, HiddenIds())
+            UpdateAvailabilityLabel()
             buttonAdd.Enabled = listView.SelectedItems.Count > 0
         End Sub
 
@@ -98,6 +149,8 @@ Namespace UI
         End Sub
 
         Private Sub CatalogPickForm_Shown(sender As Object, e As EventArgs) Handles Me.Shown
+            ' "Mostra solo disponibili" selezionata a ogni apertura (non ricordata)
+            availableCheckBox.Checked = True
             searchTextBox.Focus()
         End Sub
 

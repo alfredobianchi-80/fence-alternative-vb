@@ -23,7 +23,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Version>0.10.1</Version>
-    <!-- data e ora della compilazione, mostrate nella finestra Info (versione "0.10.0+aaaammgghhmm") -->
+    <!-- data e ora della compilazione, mostrate nella finestra Info (versione "0.10.1+aaaammgghhmm") -->
     <SourceRevisionId>$([System.DateTime]::Now.ToString("yyyyMMddHHmm"))</SourceRevisionId>
     <Product>Fence Alternative VB</Product>
     <Description>Contenitori per raggruppare e posizionare le icone del desktop di Windows (versione VB.NET)</Description>
@@ -41,22 +41,6 @@
     <EmbeddedResource Include="app.ico" LogicalName="App.ico" />
     <!-- cartella delle lingue (inglese e aggiuntive), copiata accanto all'exe -->
     <None Include="..\..\Lingue\**" Link="Lingue\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Update="My Project\Settings.Designer.vb">
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Update="My Project\Settings.settings">
-      <CustomToolNamespace>My</CustomToolNamespace>
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.vb</LastGenOutput>
-    </None>
   </ItemGroup>
 
 </Project>

@@ -15,7 +15,7 @@ sono in [DECISIONI-archivio.md](DECISIONI-archivio.md); il riepilogo qui sotto r
 - **Desktop comune:** permesso "Scrittura attributi" concesso una volta con la conferma di amministratore; si può togliere (le icone tornano sul desktop).
 - **"Elementi nascosti" di Esplora file:** controllo all'avvio con un'unica domanda (disattivare, riattivare alla chiusura, ricordare); se riattivato durante l'uso, solo una notifica.
 - **Griglia dei contenitori:** l'angolo in alto a sinistra di ogni contenitore è sempre su un punto della griglia (impostazione `GridSize`, predefinita 20 pixel a 96 DPI e scalata con il DPI del monitor; 0 = disattivata; punti a partire dall'angolo del monitor). Si allinea mentre lo si trascina, alla creazione, all'avvio, nei ripristini e al cambio dei monitor. Opzione `GridSnapSize` (spenta): anche larghezza e altezza a multipli della griglia.
-- **Versione:** 0.10.0 (dal 14/12/2026).
+- **Versione:** 0.10.1 (dal 14/12/2026).
 - **Tipi di contenitore** (`FenceKind`, scelto alla creazione e non modificabile): **Icone del desktop** (approccio B, come sopra) e **Collegamenti**: riferimenti a file e cartelle di qualsiasi posizione, senza nascondere, spostare o copiare nulla; i `.lnk`/`.url` trascinati dentro diventano voci di `collegamenti.json` (dal 13/12; i `.lnk` senza percorso salvati interi in base64; le vecchie copie nella cartella `Collegamenti` convertite, quelle inutilizzate cancellate all'avvio tenendo conto delle istantanee); come i programmi non si trascinano fuori. Canc e "Togli dal contenitore" tolgono solo il riferimento; dal menu di Windows spariscono Elimina, Rinomina e Taglia; il trascinamento fuori è solo copia o collegamento e l'elemento resta. Lo stesso elemento può stare in più contenitori di collegamenti. Gli elementi non raggiungibili restano (icona sbiadita), verificati ogni 30 s; i percorsi di rete in background. Niente "Ricevi i nuovi file" per i collegamenti. Con **Nuovo collegamento…** si aggiungono anche **programmi** (eseguibile, parametri, cartella di lavoro, finestra; salvati in `collegamenti.json`, identificatore `programma:<guid>` negli elementi) e **file** (riferimento al percorso), con nome e icona personalizzabili; il percorso può essere un indirizzo Internet; gli elementi senza voce restano come "(Collegamento mancante)"; i programmi si cambiano con **Modifica collegamento…**. **Elenco collegamenti** (`elenco.json`, dal 14/12): elementi predefiniti con categoria, descrizione e icona nel file, gestiti nella finestra "Elenco collegamenti"; "Nuovo collegamento da elenco…" ne aggiunge copie che ricordano l'origine (`SourceId`) e si riallineano con "Aggiorna dall'elenco" o dopo la modifica dell'elemento; "Aggiungi all'elenco" dal menu degli elementi; l'elenco non fa parte delle istantanee. **Elenco di base** (dal 14/12, 0.10.0): file `http(s)://`, di rete o locale indicato nelle Impostazioni (stesso formato di `elenco.json`, preparato con "Esporta…"), letto all'avvio, a intervalli o con "Aggiorna ora"; i suoi elementi (con `Origin`) sono in sola lettura e aggiunti/sostituiti/tolti a ogni aggiornamento; gli elementi personali non vengono toccati; le copie nei contenitori non cambiano da sole. Terzo tipo **Cartella**: mostra il contenuto di una cartella locale o di rete in **sola visualizzazione** (si apre e si copia; niente eliminazione, rinomina dei file, trascinamento dentro, incolla); lettura in background con `FileSystemWatcher` e nuova lettura ogni 30 s; file nascosti e di sistema esclusi, filtro facoltativo, cartelle prima dei file, ordinamento per nome (anche decrescente), data o tipo; ricerca con la lente nel titolo (finestra "Cerca", filtro mentre si scrive, non salvata); massimo di elementi mostrati per contenitore (10–2000, predefinito nelle Impostazioni: 500); il desktop non è ammesso; elementi non salvati (solo cartella, ordinamento, filtro). Nel codice i punti legati al desktop controllano `Fence.IsDesktop` (scelto al posto di una gerarchia di classi).
 - **Opzioni per contenitore** (finestra "Configura contenitore…"): titolo; colori di sfondo, titolo e nomi; opacità; carattere del titolo (tipo, 7–20 punti, grassetto/corsivo/sottolineato/barrato; la barra si alza con il carattere) e dei nomi delle icone (tipo, 7–16 punti, stile), scelti con la finestra "Carattere" di Windows, predefiniti nelle Impostazioni; larghezza adattata alle icone (numero intero di colonne); resta visibile con "Nascondi" (puntina); riceve i nuovi file del desktop (vassoio, un solo contenitore); congela il contenuto (lucchetto; attiva anche i blocchi di posizione e dimensione, ripristinati allo scongelamento); blocca posizione / blocca dimensione. Icone sempre allineate a sinistra, scorrimento verticale interno. Nella finestra: etichette accanto ai pulsanti dei colori, opacità anche con un clic (15/25/35/50/65/80/100 %), due pulsanti di ripristino (solo colori; tutti i valori dell'aspetto: colori, opacità, dimensione del testo, larghezza adattata) presi dai valori predefiniti delle Impostazioni.
 - **Menu del contenitore:** Configura contenitore…, Ordina (per nome, per data di creazione dal più recente o dal meno recente), Congela il contenuto, Blocca posizione, Blocca dimensione, Impostazioni del programma…, Nuovo contenitore ▸ (Icone del desktop, Collegamenti, Cartella…), Elimina contenitore. Il titolo si cambia anche con il doppio clic sulla barra del titolo.
@@ -135,6 +135,46 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
   `Environment.NewLine`, come in `Util/Log.vb` (scartati `Imports Microsoft.VisualBasic`, contrario alla scelta del progetto, e
   le righe vuote nel testo della lingua). La compilazione di prova ora usa gli stessi Imports del progetto.
 - Documento di presentazione da aggiornare (0.8–0.10). **→ Fatto il 14/12.**
+
+---
+
+## 2026-12-14 — Versione 0.10.1: menu del programma riorganizzato, Impostazioni più alte; pulizia
+
+### Cosa è stato fatto
+- **Modifiche dell'utente** (commit `7209f1f`, fatte con l'editor grafico di Visual Studio), analizzate il 14/12:
+  - **versione 0.10.1**;
+  - **menu del programma** riorganizzato con tre separatori in più (`sepMain4`–`6`): contenitori · istantanee · Elenco
+    collegamenti · Impostazioni · avvio, icona, lingua, desktop comune · cartella dei dati e Informazioni · Esci;
+  - **finestra Impostazioni** più alta (altezza interna da 493 a 608 pixel a 96 DPI): la sezione "Elenco collegamenti" della
+    scheda Contenitori si vede senza scorrere;
+  - il resto è la riscrittura dei file da parte dell'editor (senza `Me.`, posizioni ricalcolate, valori predefiniti omessi, fine
+    riga CRLF) e nuovi file `.resx` vuoti per `CatalogForm`, `FenceSettingsForm`, `LinkItemForm`: nessun cambiamento di
+    funzionamento.
+  - Il documento di presentazione è stato salvato di nuovo con Word (commit `1faa836`): testo e immagini identici.
+- **Tolti** `My Project/Settings.settings` e `My Project/Settings.Designer.vb` (classe `My.Settings` creata da Visual Studio,
+  vuota e non usata) e i due blocchi che li collegavano nel `.vbproj`.
+- **Versione allineata a 0.10.1** anche nel commento del `.vbproj`, in quello di `AboutForm.vb` e nel testo di prova di
+  `AboutForm.Designer.vb` (la finestra Informazioni legge comunque la versione dal programma).
+- **Fine riga:** restano come li lascia l'editor (CRLF nei file riscritti da Visual Studio, LF negli altri); nessuna regola
+  `.gitattributes`. Nelle modifiche successive ogni file mantiene i fine riga che ha.
+
+### Perché
+- Analisi delle modifiche manuali chiesta dall'utente; approvate le proposte 1 (togliere `My.Settings`), 2 (allineare la
+  0.10.1 e registrarla) e 4 (fine riga invariati).
+- `My.Settings` contraddiceva la decisione del 13/12 (impostazioni in `impostazioni.json`) e aggiungeva una dipendenza da
+  `System.Configuration` non necessaria. `My Project/Application.myapp`, presente dallo stato iniziale, resta (non usato con
+  `MyType Empty`).
+
+### File coinvolti
+- `src/FenceAlternativeVB/FenceAlternativeVB.vbproj`, `UI/AboutForm.vb`, `UI/AboutForm.Designer.vb`
+- tolti: `My Project/Settings.settings`, `My Project/Settings.Designer.vb`
+- `DECISIONI.md`
+
+### Questioni aperte
+- Proposta 3 non ancora fatta: rifare `menu-programma.png` (ordine nuovo del menu) e `impostazioni-contenitori.png` (ora con
+  la sezione "Elenco collegamenti" visibile) e rigenerare il documento di presentazione.
+- Finestra Impostazioni a dimensione fissa: su schermi piccoli con ridimensionamento alto potrebbe non entrare tutta (le
+  schede scorrono).
 
 ---
 

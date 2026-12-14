@@ -329,5 +329,6 @@
   "details.name": "Nome",
   "details.modified": "Data modifica",
   "details.type": "Tipo",
-  "details.size": "Dimensione"
+  "details.size": "Dimensione",
+  "snapshots.openFolder": "Apri cartella"
 }

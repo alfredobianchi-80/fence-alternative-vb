@@ -329,5 +329,6 @@
   "details.name": "Name",
   "details.modified": "Date modified",
   "details.type": "Type",
-  "details.size": "Size"
+  "details.size": "Size",
+  "snapshots.openFolder": "Open folder"
 }

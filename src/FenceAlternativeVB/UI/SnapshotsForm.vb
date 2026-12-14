@@ -1,6 +1,7 @@
 Imports System
 Imports System.Collections.Generic
 Imports System.Drawing
+Imports System.Diagnostics
 Imports System.IO
 Imports System.Windows.Forms
 Imports Microsoft.VisualBasic
@@ -48,6 +49,7 @@ Namespace UI
             buttonDelete.Text = L.T("snapshots.delete")
             buttonExport.Text = L.T("snapshots.export")
             buttonImport.Text = L.T("snapshots.import")
+            buttonOpenFolder.Text = L.T("snapshots.openFolder")
             buttonClose.Text = L.T("snapshots.close")
             filterLabel.Text = L.T("snapshots.filter")
             filterComboBox.Items.Clear()
@@ -133,6 +135,24 @@ Namespace UI
 
         Private Sub buttonImport_Click(sender As Object, e As EventArgs) Handles buttonImport.Click
             DoImport()
+        End Sub
+
+        ''' <summary>
+        ''' "Apri cartella": Esplora file sulla cartella dell'istantanea selezionata, con il file selezionato
+        ''' (Istantanee o Istantanee\Automatiche); senza selezione, la cartella Istantanee.
+        ''' </summary>
+        Private Sub buttonOpenFolder_Click(sender As Object, e As EventArgs) Handles buttonOpenFolder.Click
+            Try
+                Dim s = Selected
+                If s?.FilePath IsNot Nothing AndAlso File.Exists(s.FilePath) Then
+                    Process.Start(New ProcessStartInfo("explorer.exe", $"/select,""{s.FilePath}""") With {.UseShellExecute = True})?.Dispose()
+                Else
+                    Directory.CreateDirectory(AppPaths.SnapshotsDir)
+                    Process.Start(New ProcessStartInfo("explorer.exe", $"""{AppPaths.SnapshotsDir}""") With {.UseShellExecute = True})?.Dispose()
+                End If
+            Catch ex As Exception
+                Log.Error("Apertura della cartella delle istantanee", ex)
+            End Try
         End Sub
 
         Private Sub buttonClose_Click(sender As Object, e As EventArgs) Handles buttonClose.Click

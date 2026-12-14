@@ -37,6 +37,7 @@ Namespace UI
             buttonDelete = New System.Windows.Forms.Button()
             buttonExport = New System.Windows.Forms.Button()
             buttonImport = New System.Windows.Forms.Button()
+            buttonOpenFolder = New System.Windows.Forms.Button()
             filterLabel = New System.Windows.Forms.Label()
             filterComboBox = New System.Windows.Forms.ComboBox()
             buttonClose = New System.Windows.Forms.Button()
@@ -65,6 +66,7 @@ Namespace UI
             commandsPanel.Controls.Add(buttonDelete)
             commandsPanel.Controls.Add(buttonExport)
             commandsPanel.Controls.Add(buttonImport)
+            commandsPanel.Controls.Add(buttonOpenFolder)
             commandsPanel.Controls.Add(filterLabel)
             commandsPanel.Controls.Add(filterComboBox)
             commandsPanel.Controls.Add(buttonClose)
@@ -146,6 +148,17 @@ Namespace UI
             buttonImport.TabIndex = 5
             buttonImport.Text = "Importa…"
             buttonImport.UseVisualStyleBackColor = True
+            ' 
+            ' buttonOpenFolder
+            ' 
+            buttonOpenFolder.AutoSize = True
+            buttonOpenFolder.Margin = New System.Windows.Forms.Padding(0, 0, 6, 6)
+            buttonOpenFolder.MinimumSize = New System.Drawing.Size(100, 30)
+            buttonOpenFolder.Name = "buttonOpenFolder"
+            buttonOpenFolder.Size = New System.Drawing.Size(120, 30)
+            buttonOpenFolder.TabIndex = 6
+            buttonOpenFolder.Text = "Apri cartella"
+            buttonOpenFolder.UseVisualStyleBackColor = True
             ' 
             ' filterLabel
             ' 
@@ -341,6 +354,7 @@ Namespace UI
         Friend WithEvents buttonDelete As System.Windows.Forms.Button
         Friend WithEvents buttonExport As System.Windows.Forms.Button
         Friend WithEvents buttonImport As System.Windows.Forms.Button
+        Friend WithEvents buttonOpenFolder As System.Windows.Forms.Button
         Friend WithEvents filterLabel As System.Windows.Forms.Label
         Friend WithEvents filterComboBox As System.Windows.Forms.ComboBox
         Friend WithEvents buttonClose As System.Windows.Forms.Button

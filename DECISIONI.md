@@ -134,7 +134,37 @@ Aggiunte l'11/12/2026 (stesse regole: riportate come richieste, da analizzare e 
   `Microsoft.VisualBasic`; la compilazione di prova qui aggiungeva per errore gli Imports globali). Sostituito con
   `Environment.NewLine`, come in `Util/Log.vb` (scartati `Imports Microsoft.VisualBasic`, contrario alla scelta del progetto, e
   le righe vuote nel testo della lingua). La compilazione di prova ora usa gli stessi Imports del progetto.
-- Documento di presentazione da aggiornare (0.8–0.10).
+- Documento di presentazione da aggiornare (0.8–0.10). **→ Fatto il 14/12.**
+
+---
+
+## 2026-12-14 — Documento di presentazione aggiornato alla versione 0.10.0
+
+### Cosa è stato fatto
+- `Documentazione/Fence Alternative VB - Presentazione.docx` aggiornato alla 0.10.0 (16 pagine, prima 13), sempre solo in italiano
+  e per l'utente finale:
+  - copertina "versione 0.10.0";
+  - contenitori di collegamenti: `.lnk`/`.url` convertiti in voci modificabili, collegamenti speciali salvati interi, nessun
+    trascinamento fuori di programmi e voci, "(Collegamento mancante)", indirizzi Internet come percorso;
+  - nuova sezione "Elenco collegamenti": finestra dell'elenco, categorie, "Nuovo collegamento da elenco…", copie e "Aggiorna
+    dall'elenco", "Aggiungi all'elenco", sottosezione "Elenco di base, aggiornato dalla rete" (aggiornamento, sola lettura,
+    Duplica, Esporta…);
+  - Impostazioni, scheda Contenitori: righe della sezione "Elenco collegamenti";
+  - finestra "Nuovo collegamento": percorso anche Internet, campi Categoria e Descrizione;
+  - "Dove sono i dati": tabella dei file (`impostazioni.json`, `contenitori.json`, `collegamenti.json`, `elenco.json`, cartelle)
+    e passaggio da `stato.json` a `stato-0.7.json`.
+- Schermate nuove o rifatte dall'utente in `Documentazione/schermate`: `menu-contenitore.png`, `menu-programma.png`,
+  `elenco-collegamenti.png`, `elemento-elenco.png`, `nuovo-da-elenco.png`, `menu-elemento-collegamento.png`.
+
+### Perché
+- Richiesta dell'utente del 14/12, piano approvato con le schermate ("schermate aggiornate. procedi").
+
+### File coinvolti
+- `Documentazione/Fence Alternative VB - Presentazione.docx`, `Documentazione/schermate/*.png` (6 file), `DECISIONI.md`
+
+### Questioni aperte
+- `impostazioni-contenitori.png` non è stata rifatta: mostra ancora la scheda senza la sezione "Elenco collegamenti" (le nuove
+  opzioni sono descritte nella tabella). Da sostituire quando possibile.
 
 ---
 

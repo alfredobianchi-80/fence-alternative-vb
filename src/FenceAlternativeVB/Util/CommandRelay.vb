@@ -26,7 +26,11 @@ Namespace Util
         Public Const SaveSnapshot As String = "salva-istantanea"
         Public Const RestoreBaseSnapshot As String = "ripristina-istantanea-base"
 
-        Public Shared ReadOnly All As String() = {NewFence, NewLinksFence, NewFolderFence, Settings, About, ManageSnapshots, SaveSnapshot}
+        ''' <summary>
+        ''' Comandi accettati (dalla riga di comando e da WM_COPYDATA): ogni comando del menu del desktop
+        ''' (DesktopContextMenu) va aggiunto anche qui, altrimenti la seconda copia non lo riconosce.
+        ''' </summary>
+        Public Shared ReadOnly All As String() = {NewFence, NewLinksFence, NewFolderFence, Settings, About, ManageSnapshots, SaveSnapshot, RestoreBaseSnapshot}
 
         Public Const WindowCaption As String = "FenceAlternativeVB.Messages"
         Public Const WM_COPYDATA As Integer = &H4A

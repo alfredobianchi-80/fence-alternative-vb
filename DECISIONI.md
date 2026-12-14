@@ -85,6 +85,7 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 18. **"Nuovo collegamento da elenco…":**
     - un'opzione "Mostra solo disponibili", selezionata di default quando la finestra è aperta da qui, che mostra nell'elenco solo gli elementi effettivamente esistenti (limitatamente ai percorsi locali o di rete SMB);
     - mostrare la descrizione prima del percorso.
+19. **"Gestisci elenco…" (finestra "Elenco collegamenti"):** aggiungere un pulsante per ordinare in ordine alfabetico le voci della categoria selezionata.
 
 ---
 

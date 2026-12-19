@@ -101,6 +101,7 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 Elenco aperto il 2026-12-19. I bug sono riportati così come sono stati segnalati: non sono stati ancora analizzati e vanno ripresi solo quando l'utente lo chiede.
 
 - **B1. "Configura contenitore" bloccata:** in alcuni casi, con la finestra "Configura contenitore" aperta e interagendo nel frattempo con i contenitori, la finestra si blocca: non si chiude né con "OK"/"Annulla" né con la X in alto e resta a schermo. L'unica soluzione è chiudere il programma.
+- **B2. Personalizzazioni che restano dopo la rimozione:** in un contenitore "Icone del desktop", se si rimuove un elemento con icona o nome personalizzati e poi lo si aggiunge di nuovo, l'elemento ritorna con la vecchia icona e il vecchio nome personalizzati.
 
 ---
 

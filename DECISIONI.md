@@ -96,6 +96,14 @@ Aggiunte il 14/12/2026 (stesse regole: riportate come richieste, da analizzare e
 
 ---
 
+## Bug da risolvere (da analizzare solo su richiesta esplicita)
+
+Elenco aperto il 2026-12-19. I bug sono riportati così come sono stati segnalati: non sono stati ancora analizzati e vanno ripresi solo quando l'utente lo chiede.
+
+- **B1. "Configura contenitore" bloccata:** in alcuni casi, con la finestra "Configura contenitore" aperta e interagendo nel frattempo con i contenitori, la finestra si blocca: non si chiude né con "OK"/"Annulla" né con la X in alto e resta a schermo. L'unica soluzione è chiudere il programma.
+
+---
+
 ## 2026-12-14 — Versione 0.10.0: elenco collegamenti di base aggiornato da HTTP/SMB
 
 ### Cosa è stato fatto
